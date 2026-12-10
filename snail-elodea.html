@@ -1,0 +1,1038 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Snail &amp; Elodea Lab</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700;9..144,800&family=Source+Sans+3:wght@400;600;700&family=DM+Mono:wght@400;500&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+/* Layout: a sunlit aquarium room. Pond-glass cards with a waterline edge; the canvas bench is a realistic glass rack under a grow light beside a wooden dark cabinet. Single light look on purpose. */
+:root{
+  color-scheme:light;
+  --paper:#eef4f0; --card:#fbfdfb; --card2:#f1f6f2; --ink:#12251e; --muted:#566d63; --line:#cfdcd4;
+  --pond:#0e5a50; --pond2:#167a6b; --leaf:#3a8c3c; --sun:#e9a62a; --shell:#8a5a2b;
+  --ok:#23824a; --bad:#b3401f;
+  --b1:#2f6fd6; --b2:#2a9d9a; --b3:#3fae4a; --b4:#b7c935; --b5:#e8c829;
+  --display:"Fraunces",Georgia,serif; --body:"Source Sans 3","Segoe UI",system-ui,sans-serif; --mono:"DM Mono",ui-monospace,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{overscroll-behavior:none}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16.5px;line-height:1.55;
+  background-image:radial-gradient(70vw 40vw at 10% -5%,rgba(233,166,42,.13),transparent 70%),radial-gradient(60vw 50vw at 100% 30%,rgba(22,122,107,.08),transparent 70%)}
+.wrap{max-width:1180px;margin:0 auto;padding-block:24px 70px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:22px}
+h1,h2,h3{font-family:var(--display);margin:0;line-height:1.1;text-wrap:balance}
+h2{font-size:1.65rem;font-weight:700} h3{font-size:1.12rem;font-weight:700}
+p{margin:0} .muted{color:var(--muted)} .small{font-size:.9rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;display:grid;gap:14px;min-width:0;position:relative;box-shadow:0 1px 0 rgba(255,255,255,.8) inset,0 10px 30px -22px rgba(14,90,80,.35)}
+.card::before{content:"";position:absolute;left:18px;right:18px;top:-2px;height:8px;opacity:.55;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='8'%3E%3Cpath d='M0 4 Q10 1 20 4 T40 4 T60 4 T80 4' fill='none' stroke='%23167a6b' stroke-width='1.6'/%3E%3C/svg%3E") repeat-x;animation:wave 9s linear infinite;-webkit-mask:linear-gradient(90deg,transparent,#000 15%,#000 85%,transparent);mask:linear-gradient(90deg,transparent,#000 15%,#000 85%,transparent)}
+@keyframes wave{to{background-position:80px 0}}
+.pop{position:absolute;border-radius:50%;pointer-events:none;opacity:0;z-index:3;background:radial-gradient(circle at 34% 30%,rgba(255,255,255,.95),rgba(150,215,195,.4) 55%,rgba(22,122,107,.18));border:1px solid rgba(255,255,255,.75);box-shadow:0 0 6px rgba(22,122,107,.25);animation:pop 1.9s ease-out forwards}
+@keyframes pop{0%{opacity:0;transform:translate(0,0) scale(.35)}15%{opacity:1}100%{opacity:0;transform:translate(var(--dx),-190px) scale(1)}}
+.tag::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:7px;vertical-align:0;background:radial-gradient(circle at 35% 30%,#fff,#6cc3ac 55%,#167a6b)}
+.tag{justify-self:start;font-family:var(--mono);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--pond);background:rgba(22,122,107,.09);border-radius:999px;padding:3px 10px}
+.headrow{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:space-between;align-items:baseline}
+
+/* hero */
+.hero{position:relative;border-radius:22px;overflow:hidden;min-height:300px;display:grid;align-items:end;border:1px solid #0b4a42;background:#0b3d37}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hero .txt{position:relative;padding:26px 28px;display:grid;gap:8px;max-width:640px;background:linear-gradient(90deg,rgba(6,34,30,.78),rgba(6,34,30,.35) 80%,transparent)}
+.hero .kick{font-family:var(--mono);font-size:.78rem;letter-spacing:.16em;text-transform:uppercase;color:#bfe6d8}
+.hero h1{font-size:clamp(2.4rem,6.5vw,4.4rem);font-weight:800;color:#fff;letter-spacing:-.015em}
+.hero h1 em{font-style:italic;font-weight:500;color:#ffd27a}
+.hero p{color:#d8efe6;max-width:46ch;font-size:1.05rem}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.chip{font-family:var(--mono);font-size:.78rem;padding:4px 11px;border-radius:999px;border:1px solid rgba(255,255,255,.3);color:#e6f5ef}
+.chip.kit{background:#ffd27a;border-color:#ffd27a;color:#3a2700;font-weight:500}
+
+/* forms */
+label.f{display:grid;gap:4px;font-size:.86rem;color:var(--muted);min-width:0}
+input[type=text],textarea,select{font:inherit;color:var(--ink);background:var(--card2);border:1px solid var(--line);border-radius:9px;padding:8px 10px;width:100%}
+textarea{min-height:84px;resize:vertical}
+select{padding:6px 8px}
+input.num{width:5.5em;font-family:var(--mono);text-align:right;padding:6px 8px}
+.good{border-color:var(--ok)!important;background:#e5f4ea!important}
+.bad{border-color:var(--bad)!important;background:#fbece6!important}
+input:disabled,select:disabled{opacity:.45}
+input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--pond2);outline-offset:2px}
+button{font:inherit;font-weight:700;cursor:pointer;border-radius:999px;border:1px solid var(--pond);background:var(--pond);color:#fff;padding:8px 18px;justify-self:start;box-shadow:0 6px 14px -8px rgba(14,90,80,.7);background-image:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,0) 60%);transition:transform .15s ease,box-shadow .15s ease}
+button:not(:disabled):hover{transform:translateY(-1px);box-shadow:0 9px 18px -9px rgba(14,90,80,.75)}
+button:not(:disabled):active{transform:translateY(0)}
+.molbtn{padding:5px 14px;font-size:.88rem}
+.molbtn[aria-pressed="true"]{background:var(--pond);border-color:var(--pond);color:#fff}
+button.ghost{background:transparent;color:var(--ink);border-color:var(--line);box-shadow:none}
+button.danger{background:var(--bad);border-color:var(--bad)}
+button:disabled{opacity:.4;cursor:not-allowed}
+.msg{font-size:.92rem;min-height:1.3em} .msg.bad{color:var(--bad);background:none!important;border:0} .msg.good{color:var(--ok);background:none!important;border:0}
+[hidden]{display:none!important}
+.warnbar{border:1px solid var(--bad);background:#fbece6;border-radius:12px;padding:12px 16px;display:grid;gap:4px}
+.idrow{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;gap:3px;flex-wrap:wrap;background:var(--card2)}
+.seg button{background:transparent;border:0;color:var(--muted);box-shadow:none;padding:6px 14px}
+.seg button[aria-pressed="true"]{background:var(--pond);color:#fff}
+.stds{font-family:var(--mono);font-size:.78rem;color:var(--muted);line-height:1.6}
+.stds b{color:var(--ink)}
+
+.intro{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:22px}
+.gq{display:grid;gap:10px;align-content:start;align-self:start;border-radius:14px;padding:18px;background:linear-gradient(160deg,#0e5a50,#12463f);color:#e8f6f0}
+.gq .q{font-family:var(--display);font-size:1.35rem;font-weight:700;line-height:1.2;color:#fff}
+.gq label{color:#cfe9df}
+.gq textarea{background:rgba(255,255,255,.95)}
+details.fold{border:1px solid var(--line);border-radius:12px;background:var(--card2);overflow:hidden}
+details.fold>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:36px 1fr auto;gap:12px;align-items:center;padding:12px 14px}
+details.fold>summary::-webkit-details-marker{display:none}
+details.fold>summary::after{content:"Open";font-family:var(--mono);font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:3px 10px}
+details.fold[open]>summary::after{content:"Close"}
+details.fold[open]>summary{border-bottom:1px solid var(--line)}
+.pebble{width:34px;height:34px;border-radius:45% 55% 50% 50%;display:grid;place-items:center;font-family:var(--display);font-weight:800;color:#fff;background:radial-gradient(circle at 35% 30%,#7fc3a8,var(--pond) 70%)}
+.ftitle{display:block;font-family:var(--display);font-weight:700;font-size:1.08rem}
+.fsub{display:block;font-size:.88rem;color:var(--muted)}
+.fbody{padding:14px 16px;display:grid;gap:12px}
+.scale{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.sw{border-radius:10px;padding:8px 4px;text-align:center;color:#fff;font-weight:700;text-shadow:0 1px 2px rgba(0,0,0,.35);font-size:.85rem;line-height:1.15}
+.sw b{display:block;font-family:var(--display);font-size:1.3rem}
+.eq{font-family:var(--mono);font-size:.88rem;background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:8px 10px;overflow-wrap:anywhere}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th{font-family:var(--mono);font-weight:500;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--card2);text-align:left}
+th,td{padding:7px 9px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+table.dt td,table.dt th{text-align:center;white-space:nowrap}
+table.dt td:first-child,table.dt th:first-child{text-align:left}
+.cdot{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:6px;border:1px solid rgba(0,0,0,.2)}
+
+/* bench */
+ol.prog{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+ol.prog li{display:grid;gap:6px;font-family:var(--mono);font-size:.68rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:center}
+ol.prog li::before{content:"";height:6px;border-radius:3px;background:var(--line)}
+ol.prog li.done{color:var(--ink)} ol.prog li.done::before{background:var(--leaf)}
+ol.prog li.cur{color:var(--pond)} ol.prog li.cur::before{background:linear-gradient(90deg,var(--sun) 50%,var(--line) 50%)}
+.stage{border-radius:16px;overflow:hidden;border:1px solid #c5d3c9;background:#dfe9e3}
+.scroller{overflow-x:auto}
+canvas.bench{display:block;width:100%;min-width:720px;height:auto;touch-action:manipulation}
+.clock{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;padding:11px 14px;border-top:1px solid var(--line);background:var(--card)}
+.time{font-family:var(--display);font-weight:700;font-size:1.35rem}
+.pill{font-family:var(--mono);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;padding:4px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+.pill.on{background:var(--sun);border-color:var(--sun);color:#3a2700}
+.benchlow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+ol.steps{list-style:none;margin:0;padding:0;display:grid;gap:8px;counter-reset:s}
+ol.steps li{counter-increment:s;display:grid;grid-template-columns:30px 1fr;gap:10px;align-items:start;padding:9px;border-radius:12px;border:1px solid transparent}
+ol.steps li::before{content:counter(s);font-family:var(--mono);font-size:.8rem;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--line);color:var(--muted)}
+ol.steps li.done{color:var(--muted)} ol.steps li.done::before{content:"✓";background:var(--leaf);border-color:var(--leaf);color:#fff}
+ol.steps li.cur{border-color:rgba(14,90,80,.35);background:var(--card2)} ol.steps li.cur::before{border-color:var(--pond);color:var(--pond)}
+ol.steps li.lock{opacity:.45}
+.stxt{display:grid;gap:8px;min-width:0}
+.hint{font-size:.88rem;color:var(--muted);border-left:3px solid var(--sun);padding-left:10px}
+.blowrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.blowbtn{user-select:none;-webkit-user-select:none;touch-action:none}
+.meterbar{flex:1;min-width:180px;height:14px;border-radius:7px;background:linear-gradient(90deg,var(--b1),var(--b2),var(--b3),var(--b4),var(--b5));position:relative}
+.meterbar i{position:absolute;top:-4px;width:4px;height:22px;border-radius:2px;background:var(--ink);transform:translateX(-2px)}
+.meterbar span{position:absolute;top:-4px;height:22px;border:2px dashed rgba(18,37,30,.6);border-radius:6px}
+form.rec{display:grid;gap:10px}
+.predgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.predgrid label{display:grid;gap:3px;font-size:.82rem;color:var(--muted)}
+
+/* data table (her layout) */
+.bigscale{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.bigscale div{border-radius:10px;padding:8px 4px;text-align:center;color:#fff;font-weight:600;font-size:.85rem;line-height:1.2;text-shadow:0 1px 2px rgba(0,0,0,.3)}
+.bigscale div:nth-child(n+4){color:#2b2a00;text-shadow:none}
+.bigscale b{display:block;font-family:var(--display);font-size:1.25rem}
+.keychips{display:flex;flex-wrap:wrap;gap:8px}
+.keychips span{font-size:.88rem;background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:5px 10px}
+table.dt2{min-width:860px}
+table.dt2 th,table.dt2 td{text-align:center;padding:8px 6px;border-right:1px solid var(--line)}
+table.dt2 th:last-child,table.dt2 td:last-child{border-right:0}
+table.dt2 td:first-child,table.dt2 th:first-child{text-align:left;font-weight:600;color:var(--ink);font-family:var(--body);font-size:.9rem;letter-spacing:0;text-transform:none;white-space:normal;min-width:120px;background:var(--card2)}
+table.dt2 thead th{font-family:var(--body);font-size:.95rem;letter-spacing:0;text-transform:none;color:var(--ink);font-weight:700}
+table.dt2 .grp{font-size:1rem}
+table.dt2 td.ct{font-size:.85rem;white-space:normal;line-height:1.25}
+table.dt2 select{width:100%;min-width:84px}
+table.dt2 input.num{width:100%;min-width:70px;text-align:center}
+.cell{display:grid;justify-items:center;gap:5px}
+.swdot{width:20px;height:20px;border-radius:50%;border:1.5px solid #9fb2a8;background:#fff}
+.bluebtn{background:#2563c9;border-color:#2563c9;box-shadow:0 6px 14px -8px rgba(37,99,201,.8)}
+/* graph + extension */
+.datagrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+.graphbox{border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--card2);display:grid;gap:8px;min-width:0}
+.graphbox canvas{display:block;width:100%;height:auto}
+.glabels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ext{border:1px solid #b9d3c4;border-radius:16px;padding:16px;display:grid;gap:12px;background:linear-gradient(180deg,#f4fbf6,#eaf4ee)}
+.extgrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:start}
+.beaker{border-radius:14px;overflow:hidden;border:1px solid #c5d3c9;background:#dfe9e3}
+.beaker canvas{display:block;width:100%;height:auto}
+.distbtns{display:flex;flex-wrap:wrap;gap:6px}
+.distbtns button{padding:5px 12px}
+.distbtns button[aria-pressed="true"]{background:var(--sun);border-color:var(--sun);color:#3a2700}
+.counter{font-family:var(--display);font-size:2rem;font-weight:800;color:var(--pond)}
+
+.qs{display:grid;gap:16px;margin:0;padding:0;list-style:none}
+.qs li{display:grid;gap:6px}
+.qs .n{font-family:var(--mono);color:var(--pond2);margin-right:4px}
+.qs .cc{font-family:var(--mono);font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--pond);background:rgba(22,122,107,.09);border-radius:999px;padding:2px 8px;margin-left:6px}
+.cer{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.cer .col{display:grid;gap:8px;align-content:start;border-top:4px solid var(--c);padding-top:10px;min-width:0}
+.cer .col h3{color:var(--c)}
+details.sup{border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--card2)}
+details.sup>summary{cursor:pointer;font-weight:700}
+table.rub{min-width:540px;font-size:.86rem} table.rub td,table.rub th{border:1px solid var(--line)}
+.save{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#copyArea{position:absolute;left:-9999px;top:0;width:1px;height:1px}
+
+/* next-to-fill guide (green) */
+.gd-need{animation:gdPulse 2.6s ease-in-out infinite}
+@keyframes gdPulse{0%,100%{box-shadow:inset 0 0 0 9999px rgba(255,41,190,0),0 0 0 2px rgba(255,41,190,.15),0 0 0 0 rgba(255,41,190,0)}50%{box-shadow:inset 0 0 0 9999px rgba(255,41,190,.16),0 0 0 2px rgba(255,41,190,.95),0 0 18px 3px rgba(255,41,190,.55)}}
+.gd-need-in{animation:gdIn 2.6s ease-in-out infinite}
+@keyframes gdIn{0%,100%{box-shadow:inset 0 0 0 9999px rgba(255,41,190,0),0 0 0 0 rgba(255,41,190,0)}50%{box-shadow:inset 0 0 0 9999px rgba(255,41,190,.26),0 0 0 3px rgba(255,41,190,.7),0 0 12px 2px rgba(255,41,190,.45)}}
+
+@media (max-width:900px){.intro,.benchlow,.datagrid,.extgrid,.cer{grid-template-columns:1fr}.idrow{grid-template-columns:1fr 1fr}.idrow label:first-child{grid-column:1/-1}.predgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){ol.prog li{font-size:.56rem;letter-spacing:0}.glabels{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.card::before{animation:none}.pop{display:none}button{transition:none}.gd-need{animation:none;box-shadow:inset 0 0 0 9999px rgba(255,41,190,.14),0 0 0 2px rgba(255,41,190,.7)}.gd-need-in{animation:none;box-shadow:inset 0 0 0 9999px rgba(255,41,190,.22)}}
+
+/* one color per section, with a very dark tint of that color behind it (light text on top) */
+.card{--c:#3b82f6;;--card:color-mix(in srgb,var(--c) 11%,#0a0e11);--card2:color-mix(in srgb,var(--c) 19%,#0a0e11);--line:color-mix(in srgb,var(--c) 38%,#2a3238);--ink:#eaf2ee;--muted:#a9bcb4;--ok:#62cf8c;--bad:#ff8f73;color-scheme:dark;border:2px solid var(--c)!important;background:color-mix(in srgb,var(--c) 15%,#080b0e)!important;color:var(--ink)}
+.card::before{display:none!important}
+.card h2{color:#fff}
+.card#secId{--c:#26b5a6}
+.card#secWarm{--c:#e0a030}
+.card[aria-labelledby="h-bg"]{--c:#8e6be0}
+.card[aria-labelledby="h-bench"]{--c:#3b82f6}
+.card[aria-labelledby="h-data"]{--c:#2fae6a}
+.card[aria-labelledby="h-graph"]{--c:#22b8d8}
+.card#secQ{--c:#e0457b}
+.card#secExtCard{--c:#8fbf2f}
+.card#secCer{--c:#e07b39}
+.card#secSave{--c:#6366f1}
+.card .tag{color:#a8eedd;background:rgba(95,208,184,.14)}
+.card .counter{color:#7fe0c8}
+.card .ext{background:transparent;border-color:var(--line)}
+.card .good{background:color-mix(in srgb,#62cf8c 20%,#0d1115)!important}
+.card .bad:not(.msg){background:color-mix(in srgb,#ff8f73 18%,#0d1115)!important}
+.card details.fold>summary::after{border-color:var(--line)}
+.card .keychips span{background:var(--card2)}
+.card .hint{color:var(--muted)}
+.card .qs .n{color:#7fe0c8}
+.card table.dt2 td:first-child,.card table.dt2 th:first-child{background:var(--card2)}
+.card table{color:var(--ink)}
+.card .qs .cc{color:#9fe3cf;background:rgba(95,208,184,.12)}
+</style>
+
+<div class="wrap">
+  <div class="warnbar" id="noSave" hidden role="status"><b>This page can’t save your progress.</b><span class="small">If the page reloads, you start over. Don’t refresh, and save your PDF as soon as you finish.</span></div>
+
+  <header class="hero">
+    <canvas id="heroCv" width="1200" height="380" aria-hidden="true"></canvas>
+    <div class="txt">
+      <span class="kick">Digital Lab · Photosynthesis &amp; Respiration</span>
+      <h1>Snail <em>&amp;</em> Elodea</h1>
+      <p>Seal pond snails and Elodea in tubes of BTB, give half of them light and half darkness, and let the color tell you who is making CO₂ and who is using it.</p>
+      <div class="chips"><span class="chip kit" id="kitCode">Kit #</span><span class="chip">8 sealed tubes</span><span class="chip">Light vs. dark · 24 h</span></div>
+    </div>
+  </header>
+
+  <section class="card" id="secId" aria-labelledby="h-id">
+    <span class="tag">Lab group</span>
+    <h2 id="h-id" hidden>Student information</h2>
+    <div class="idrow">
+      <label class="f" for="sName">Name<input type="text" id="sName" autocomplete="name" placeholder="First and last name"></label>
+      <label class="f" for="sPeriod">Class period<input type="text" id="sPeriod" placeholder="e.g. 5th"></label>
+      <label class="f" for="sDate">Date<input type="text" id="sDate"></label>
+    </div>
+    <div class="headrow" style="align-items:center">
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="small muted">My class:</span>
+        <div class="seg" role="group" aria-label="Choose your class"><button type="button" id="cBio" aria-pressed="true">Biology A</button><button type="button" id="cB100" aria-pressed="false">Bio 100 (dual enrollment)</button></div></div>
+      <span class="small muted" id="classNote"></span>
+    </div>
+    <p class="stds"><b>Idaho HS-LS-1.5 · HS-LS-1.7</b> · DCI LS1.C: Organization for Matter and Energy Flow in Organisms · SEP: Planning and Carrying Out Investigations; Analyzing and Interpreting Data; Constructing Explanations and Designing Solutions · CCC: Energy and Matter; Cause and Effect; Systems and System Models</p>
+  </section>
+
+  <section class="card" id="secWarm" aria-labelledby="h-warm">
+    <span class="tag">Warm-up</span>
+    <h2 id="h-warm">Quick review</h2>
+    <p class="small muted">Five minutes, from memory. These ideas come from middle school (MS-LS-1.6, MS-LS-2.3).</p>
+    <ol class="qs" id="qsW"></ol>
+  </section>
+
+  <section class="card" aria-labelledby="h-bg">
+    <span class="tag">Before you start</span>
+    <div class="intro">
+      <div style="display:grid;gap:12px;align-content:start;min-width:0">
+        <h2 id="h-bg">Background</h2>
+        <details class="fold">
+          <summary><span class="pebble" aria-hidden="true">1</span><span><span class="ftitle">The pond in a test tube</span><span class="fsub">Two organisms, two processes, one gas</span></span></summary>
+          <div class="fbody">
+            <p><b>Elodea</b> is a freshwater plant that lives fully underwater. <b>Pond snails</b> graze on algae and plants in the same water. Both are made of cells, and both need energy from sugar.</p>
+            <p>Every living cell does <b>cellular respiration</b>, day and night, light or dark. It breaks sugar apart and releases CO₂ into the water. Only cells with chloroplasts can do <b>photosynthesis</b>, and only when there is light. Photosynthesis pulls CO₂ out of the water to build sugar.</p>
+            <p>You can’t see CO₂ dissolved in water, so you will use an indicator that changes color when it changes.</p>
+          </div>
+        </details>
+        <details class="fold">
+          <summary><span class="pebble" aria-hidden="true">2</span><span><span class="ftitle">How BTB works</span><span class="fsub">The color scale you will use</span></span></summary>
+          <div class="fbody">
+            <p><b>Bromothymol blue (BTB)</b> is an acid–base indicator. When CO₂ dissolves in water, it forms carbonic acid. More CO₂ makes the water more acidic and turns BTB toward <b>yellow</b>. Less CO₂ turns it back toward <b>blue</b>.</p>
+            <div class="scale" aria-label="BTB color scale">
+              <div class="sw" style="background:var(--b1)"><b>1</b>Blue</div><div class="sw" style="background:var(--b2)"><b>2</b>Blue-green</div><div class="sw" style="background:var(--b3)"><b>3</b>Green</div><div class="sw" style="background:var(--b4);color:#2b2a00;text-shadow:none"><b>4</b>Yellow-green</div><div class="sw" style="background:var(--b5);color:#2b2a00;text-shadow:none"><b>5</b>Yellow</div>
+            </div>
+            <p class="small muted">Less CO₂ ← → More CO₂</p>
+            <p class="small">You will start every tube at <b>green (3)</b>, so you can see a change in either direction.</p>
+          </div>
+        </details>
+        <details class="fold">
+          <summary><span class="pebble" aria-hidden="true">3</span><span><span class="ftitle">Equations and math</span><span class="fsub">What adds CO₂, what removes it</span></span></summary>
+          <div class="fbody">
+            <p><b>Photosynthesis</b> (light only, chloroplasts)</p><div class="eq">6 CO₂ + 6 H₂O + light energy → C₆H₁₂O₆ + 6 O₂</div>
+            <p><b>Cellular respiration</b> (all the time, all living cells)</p><div class="eq">C₆H₁₂O₆ + 6 O₂ → 6 CO₂ + 6 H₂O + ATP energy</div>
+            <p><b>Color score change</b> = score after 24 h − starting score</p><div class="eq">Example (not your data): 3 → 1 gives 1 − 3 = −2, so CO₂ went down.</div>
+          </div>
+        </details>
+        <details class="fold">
+          <summary><span class="pebble" aria-hidden="true">4</span><span><span class="ftitle">Materials &amp; setup</span><span class="fsub">Eight tubes, two conditions</span></span></summary>
+          <div class="fbody">
+            <p class="small">BTB solution · drinking straw · 8 test tubes with rubber stoppers · 4 sprigs of Elodea · 4 small pond snails · test-tube racks · grow light · dark cabinet</p>
+            <div class="tablewrap"><table><thead><tr><th>Contents</th><th>In the light</th><th>In the dark</th></tr></thead>
+              <tbody><tr><td>BTB only (control)</td><td>Tube 1</td><td>Tube 5</td></tr><tr><td>Elodea only</td><td>Tube 2</td><td>Tube 6</td></tr><tr><td>Snail only</td><td>Tube 3</td><td>Tube 7</td></tr><tr><td>Snail + Elodea</td><td>Tube 4</td><td>Tube 8</td></tr></tbody></table></div>
+            <p class="note small muted">Your kit is randomized. Living things vary, so your results will be close to your classmates’ but not identical.</p>
+          </div>
+        </details>
+      </div>
+      <div class="gq" id="secHyp">
+        <span class="small" style="font-family:var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#ffd27a">Guiding question</span>
+        <p class="q">Do plants carry out cellular respiration, and how is it connected to photosynthesis?</p>
+        <label class="f" for="hyp"><span><b style="color:#fff">Hypothesis</b> · write it before you start.</span></label>
+        <textarea id="hyp" data-q="hyp" placeholder="If Elodea is kept in the dark, then the BTB will turn ___, because the plant is ___."></textarea>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="h-bench">
+    <span class="tag">Lab bench</span>
+    <div class="headrow"><h2 id="h-bench">Set up the eight tubes</h2><span class="small muted">Tubes 1–4 go under the grow light. Tubes 5–8 go in the dark cabinet.</span></div>
+    <ol class="prog" id="prog" aria-label="Lab progress"></ol>
+    <div class="stage">
+      <div class="scroller"><canvas class="bench" id="bench" width="1100" height="560" aria-label="Lab bench with a flask of BTB, two racks of four test tubes, a grow light and a dark cabinet"></canvas></div>
+      <div class="clock"><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><span class="time" id="clock">Hour 0</span><span class="pill" id="phase">Setup</span></div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="small muted" id="lite"></span><button type="button" class="ghost molbtn" id="molBtn" aria-pressed="false">Show molecules</button></div></div>
+    </div>
+    <div class="benchlow">
+      <ol class="steps" id="steps"></ol>
+      <div style="display:grid;gap:14px;min-width:0" id="benchSide"></div>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="h-data">
+    <span class="tag">Data</span>
+    <h2 id="h-data">Data Table</h2>
+    <p class="muted">Use the BTB color scale to record what you observe. Then calculate the change in color score and decide what happened to CO₂ in each tube.</p>
+    <div class="bigscale" aria-label="BTB color scale">
+      <div style="background:var(--b1)"><b>1</b>Blue</div><div style="background:var(--b2)"><b>2</b>Blue-green</div><div style="background:var(--b3)"><b>3</b>Green</div><div style="background:var(--b4)"><b>4</b>Yellow-green</div><div style="background:var(--b5)"><b>5</b>Yellow</div>
+    </div>
+    <div class="keychips"><span>Color score change = score after 24 h − starting score</span><span>+ = more CO₂ · − = less CO₂ · 0 = no change</span></div>
+    <form class="rec" id="dataForm" onsubmit="return false">
+      <div class="tablewrap"><table class="dt2" id="dt"></table></div>
+      <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><button type="button" class="bluebtn" id="checkBtn">Check my data</button><span class="msg" id="dataMsg" aria-live="polite"></span></div>
+    </form>
+    <div style="display:grid;gap:10px;min-width:0;border-top:1px solid var(--line);padding-top:16px">
+      <h3>Class data</h3>
+      <p class="small muted" id="classNoteData">Unlocks after your data checks out. Living things vary, so compare your color score changes with seven other lab groups.</p>
+      <div class="tablewrap" id="classWrap" hidden><table class="dt" id="classTable"></table></div>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="h-graph">
+    <span class="tag">Graph</span>
+    <h2 id="h-graph">Graph Your Data</h2>
+    <p class="muted">Your color score changes plot automatically as a bar graph comparing light and dark. Give it a title and axis labels.</p>
+    <div class="glabels">
+      <label class="f" for="gTitle">Graph title<input type="text" id="gTitle" placeholder="What does this graph show?"></label>
+      <label class="f" for="gX">X-axis label<input type="text" id="gX" placeholder="Independent variable"></label>
+      <label class="f" for="gY">Y-axis label<input type="text" id="gY" placeholder="Dependent variable"></label>
+    </div>
+    <canvas id="graph" width="900" height="460" style="width:100%;height:auto;display:block" aria-label="Bar graph of color score change in the light and dark for each tube type"></canvas>
+  </section>
+
+  <section class="card" id="secQ" aria-labelledby="h-q">
+    <span class="tag">Analysis</span>
+    <h2 id="h-q">Analysis questions</h2>
+    <ol class="qs" id="qsA"></ol>
+  </section>
+
+  <section class="card" id="secExtCard" aria-labelledby="h-ext">
+    <div class="ext" id="secExt">
+      <div class="headrow"><h2 id="h-ext" style="font-size:1.35rem">Extension · How fast is the Elodea working?</h2><span class="pill" id="extTag"></span></div>
+      <p class="small">Put one sprig of Elodea in a beaker of water under a lamp and count the <b>oxygen bubbles</b> it releases in 30 seconds. Move the lamp and repeat. Bubble rate is a stand-in for the rate of photosynthesis.</p>
+      <div class="extgrid">
+        <div style="display:grid;gap:10px;min-width:0">
+          <div class="beaker"><canvas id="beakerCv" width="640" height="420" aria-label="Elodea sprig in a beaker under a lamp, releasing bubbles"></canvas></div>
+          <div class="distbtns" id="distBtns"></div>
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button type="button" id="countGo">Start 30-second count</button><label class="small muted" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="fast"> 2× speed</label><span class="counter" id="countClock">0.0 s</span></div>
+        </div>
+        <div style="display:grid;gap:10px;min-width:0">
+          <div class="tablewrap"><table class="dt" id="bubTable"></table></div>
+          <p class="msg" id="bubMsg" aria-live="polite"></p>
+          <div class="graphbox"><canvas id="rateGraph" width="560" height="340" aria-label="Line graph of bubble rate against lamp distance"></canvas></div>
+        </div>
+      </div>
+      <ol class="qs" id="qsX"></ol>
+    </div>
+  </section>
+
+  <section class="card" id="secCer" aria-labelledby="h-cer">
+    <span class="tag">Conclusion</span>
+    <h2 id="h-cer">Claim, evidence, reasoning</h2>
+    <label class="f" for="q_c0"><b style="color:var(--ink)">Scientific question</b></label>
+    <textarea id="q_c0" data-q="c0" style="min-height:56px" placeholder="Write the question this lab answers in your own words."></textarea>
+    <div class="cer">
+      <div class="col" style="--c:#1f6fb8"><h3>Claim</h3><label class="f" for="q_c1">Answer the guiding question in one or two sentences.</label><textarea id="q_c1" data-q="c1" placeholder="Plants ___ carry out cellular respiration. Photosynthesis and respiration are connected because ___."></textarea></div>
+      <div class="col" style="--c:#c27c12"><h3>Evidence</h3><label class="f" for="q_c2">Which tubes support your claim? Give tube numbers and color changes.</label><textarea id="q_c2" data-q="c2" placeholder="Tube 6 (Elodea, dark) went from ___ to ___. Tube 2 (Elodea, light) went from ___ to ___."></textarea></div>
+      <div class="col" style="--c:#23824a"><h3>Reasoning</h3><label class="f" for="q_c3">Explain why the evidence supports the claim.</label><textarea id="q_c3" data-q="c3" placeholder="BTB turned yellow when CO₂ ___. In the dark the plant can only ___, so ___."></textarea></div>
+    </div>
+    <ol class="qs">
+      <li><label for="q_c4"><span class="n">R1</span>What scientific principle explains your results?</label><textarea id="q_c4" data-q="c4"></textarea></li>
+      <li><label for="q_c5"><span class="n">R2</span>Apply the crosscutting concept <b>Energy and Matter</b>: follow the carbon and the energy through a sealed tube.</label><textarea id="q_c5" data-q="c5"></textarea></li>
+      <li><label for="q_c6"><span class="n">R3</span>Describe a misconception you or a classmate might have had (for example, “plants breathe in CO₂ instead of oxygen”). Use your data to correct it.</label><textarea id="q_c6" data-q="c6"></textarea></li>
+    </ol>
+    <details class="sup">
+      <summary>How your CER is graded (rubric)</summary>
+      <div class="tablewrap" style="margin-top:10px"><table class="rub">
+        <thead><tr><th></th><th>3 · Strong</th><th>2 · Developing</th><th>1 · Beginning</th></tr></thead>
+        <tbody>
+          <tr><th>Claim</th><td>Clearly answers both parts of the guiding question</td><td>Answers one part, or is vague</td><td>Missing or off-topic</td></tr>
+          <tr><th>Evidence</th><td>Cites at least two tubes with tube numbers and color scores, including a dark Elodea tube</td><td>Uses data but only one tube or no numbers</td><td>No data, or data that doesn’t match the claim</td></tr>
+          <tr><th>Reasoning</th><td>Links BTB color → CO₂ → which process happened, and explains why light matters</td><td>Restates the evidence without the science</td><td>Missing, or the science is wrong</td></tr>
+        </tbody></table></div>
+    </details>
+  </section>
+
+  <section class="card" id="secSave" aria-labelledby="h-save">
+    <span class="tag">Turn it in</span>
+    <h2 id="h-save">Save your lab report</h2>
+    <p>Save the report as a PDF and upload it to Schoology. It includes your name, kit number, hypothesis, predictions, data, graph and answers.</p>
+    <div class="save"><button type="button" id="pdfBtn">Save lab report (PDF)</button><button type="button" class="ghost" id="copyBtn">Copy answers as text</button><span class="msg" id="saveMsg" aria-live="polite"></span></div>
+    <p class="small muted">If saving doesn’t work on your device, take screenshots of the Data, Analysis and Conclusion sections.</p>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:14px">
+      <button type="button" class="ghost" id="resetBtn">Start over with a new kit</button>
+      <span id="resetConfirm" hidden><span class="small">This erases your data and answers and gives you a new kit.</span> <button type="button" class="danger" id="resetYes">Yes, erase everything</button> <button type="button" class="ghost" id="resetNo">Cancel</button></span>
+    </div>
+    <textarea id="copyArea" aria-hidden="true" tabindex="-1"></textarea>
+  </section>
+</div>
+
+<script>
+(function(){
+const KEY='snail-elodea-lab-v1';
+const $=id=>document.getElementById(id);
+const CONT=['BTB only (control)','Elodea only','Snail only','Snail + Elodea'];
+const SHORT=['Control','Elodea','Snail','Snail + Elodea'];
+const hasE=i=>i%4===1||i%4===3, hasS=i=>i%4>=2, inLight=i=>i<4;
+const SCALE=[[47,111,214],[42,157,154],[63,174,74],[183,201,53],[232,200,41]];
+const SNAME=['Blue','Blue-green','Green','Yellow-green','Yellow'];
+const DIST=[10,20,30,40];
+
+// ---------- state ----------
+function fresh(){const seed=1+Math.floor(Math.random()*2e9);return{seed,code:1000+seed%9000,cls:'bio',f:{},meta:{},ans:{},pred:{},s0:1,blowS:1,start:{},end:{},chg:{},co2:{},h:0,soaking:false,door:1,bub:{},dist:0,g:{}}}
+let S=fresh();
+try{const raw=localStorage.getItem(KEY);if(raw){const o=JSON.parse(raw);if(o&&o.seed)S=Object.assign(fresh(),o)}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const canStore=(()=>{try{localStorage.setItem(KEY+'-t','1');const ok=localStorage.getItem(KEY+'-t')==='1';localStorage.removeItem(KEY+'-t');return ok}catch(e){return false}})();
+if(!canStore)$('noSave').hidden=false;
+window.addEventListener('beforeunload',e=>{if(S.f.fill&&!S.f.checked){e.preventDefault();e.returnValue=''}});
+
+// ---------- model ----------
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function makeModel(seed){
+  const R=mulberry(seed);
+  const fin=[3,R()<.7?1:2,R()<.55?5:4,R()<.6?2:3,3,4,R()<.8?5:4,0];
+  fin[7]=R()<.75?5:4;
+  const k=0.85+0.3*R();
+  const rate=DIST.map(d=>{const I=Math.pow(10/d,2);return 46*k*(1-Math.exp(-1.6*I))});
+  const bub=rate.map((r,j)=>{const n=Math.max(1,Math.round(r/2+(R()-.5)*2));const t=[];for(let i=0;i<n;i++)t.push(0.6+R()*28.8);return t.sort((a,b)=>a-b)});
+  return{fin,bub};
+}
+const M=makeModel(S.seed);
+const classRows=[];for(let g=1;g<=7;g++){const m=makeModel(S.seed+g*7919);classRows.push(m.fin.map(v=>v-3))}
+function num(v){if(v==null||v==='')return null;const x=parseFloat(String(v).replace('−','-').replace('–','-').replace(',','.'));return isFinite(x)?x:null}
+function col(s,a){s=Math.max(1,Math.min(5,s));const i=Math.min(3,Math.floor(s-1)),u=s-1-i,A=SCALE[i],B=SCALE[i+1];return`rgba(${A.map((v,j)=>Math.round(v+(B[j]-v)*u)).join(',')},${a==null?1:a})`}
+const ease=h=>(1-Math.exp(-h/7))/(1-Math.exp(-24/7));
+function tubeScore(i){ // continuous color on the bench
+  if(!S.f.pour)return null;
+  const s0=S.s0; if(!S.f.place||S.h<=0)return s0;
+  const target=M.fin[i]+(s0-3)*0.3;return s0+(target-s0)*ease(Math.min(24,S.h));
+}
+
+// ---------- questions ----------
+const QW=[['w1','What gas do plants take in for photosynthesis, and what gas do they give off?'],['w2','Animals like snails break down food for energy. What gas do they need for that, and what gas do they give off?'],['w3','What is a chemical indicator? Give one example you have seen (pool test strips, pH paper, red cabbage juice…).']];
+const QA=[
+ ['a1','Systems and System Models','Why were tubes 1 and 5 (BTB only) included? What would it mean if one of them had changed color?'],
+ ['a2','Cause and Effect','Compare tube 2 (Elodea, light) with tube 6 (Elodea, dark). Give both color changes. Which process or processes happened in each tube?'],
+ ['a3','Cause and Effect','Compare tube 3 (snail, light) with tube 7 (snail, dark). Did light change what the snail did? Explain why or why not.'],
+ ['a4','Systems and System Models','Compare tube 4 (snail + Elodea, light) with tube 8 (snail + Elodea, dark). How did the plant and the snail affect each other’s gases in each tube?'],
+ ['a5','Energy and Matter','Trace one carbon atom through tube 4. Where does it start, what molecule is it part of at each step, and where can it end up?'],
+ ['a6','Patterns','Compare your predictions with your results. Which tube surprised you most, and why?'],
+ ['a7','Analyzing data','Look at the class data. Were your results typical? Why does data from eight groups make a stronger conclusion than one group?']];
+const QX=[
+ ['x1','Describe the relationship between lamp distance and bubble rate. Use numbers from your table.'],
+ ['x2','Light intensity drops with the square of distance (I ∝ 1/d²). Moving the lamp from 10 cm to 20 cm cuts the light to what fraction? Did the bubble rate drop by that same fraction? Suggest a reason it didn’t.'],
+ ['x3','In tube 4 (light), the snail and the plant were both working. What does a small or zero color change tell you about the rates of photosynthesis and respiration? How could you use this setup to find the light level where they balance (the compensation point)?'],
+ ['x4','Bubble counting is not a perfect measure of photosynthesis. Name two sources of error and say whether each would make your rates too high or too low.']];
+function qsHTML(id,list,pre){const ol=$(id);ol.innerHTML='';list.forEach((q,i)=>{const k=q[0],txt=q.length===3?q[2]:q[1],cc=q.length===3?q[1]:'';
+  const li=document.createElement('li');const lb=document.createElement('label');lb.htmlFor='q_'+k;
+  const n=document.createElement('span');n.className='n';n.textContent=(pre||'')+(i+1);lb.appendChild(n);lb.appendChild(document.createTextNode(txt));
+  if(cc){const c=document.createElement('span');c.className='cc';c.textContent=cc;lb.appendChild(c)}
+  const ta=document.createElement('textarea');ta.id='q_'+k;ta.dataset.q=k;li.appendChild(lb);li.appendChild(ta);ol.appendChild(li)})}
+qsHTML('qsW',QW,'W');qsHTML('qsA',QA,'');qsHTML('qsX',QX,'X');
+document.querySelectorAll('textarea[data-q]').forEach(t=>{t.value=S.ans[t.dataset.q]||''});
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.q){S.ans[t.dataset.q]=t.value;save()}});
+['sName','sPeriod','sDate'].forEach(id=>{const el=$(id);if(S.meta[id]==null&&id==='sDate')S.meta[id]=new Date().toLocaleDateString();el.value=S.meta[id]||'';el.addEventListener('input',()=>{S.meta[id]=el.value;save()})});
+['gTitle','gX','gY'].forEach(id=>{const el=$(id);el.value=S.g[id]||'';el.addEventListener('input',()=>{S.g[id]=el.value;save();drawGraph($('graph'),false)})});
+$('kitCode').textContent='Kit #'+S.code;
+
+function renderClass(){const b=S.cls==='b100';$('cBio').setAttribute('aria-pressed',String(!b));$('cB100').setAttribute('aria-pressed',String(b));
+  $('classNote').textContent=b?'Hints off. The extension is required.':'Hints on. The extension is optional.';
+  $('extTag').textContent=b?'Required for Bio 100':'Optional for Biology A';$('extTag').className='pill'+(b?' on':'');stepsKey='';renderSteps()}
+$('cBio').addEventListener('click',()=>{S.cls='bio';save();renderClass()});
+$('cB100').addEventListener('click',()=>{S.cls='b100';save();renderClass()});
+
+// ---------- steps ----------
+const STEPS=[
+ {id:'predict',t:'Predict. For each tube, will CO₂ go up (BTB toward yellow), go down (toward blue), or stay the same?'},
+ {id:'fill',t:'Fill the flask with blue BTB solution.',b:'Fill the flask'},
+ {id:'blow',t:'Blow gently through a straw into the BTB until it just turns green. Your breath adds CO₂. Press and hold the button, and let go when the color is green.'},
+ {id:'pour',t:'Pour the green BTB into all eight tubes, about ¾ full.',b:'Pour into tubes'},
+ {id:'elodea',t:'Add a sprig of Elodea to tubes 2, 4, 6 and 8.',b:'Add Elodea'},
+ {id:'snail',t:'Add a pond snail to tubes 3, 4, 7 and 8. Tubes 1 and 5 get nothing; they are the controls.',b:'Add snails'},
+ {id:'cap',t:'Stopper every tube, then record each tube’s starting color in the data table.',b:'Stopper the tubes'},
+ {id:'rec0',t:'Record the starting color score of all eight tubes (Starting color row).'},
+ {id:'place',t:'Turn on the grow light over tubes 1–4 and close tubes 5–8 inside the dark cabinet. Then wait 24 hours.',b:'Light on, cabinet closed, start 24 h'},
+ {id:'open',t:'Open the cabinet door so you can see tubes 5–8.',b:'Open the cabinet'},
+ {id:'rec1',t:'Record each tube’s color after 24 hours, calculate the change, and choose what happened to CO₂. Then press Check my data.'}];
+const PROG=[['Predict',['predict']],['Prepare',['fill','blow','pour']],['Add life',['elodea','snail','cap']],['Start',['rec0']],['24 hours',['place','open']],['Record',['rec1']]];
+const N8=[...Array(8).keys()];
+function isDone(id){switch(id){
+  case 'predict':return N8.every(i=>S.pred[i]);
+  case 'rec0':return N8.every(i=>num(S.start[i])===3);
+  case 'place':return S.h>=24;
+  case 'open':return S.door>=1&&S.h>=24&&!!S.f.open;
+  case 'rec1':return !!S.f.checked;
+  default:return !!S.f[id]}}
+function cur(){for(const s of STEPS)if(!isDone(s.id))return s.id;return null}
+let stepsKey='';
+function renderSteps(){
+  const c=cur();
+  let found=false;$('prog').innerHTML=PROG.map(([n,ids])=>{const d=ids.every(isDone);let k=d?'done':'';if(!d&&!found){k='cur';found=true}return`<li class="${k}">${n}</li>`}).join('');
+  const key=JSON.stringify([c,S.cls,STEPS.map(s=>isDone(s.id)),S.soaking]);
+  if(key===stepsKey)return;stepsKey=key;
+  const ol=$('steps');ol.innerHTML='';const ci=STEPS.findIndex(s=>s.id===c);
+  STEPS.forEach((st,idx)=>{const li=document.createElement('li');const d=isDone(st.id);li.className=d?'done':st.id===c?'cur':(idx>ci?'lock':'');
+    const box=document.createElement('div');box.className='stxt';const p=document.createElement('span');p.textContent=st.t;box.appendChild(p);
+    if(!d&&st.id===c){
+      if(st.b&&!(st.id==='place'&&S.soaking)){const b=document.createElement('button');b.type='button';b.textContent=st.b;b.addEventListener('click',()=>act(st.id));box.appendChild(b)}
+      if(st.id==='place'&&S.soaking){const n=document.createElement('span');n.className='small muted';n.textContent='Time-lapse running… watch the light rack.';box.appendChild(n)}
+      if(S.cls==='bio'){const h=HINTS[st.id];if(h){const e=document.createElement('span');e.className='hint';e.textContent='Hint: '+h;box.appendChild(e)}}
+    }
+    li.appendChild(box);ol.appendChild(li)});
+  renderSide();
+}
+const HINTS={predict:'Ask two questions for each tube: is anything in it doing respiration? Is anything doing photosynthesis, and does it have light?',blow:'Breathe out gently through the straw. If you overshoot to yellow-green, add a splash of fresh blue BTB.',rec0:'Compare each tube on the bench to the color scale. Every tube should start at the same color.',rec1:'Change = after − start. A positive change means more CO₂; a negative change means less CO₂.'};
+
+// side panel: predictions or blow control
+function renderSide(){
+  const c=cur(),side=$('benchSide');side.innerHTML='';
+  if(c==='predict'||isDone('predict')){
+    const f=document.createElement('form');f.className='rec';f.onsubmit=()=>false;
+    f.innerHTML='<h3>My predictions</h3><div class="predgrid">'+N8.map(i=>`<label for="pr${i}">Tube ${i+1} · ${SHORT[i%4]} · ${inLight(i)?'light':'dark'}<select id="pr${i}" ${c==='predict'?'':'disabled'}><option value="">Choose</option><option value="up">CO₂ up (→ yellow)</option><option value="down">CO₂ down (→ blue)</option><option value="same">No change</option></select></label>`).join('')+'</div>';
+    side.appendChild(f);N8.forEach(i=>{const el=$('pr'+i);el.value=S.pred[i]||'';el.addEventListener('change',()=>{S.pred[i]=el.value;save();renderAll()})});
+  }
+  if(c==='blow'){
+    const d=document.createElement('div');d.className='rec';d.style.cssText='display:grid;gap:10px;border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--card2)';
+    d.innerHTML='<h3>Blow into the BTB</h3><div class="blowrow"><button type="button" class="blowbtn" id="blowBtn">Hold to blow</button><div class="meterbar"><span style="left:40%;width:20%"></span><i id="blowMark"></i></div></div><div class="blowrow"><button type="button" class="ghost" id="addBlue">Add fresh blue BTB</button><button type="button" id="blowDone">It’s green. Done.</button></div><span class="msg" id="blowMsg" aria-live="polite"></span>';
+    side.prepend(d);bindBlow();
+  }
+}
+
+// ---------- blow interaction ----------
+let blowing=false;
+function bindBlow(){
+  const b=$('blowBtn'),mk=()=>{$('blowMark').style.left=((S.blowS-1)/4*100)+'%'};mk();
+  const on=e=>{e.preventDefault();blowing=true;startLoop()},off=()=>{blowing=false;save()};
+  b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointerleave',off);b.addEventListener('pointercancel',off);
+  b.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){blowing=true;startLoop()}});b.addEventListener('keyup',off);
+  $('addBlue').addEventListener('click',()=>{S.blowS=Math.max(1,S.blowS-0.6);mk();save()});
+  $('blowDone').addEventListener('click',()=>{const m=$('blowMsg');
+    if(S.blowS<2.6){m.className='msg bad';m.textContent='Still too blue. Keep blowing a little longer.'}
+    else if(S.blowS>3.4){m.className='msg bad';m.textContent='Too much CO₂, it’s past green. Add a splash of fresh blue BTB.'}
+    else{S.s0=S.blowS;S.f.blow=true;save();renderAll()}});
+}
+
+// ---------- actions ----------
+let anims={};
+function act(id){
+  const now=performance.now();
+  if(id==='fill'){S.f.fill=true;S.blowS=1;anims.fill=now}
+  if(id==='pour'){S.f.pour=true;anims.pour=now}
+  if(id==='elodea'){S.f.elodea=true;anims.elodea=now}
+  if(id==='snail'){S.f.snail=true;anims.snail=now}
+  if(id==='cap'){S.f.cap=true}
+  if(id==='place'){S.f.place=true;S.soaking=true;S.door=1;anims.place=now}
+  if(id==='open'){S.f.open=true;anims.open=now}
+  save();renderAll();startLoop();
+}
+
+// ---------- data table ----------
+function buildTable(){
+  const t=$('dt');
+  const FULL=['Control (BTB only)','Elodea only','Snail only','Snail + Elodea'];
+  t.innerHTML=`<thead><tr><th></th><th class="grp" colspan="4">☀ Light</th><th class="grp" colspan="4">☾ Dark</th></tr>
+  <tr><th>Tube</th>${N8.map(i=>`<th>${i+1}</th>`).join('')}</tr></thead><tbody>
+  <tr><td>Contents</td>${N8.map(i=>`<td class="ct">${FULL[i%4]}</td>`).join('')}</tr>
+  <tr><td>My prediction</td>${N8.map(i=>`<td id="pv${i}" class="small muted">—</td>`).join('')}</tr>
+  <tr><td>Starting color (score)</td>${N8.map(i=>`<td><div class="cell"><span class="swdot" id="sd${i}"></span>${sel('st',i)}</div></td>`).join('')}</tr>
+  <tr><td>Color after 24 h (score)</td>${N8.map(i=>`<td><div class="cell"><span class="swdot" id="ed${i}"></span>${sel('en',i)}</div></td>`).join('')}</tr>
+  <tr><td>Color score change</td>${N8.map(i=>`<td><input class="num" type="text" inputmode="numeric" id="ch${i}" aria-label="Color score change tube ${i+1}"></td>`).join('')}</tr>
+  <tr><td>CO₂ in the tube</td>${N8.map(i=>`<td><select id="co${i}" aria-label="CO2 in tube ${i+1}"><option value="">—</option><option value="up">More</option><option value="down">Less</option><option value="same">Same</option></select></td>`).join('')}</tr></tbody>`;
+  N8.forEach(i=>{
+    const st=$('st'+i),en=$('en'+i),ch=$('ch'+i),co=$('co'+i);
+    st.value=S.start[i]??'';en.value=S.end[i]??'';ch.value=S.chg[i]??'';co.value=S.co2[i]??'';
+    st.addEventListener('change',()=>{S.start[i]=st.value;save();renderAll()});
+    en.addEventListener('change',()=>{S.end[i]=en.value;save();renderAll()});
+    ch.addEventListener('change',()=>{S.chg[i]=ch.value;save();renderAll()});
+    co.addEventListener('change',()=>{S.co2[i]=co.value;save();renderAll()});
+  });
+}
+function sel(p,i){return`<select id="${p}${i}" aria-label="${p==='st'?'Starting':'Final'} color tube ${i+1}"><option value="">—</option>${SNAME.map((n,k)=>`<option value="${k+1}">${k+1} · ${n}</option>`).join('')}</select>`}
+const PW={up:'↑ CO₂',down:'↓ CO₂',same:'no change'};
+function renderData(){
+  const c=cur(),rec1=isDone('open');
+  N8.forEach(i=>{
+    $('pv'+i).textContent=S.pred[i]?PW[S.pred[i]]:'—';
+    const st=$('st'+i),en=$('en'+i),ch=$('ch'+i),co=$('co'+i);
+    st.disabled=!S.f.cap;en.disabled=!rec1;ch.disabled=!rec1;co.disabled=!rec1;
+    mk(st,S.start[i],num(S.start[i])===3);
+    if(S.f.checked){[en,ch,co].forEach(e=>{e.classList.remove('bad');e.classList.add('good')})}
+    else if(S.f.tried){mk(en,S.end[i],num(S.end[i])===M.fin[i]);mk(ch,S.chg[i],num(S.chg[i])===M.fin[i]-3);mk(co,S.co2[i],S.co2[i]===dir(M.fin[i]-3))}
+    else [en,ch,co].forEach(e=>e.classList.remove('good','bad'));
+    [[st,'sd'],[en,'ed']].forEach(([e,d])=>{const v=num(e.value),dot=$(d+i);dot.style.background=v?col(v):'#fff';dot.style.borderColor=v?'rgba(0,0,0,.25)':'#9fb2a8'});
+  });
+  $('checkBtn').disabled=!rec1||S.f.checked;
+  if(S.f.checked){$('dataMsg').className='msg good';$('dataMsg').textContent='Data checked. Class data is unlocked.'}
+  $('classWrap').hidden=!S.f.checked;$('classNoteData').hidden=!!S.f.checked;
+  if(S.f.checked){const mine=N8.map(i=>M.fin[i]-3),rows=[['Your group',mine],...classRows.map((r,g)=>['Group '+(g+1),r])];
+    const avg=N8.map(i=>rows.reduce((s,r)=>s+r[1][i],0)/rows.length);
+    $('classTable').innerHTML=`<thead><tr><th>Change</th>${N8.map(i=>`<th>${i+1}</th>`).join('')}</tr></thead><tbody>`+rows.map(([n,r],k)=>`<tr${k===0?' style="font-weight:700"':''}><td>${n}</td>${r.map(v=>`<td class="mono">${v>0?'+':''}${v}</td>`).join('')}</tr>`).join('')+`<tr style="font-weight:700;background:var(--card2)"><td>Average</td>${avg.map(v=>`<td>${v>0?'+':''}${v.toFixed(1)}</td>`).join('')}</tr></tbody>`}
+}
+const dir=d=>d>0?'up':d<0?'down':'same';
+function mk(el,v,ok){el.classList.remove('good','bad');if(v==null||v==='')return;el.classList.add(ok?'good':'bad')}
+$('checkBtn').addEventListener('click',()=>{S.f.tried=true;
+  const bad=N8.filter(i=>!(num(S.end[i])===M.fin[i]&&num(S.chg[i])===M.fin[i]-3&&S.co2[i]===dir(M.fin[i]-3)));
+  const m=$('dataMsg');
+  if(!bad.length){S.f.checked=true;m.className='msg good';m.textContent='Data checked.';burst($('checkBtn').closest('.card'))}
+  else{m.className='msg bad';m.textContent=`Check tube${bad.length>1?'s':''} ${bad.map(i=>i+1).join(', ')}. Compare the tube on the bench with the color scale, then change = after − start.`}
+  save();renderAll()});
+
+// ---------- rendering helpers ----------
+const LITE={on:false};
+function grad(x,y0,y1,stops){const g=x.createLinearGradient(0,y0,0,y1);stops.forEach(([o,c])=>g.addColorStop(o,c));return g}
+function rr(x,a,b,w,h,r){x.beginPath();if(x.roundRect)x.roundRect(a,b,w,h,r);else x.rect(a,b,w,h)}
+function hash(n){let v=Math.sin(n*127.1+S.seed*0.0007)*43758.5453;return v-Math.floor(v)}
+// pre-rendered Elodea sprites (stems with whorls of three leaves)
+function makeElodea(seed,h){
+  const c=document.createElement('canvas');c.width=90;c.height=h;const x=c.getContext('2d');
+  const R=mulberry(seed);x.lineCap='round';
+  const stems=2+Math.floor(R()*2);
+  for(let s=0;s<stems;s++){
+    const bx=45+(s-1)*8,top=10+R()*40,lean=(R()-.5)*30;let px=bx,py=h-4;
+    const pts=[];for(let t=0;t<=1.0001;t+=0.05){const y=h-4-(h-4-top)*t,xx=bx+lean*t*t+Math.sin(t*5+s)*3;pts.push([xx,y])}
+    x.strokeStyle='#2f6b2a';x.lineWidth=2.2;x.beginPath();pts.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.stroke();
+    pts.forEach((p,i)=>{if(i%1)return;const sz=4+7*(1-Math.abs(i/pts.length-.5))*(0.8+R()*.4);
+      for(let k=0;k<3;k++){const a=(k/3)*Math.PI*2+i*0.6+R()*.3,dx=Math.cos(a),side=dx>=0?1:-1;
+        x.save();x.translate(p[0],p[1]);x.rotate(-side*(0.9+R()*.4)+(R()-.5)*.2);
+        const g=x.createLinearGradient(0,0,0,-sz*2);g.addColorStop(0,'#2e7a2c');g.addColorStop(.6,'#56a843');g.addColorStop(1,'#8fd06a');
+        x.fillStyle=g;x.globalAlpha=.55+.45*Math.abs(dx);x.beginPath();x.ellipse(0,-sz,sz*.34,sz,0,0,7);x.fill();
+        x.globalAlpha*=.6;x.fillStyle='rgba(215,248,175,.7)';x.beginPath();x.ellipse(-sz*.12,-sz*1.15,sz*.09,sz*.6,0,0,7);x.fill();
+        x.globalAlpha=.35;x.strokeStyle='#1f4f1d';x.lineWidth=.6;x.beginPath();x.moveTo(0,0);x.lineTo(0,-sz*1.8);x.stroke();x.restore();x.globalAlpha=1}})
+  }
+  return c;
+}
+function makeSnail(){
+  // pond snail (Physa-like): glossy translucent amber shell, speckled grey foot, eyes at the tentacle bases
+  const c=document.createElement('canvas');c.width=140;c.height=104;const x=c.getContext('2d');x.scale(2,2);
+  const bg=x.createLinearGradient(0,32,0,50);bg.addColorStop(0,'#aaa08c');bg.addColorStop(.6,'#786b5b');bg.addColorStop(1,'#4b4136');
+  x.fillStyle=bg;x.beginPath();x.moveTo(5,45);x.quadraticCurveTo(8,35,28,35);x.lineTo(58,37);x.quadraticCurveTo(69,39,67,46);x.quadraticCurveTo(40,51,5,47);x.closePath();x.fill();
+  const R=mulberry(99);x.fillStyle='rgba(40,32,24,.35)';for(let k=0;k<40;k++){x.beginPath();x.arc(10+R()*55,38+R()*8,.4+R()*.8,0,7);x.fill()}
+  x.fillStyle='rgba(255,250,235,.28)';x.beginPath();x.ellipse(40,46.3,23,1.1,0,0,7);x.fill();
+  x.lineCap='round';x.strokeStyle='#75685a';x.lineWidth=1.7;x.beginPath();x.moveTo(60,38);x.quadraticCurveTo(64,30,69,25);x.moveTo(56,38);x.quadraticCurveTo(57,29,60,23);x.stroke();
+  x.strokeStyle='rgba(225,215,195,.5)';x.lineWidth=.6;x.beginPath();x.moveTo(66,28);x.lineTo(69,25);x.moveTo(59,26);x.lineTo(60,23);x.stroke();
+  x.fillStyle='#16120e';x.beginPath();x.arc(58.8,36.6,1.2,0,7);x.arc(62.6,37.2,1.2,0,7);x.fill();
+  x.save();x.translate(31,25);x.rotate(.5);
+  const wh=[[0,0,17,13],[-14,-2,9,7.5],[-22,-3,5.5,4.5],[-27,-3.5,3,2.6]];
+  for(let k=wh.length-1;k>=0;k--){const[wx,wy,rx,ry]=wh[k];const g=x.createRadialGradient(wx-rx*.3,wy-ry*.45,1,wx,wy,rx*1.1);g.addColorStop(0,'#f4cf95');g.addColorStop(.45,'#bb7c3e');g.addColorStop(.85,'#6d3e18');g.addColorStop(1,'#3e220c');x.fillStyle=g;x.beginPath();x.ellipse(wx,wy,rx,ry,0,0,7);x.fill();x.strokeStyle='rgba(50,25,8,.55)';x.lineWidth=.7;x.stroke()}
+  x.save();x.beginPath();x.ellipse(0,0,17,13,0,0,7);x.clip();x.strokeStyle='rgba(70,35,10,.22)';x.lineWidth=.5;for(let k=-14;k<=16;k+=2.2){x.beginPath();x.moveTo(k,-14);x.quadraticCurveTo(k+4,0,k-1,14);x.stroke()}
+  x.fillStyle='rgba(125,115,95,.28)';x.beginPath();x.ellipse(6,5,8,5,.3,0,7);x.fill();x.restore();
+  x.fillStyle='rgba(255,255,255,.5)';x.beginPath();x.ellipse(-4,-7,6.5,2.2,-.25,0,7);x.fill();x.fillStyle='rgba(255,255,255,.85)';x.beginPath();x.ellipse(-5,-7.6,2.2,.9,-.25,0,7);x.fill();
+  x.fillStyle='rgba(255,255,255,.35)';x.beginPath();x.ellipse(-14,-4.5,2.5,1,-.2,0,7);x.fill();
+  x.restore();return c;
+}
+const ELO=N8.map(i=>makeElodea(1000+i*37+S.seed%997,220));
+const ELO_B=makeElodea(4242+S.seed%991,250);
+const SNAIL=makeSnail();
+
+// ---------- bench scene ----------
+const W=1100,H=560,BENCHY=470;
+const TX=i=>i<4?150+i*92:640+(i-4)*92,TTOP=180,TBOT=455,TW=50;
+const FLASK={x:548,y:470};
+const bg=document.createElement('canvas');bg.width=W;bg.height=H;
+(function(){const x=bg.getContext('2d');
+  x.fillStyle=grad(x,0,BENCHY,[[0,'#e8efe9'],[1,'#cfdbd3']]);x.fillRect(0,0,W,BENCHY);
+  // window light pools
+  for(let k=0;k<3;k++){const gx=80+k*360,g=x.createRadialGradient(gx,40,10,gx,90,260);g.addColorStop(0,'rgba(255,244,214,.55)');g.addColorStop(1,'rgba(255,244,214,0)');x.fillStyle=g;x.fillRect(0,0,W,BENCHY)}
+  // blurred aquarium on the back wall
+  x.save();x.globalAlpha=.55;const ag=grad(x,40,210,[[0,'#7cc3b4'],[1,'#2f7f70']]);x.fillStyle=ag;rr(x,420,36,260,150,8);x.fill();
+  for(let k=0;k<14;k++){x.strokeStyle=`rgba(40,110,60,${.25+hash(k)*.3})`;x.lineWidth=3;x.beginPath();const bx=430+hash(k+3)*240;x.moveTo(bx,186);x.quadraticCurveTo(bx+(hash(k+9)-.5)*30,120,bx+(hash(k+5)-.5)*20,60+hash(k+7)*60);x.stroke()}
+  x.globalAlpha=.9;x.strokeStyle='#5b6a63';x.lineWidth=4;rr(x,420,36,260,150,8);x.stroke();x.restore();
+  // wood bench
+  x.fillStyle=grad(x,BENCHY,H,[[0,'#9b6b40'],[.08,'#8a5c34'],[1,'#6b4426']]);x.fillRect(0,BENCHY,W,H-BENCHY);
+  for(let k=0;k<26;k++){x.strokeStyle=`rgba(50,28,10,${.08+hash(k+40)*.12})`;x.lineWidth=1+hash(k+60)*1.5;x.beginPath();const y=BENCHY+6+hash(k+80)*(H-BENCHY-8);x.moveTo(0,y);for(let xx=0;xx<=W;xx+=60)x.lineTo(xx,y+Math.sin(xx*.01+k)*2.5);x.stroke()}
+  x.fillStyle='rgba(255,255,255,.18)';x.fillRect(0,BENCHY,W,3);
+  // grow-light rig
+  x.fillStyle=grad(x,60,BENCHY,[[0,'#7d8885'],[1,'#5d6765']]);x.fillRect(96,60,8,BENCHY-60);x.fillRect(96,60,350,8);
+  x.fillStyle=grad(x,66,100,[[0,'#5a6563'],[1,'#2f3735']]);x.beginPath();x.moveTo(140,68);x.lineTo(410,68);x.lineTo(430,100);x.lineTo(120,100);x.closePath();x.fill();
+  x.fillStyle='rgba(255,255,255,.18)';x.fillRect(142,70,266,2);
+  // racks
+  [[100,470],[590,860]].forEach(([a,b])=>{x.fillStyle=grad(x,380,402,[[0,'#d6dbd8'],[.5,'#b1b9b5'],[1,'#8f9894']]);rr(x,a,380,b-a+20,20,5);x.fill();x.fillStyle='rgba(255,255,255,.5)';x.fillRect(a+6,382,b-a+8,2)});
+  // cabinet interior
+  const cabL=600,cabR=1030,cabT=120;
+  x.fillStyle=grad(x,cabT,BENCHY,[[0,'#3a2a1d'],[1,'#22170f']]);x.fillRect(cabL,cabT,cabR-cabL,BENCHY-cabT);
+  x.fillStyle='rgba(0,0,0,.35)';x.fillRect(cabL+10,cabT+10,cabR-cabL-20,BENCHY-cabT-10);
+  const ig=x.createRadialGradient(815,300,20,815,300,260);ig.addColorStop(0,'rgba(0,0,0,0)');ig.addColorStop(1,'rgba(0,0,0,.35)');x.fillStyle=ig;x.fillRect(cabL+10,cabT+10,cabR-cabL-20,BENCHY-cabT-10);
+})();
+const cv=$('bench'),cx=cv.getContext('2d');
+let T0=performance.now();
+function drawTube(x,i,t){
+  const L=TX(i)-TW/2,s=tubeScore(i),lvl=TTOP+70;
+  // shadow
+  x.fillStyle='rgba(30,20,10,.22)';x.beginPath();x.ellipse(TX(i)+6,BENCHY-4,TW*.6,6,0,0,7);x.fill();
+  if(s!=null&&i<4&&S.f.place){x.save();x.globalCompositeOperation='lighter';const cg=x.createRadialGradient(TX(i)+8,BENCHY+6,2,TX(i)+8,BENCHY+6,34);cg.addColorStop(0,col(s,.45));cg.addColorStop(1,col(s,0));x.fillStyle=cg;x.beginPath();x.ellipse(TX(i)+8,BENCHY+6,34,9,0,0,7);x.fill();x.restore()}
+  if(s==null){MOL[i].c.length=0;MOL[i].o.length=0}
+  if(s!=null){
+    // liquid with depth gradient over a flipped, squeezed view of what's behind the tube (cylinder lens)
+    x.save();tubePath(x,L+3,lvl,TW-6,TBOT-lvl-3);x.clip();
+    x.save();x.translate(TX(i),0);x.scale(-1,1);x.drawImage(bg,TX(i)-TW*1.7,lvl-30,TW*3.4,TBOT-lvl+30,-TW/2,lvl,TW,TBOT-lvl);x.restore();
+    x.fillStyle=grad(x,lvl,TBOT,[[0,col(s,.72)],[1,col(s+.15,.92)]]);x.fillRect(L,lvl,TW,TBOT-lvl);
+    // contents
+    if(S.f.elodea&&hasE(i)){const sw=LITE.on?0:Math.sin(t*0.9+i)*0.035;x.save();x.translate(TX(i),TBOT-6);x.rotate(sw);x.drawImage(ELO[i],-45,-190,90,190);x.restore()}
+    if(S.f.snail&&hasS(i)){const y=snailY(i,t);x.save();x.translate(TX(i)-2,y);x.rotate(-Math.PI/2);x.drawImage(SNAIL,-22,-14,44,33);x.restore()}
+    if((S.f.elodea&&hasE(i))||(S.f.snail&&hasS(i))){x.fillStyle=col(s,.16);x.fillRect(L,lvl,TW,TBOT-lvl)}
+    if(MOLON){molStep(i,s,t,DT,lvl);MOL[i].o.forEach(p=>drawMol(x,p,0));MOL[i].c.forEach(p=>drawMol(x,p,1))}
+    // inner shading (cylinder look)
+    const g=x.createLinearGradient(L,0,L+TW,0);g.addColorStop(0,'rgba(0,0,0,.18)');g.addColorStop(.25,'rgba(255,255,255,.08)');g.addColorStop(.7,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.2)');x.fillStyle=g;x.fillRect(L,lvl,TW,TBOT-lvl);
+    x.restore();
+    // meniscus
+    x.strokeStyle=col(s,.95);x.lineWidth=2;x.beginPath();x.ellipse(TX(i),lvl+1,TW/2-4,3.5,0,0,Math.PI);x.stroke();
+    x.fillStyle='rgba(255,255,255,.35)';x.beginPath();x.ellipse(TX(i),lvl,TW/2-5,2.5,0,0,7);x.fill();
+  }
+  // glass
+  x.lineWidth=2.2;x.strokeStyle='rgba(90,110,104,.75)';tubePath(x,L,TTOP,TW,TBOT-TTOP);x.stroke();
+  x.fillStyle='rgba(255,255,255,.55)';rr(x,L+7,TTOP+10,5,TBOT-TTOP-40,3);x.fill();
+  x.fillStyle='rgba(255,255,255,.18)';rr(x,L+TW-12,TTOP+20,3,TBOT-TTOP-70,2);x.fill();
+  // stopper
+  if(S.f.cap){x.fillStyle=grad(x,TTOP-14,TTOP+8,[[0,'#3b3f42'],[1,'#1e2123']]);rr(x,L-2,TTOP-14,TW+4,22,4);x.fill();x.fillStyle='rgba(255,255,255,.15)';x.fillRect(L+2,TTOP-11,TW-4,3)}
+  // label
+  x.fillStyle='rgba(255,255,255,.92)';rr(x,TX(i)-15,TTOP+30,30,20,4);x.fill();x.fillStyle='#12251e';x.font='700 14px "Source Sans 3", sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(String(i+1),TX(i),TTOP+40);
+}
+function tubePath(x,l,t,w,h){const r=w/2;x.beginPath();x.moveTo(l,t);x.lineTo(l,t+h-r);x.arc(l+r,t+h-r,r,Math.PI,0,true);x.lineTo(l+w,t)}
+const bubbles=[];
+let DT=0,MOLON=false;const MOL=N8.map(()=>({c:[],o:[],tk:0}));
+const MOTES=[...Array(26)].map((_,k)=>({x:130+Math.random()*290,y:110+Math.random()*(BENCHY-140),v:4+Math.random()*7,r:.7+Math.random()*1.3,p:Math.random()*6}));
+function snailY(i,t){return TBOT-40-(LITE.on?0:(Math.sin(t*0.12+i*2)*.5+.5)*120)}
+function drawClock(x){const X=770,Y=58,r=28;x.save();
+  x.fillStyle='rgba(0,0,0,.16)';x.beginPath();x.arc(X+3,Y+4,r+3,0,7);x.fill();
+  x.fillStyle=grad(x,Y-r,Y+r,[[0,'#f6f3ec'],[1,'#dbd5c8']]);x.beginPath();x.arc(X,Y,r,0,7);x.fill();x.lineWidth=4;x.strokeStyle='#2b3330';x.stroke();
+  for(let k=0;k<12;k++){const a=k/12*Math.PI*2,q=k%3?7:10;x.strokeStyle='#2b3330';x.lineWidth=k%3?1:2;x.beginPath();x.moveTo(X+Math.sin(a)*(r-4),Y-Math.cos(a)*(r-4));x.lineTo(X+Math.sin(a)*(r-q),Y-Math.cos(a)*(r-q));x.stroke()}
+  const h=9+S.h,ha=h/12*Math.PI*2,ma=(h%1)*Math.PI*2;x.lineCap='round';x.strokeStyle='#1d2422';
+  x.lineWidth=3;x.beginPath();x.moveTo(X,Y);x.lineTo(X+Math.sin(ha)*r*.5,Y-Math.cos(ha)*r*.5);x.stroke();
+  x.lineWidth=2;x.beginPath();x.moveTo(X,Y);x.lineTo(X+Math.sin(ma)*r*.78,Y-Math.cos(ma)*r*.78);x.stroke();
+  x.fillStyle='#b3401f';x.beginPath();x.arc(X,Y,2.2,0,7);x.fill();
+  x.fillStyle='rgba(255,255,255,.38)';x.beginPath();x.ellipse(X-9,Y-12,10,4,-.6,0,7);x.fill();x.restore()}
+// molecule view: CO2 and O2 drift in each tube; counts follow the tube's color, and they stream from or into the snail and the Elodea
+function molTargets(i,s){const e=S.f.place?ease(Math.min(24,S.h)):0,eL=S.f.elodea&&hasE(i)&&inLight(i)&&S.f.place,user=(S.f.snail&&hasS(i))||(S.f.elodea&&hasE(i)&&!inLight(i));
+  return[Math.round(1+(s-1)*2),Math.max(0,2+(eL?Math.round(5*e):0)-(user&&!eL?Math.round(2*e):0))]}
+function mkMol(x,y){return{x,y,vx:(Math.random()-.5)*20,vy:(Math.random()-.5)*20,a:0,r:Math.random()*6,vr:(Math.random()-.5)*2}}
+function molStep(i,s,t,dt,lvl){const m=MOL[i],[cT,oT]=molTargets(i,s),L=TX(i)-TW/2+9,Rr=TX(i)+TW/2-9,top=lvl+9,bot=TBOT-14;
+  const anyPos=()=>({x:L+Math.random()*(Rr-L),y:top+Math.random()*(bot-top)}),plant=()=>({x:TX(i)+(Math.random()-.5)*14,y:TBOT-35-Math.random()*120});
+  m.tk-=dt;if(m.tk<=0){m.tk=.3;
+    const lc=m.c.filter(p=>!p.die),lo=m.o.filter(p=>!p.die);
+    if(lc.length<cT){const p=S.f.snail&&hasS(i)&&Math.random()<.65?{x:TX(i)-2,y:snailY(i,t)}:S.f.elodea&&hasE(i)&&!inLight(i)?plant():anyPos();m.c.push(mkMol(p.x,p.y))}
+    else if(lc.length>cT){const p=lc[0];p.die=1;if(S.f.elodea&&hasE(i)){const q=plant();p.tx=q.x;p.ty=q.y}}
+    if(lo.length<oT){const p=S.f.elodea&&hasE(i)&&inLight(i)&&S.f.place?plant():anyPos();m.o.push(mkMol(p.x,p.y))}
+    else if(lo.length>oT){const p=lo[0];p.die=1;if(S.f.snail&&hasS(i)){p.tx=TX(i);p.ty=snailY(i,t)}else if(S.f.elodea&&hasE(i)){const q=plant();p.tx=q.x;p.ty=q.y}}}
+  [m.c,m.o].forEach(arr=>{for(let k=arr.length-1;k>=0;k--){const p=arr[k];
+    if(p.die){p.a-=dt*1.4;if(p.tx!=null){const f=Math.min(1,dt*3);p.x+=(p.tx-p.x)*f;p.y+=(p.ty-p.y)*f}if(p.a<=0){arr.splice(k,1);continue}}
+    else{p.a=Math.min(1,p.a+dt*2);if(!LITE.on){p.vx+=(Math.random()-.5)*dt*40;p.vy+=(Math.random()-.5)*dt*40;p.vx*=.97;p.vy*=.97;p.x+=p.vx*dt;p.y+=p.vy*dt;p.r+=p.vr*dt}
+      if(p.x<L){p.x=L;p.vx=Math.abs(p.vx)}if(p.x>Rr){p.x=Rr;p.vx=-Math.abs(p.vx)}if(p.y<top){p.y=top;p.vy=Math.abs(p.vy)}if(p.y>bot){p.y=bot;p.vy=-Math.abs(p.vy)}}}})}
+function drawMol(x,p,co2){x.save();x.globalAlpha=Math.max(0,Math.min(1,p.a));x.translate(p.x,p.y);x.rotate(p.r);x.lineWidth=1;x.strokeStyle='rgba(255,255,255,.95)';
+  const atom=(dx,c,r)=>{x.fillStyle=c;x.beginPath();x.arc(dx,0,r,0,7);x.fill();x.stroke()};
+  if(co2){atom(-4.8,'#e0453a',2.6);atom(4.8,'#e0453a',2.6);atom(0,'#2a2f33',3.3)}else{atom(-2.5,'#e0453a',2.9);atom(2.5,'#e0453a',2.9)}
+  x.restore()}
+function drawBench(t,dt){
+  const x=cx;x.drawImage(bg,0,0);
+  const lightOn=S.f.place;
+  drawClock(x);
+  // LED strip
+  x.fillStyle=lightOn?'#fff6d6':'#b9beb9';x.fillRect(130,98,290,6);
+  for(let k=0;k<24;k++){x.fillStyle=lightOn?'#fffdf3':'#9aa09b';x.beginPath();x.arc(137+k*12,101,2,0,7);x.fill()}
+  if(lightOn){x.save();x.globalCompositeOperation='lighter';const bl=x.createRadialGradient(275,102,4,275,110,190);bl.addColorStop(0,'rgba(255,236,180,.2)');bl.addColorStop(1,'rgba(255,236,180,0)');x.fillStyle=bl;x.fillRect(60,40,440,260);x.restore()}
+  if(lightOn){x.save();x.globalCompositeOperation='lighter';const g=x.createLinearGradient(0,100,0,BENCHY);g.addColorStop(0,'rgba(255,226,150,.13)');g.addColorStop(1,'rgba(255,226,150,0)');x.fillStyle=g;x.beginPath();x.moveTo(130,104);x.lineTo(420,104);x.lineTo(470,BENCHY);x.lineTo(80,BENCHY);x.closePath();x.fill();
+    // dust motes drifting in the beam
+    if(!LITE.on){MOTES.forEach(m=>{m.y+=dt*m.v;m.x+=Math.sin(t*.5+m.p)*dt*4;if(m.y>BENCHY-20){m.y=110;m.x=130+Math.random()*290}const fl=.35+.35*Math.sin(t*2+m.p);x.fillStyle=`rgba(255,248,220,${fl})`;x.beginPath();x.arc(m.x+(m.y-104)*.12*(m.x<275?-1:1),m.y,m.r,0,7);x.fill()})}
+    x.restore()}
+  const cabL=600,cabR=1030,cabT=120;DT=dt;
+  // tubes
+  N8.forEach(i=>drawTube(x,i,t));
+  if(MOLON){x.fillStyle='rgba(255,255,255,.92)';rr(x,14,14,250,36,10);x.fill();x.strokeStyle='rgba(18,37,30,.15)';x.lineWidth=1;x.stroke();
+    drawMol(x,{x:36,y:32,a:1,r:0},1);x.fillStyle='#12251e';x.font='600 14px "Source Sans 3", sans-serif';x.textAlign='left';x.textBaseline='middle';x.fillText('CO₂',52,33);
+    drawMol(x,{x:110,y:32,a:1,r:0},0);x.fillText('O₂',122,33);x.fillStyle='#566d63';x.font='12px "Source Sans 3", sans-serif';x.fillText('(not to scale)',160,33)}
+  // O2 bubbles from Elodea in light during soak
+  if(S.soaking&&!LITE.on){[1,3].forEach(i=>{if(Math.random()<dt*2.2)bubbles.push({x:TX(i)+(Math.random()-.5)*20,y:TBOT-60-Math.random()*80,r:1.5+Math.random()*2.5,tube:i})})}
+  if(blowing||(anims.fill&&t*1000-anims.fill<0)){}
+  for(let k=bubbles.length-1;k>=0;k--){const b=bubbles[k];b.y-=dt*(40+b.r*14);b.x+=Math.sin(b.y*.08)*.3;const top=b.tube==null?FLASK.y-90:TTOP+72;if(b.y<top){bubbles.splice(k,1);continue}
+    x.fillStyle='rgba(255,255,255,.55)';x.beginPath();x.arc(b.x,b.y,b.r,0,7);x.fill();x.strokeStyle='rgba(255,255,255,.85)';x.lineWidth=.8;x.stroke()}
+  // cabinet frame and door
+  x.strokeStyle='#5c4430';x.lineWidth=10;x.strokeRect(cabL+5,cabT+5,cabR-cabL-10,BENCHY-cabT-5);
+  x.fillStyle='#4a3524';x.fillRect(cabL-10,cabT-24,cabR-cabL+20,26);
+  x.fillStyle='#e9dfcf';x.font='600 13px "DM Mono", monospace';x.textAlign='center';x.fillText('DARK CABINET',(cabL+cabR)/2,cabT-10);
+  // door: 1 = open (swung left), 0 = closed
+  let door=1;
+  if(S.f.place&&!S.f.open){const a=anims.place?Math.min(1,(performance.now()-anims.place)/900):1;door=1-a}
+  if(S.f.open){const a=anims.open?Math.min(1,(performance.now()-anims.open)/1100):1;door=a}
+  const dw=(cabR-cabL)*(1-door);
+  if(dw>2){const g=x.createLinearGradient(cabR-dw,0,cabR,0);g.addColorStop(0,'#6b4a2f');g.addColorStop(.5,'#8a6240');g.addColorStop(1,'#5a3d26');x.fillStyle=g;x.fillRect(cabR-dw,cabT,dw,BENCHY-cabT);
+    for(let k=0;k<6;k++){x.strokeStyle='rgba(40,22,8,.25)';x.lineWidth=1;x.beginPath();x.moveTo(cabR-dw,cabT+40+k*52);x.lineTo(cabR,cabT+46+k*52);x.stroke()}
+    x.strokeStyle='rgba(30,18,8,.6)';x.lineWidth=3;x.strokeRect(cabR-dw+12,cabT+16,dw-24,BENCHY-cabT-32);
+    x.fillStyle='#c9a46a';x.beginPath();x.arc(cabR-dw+22,(cabT+BENCHY)/2,6,0,7);x.fill()}
+  else if(door<1.01){x.fillStyle='#5a3d26';x.fillRect(cabR,cabT,10*door+4,BENCHY-cabT)}
+  // flask (BTB stock) in front
+  if(!S.f.pour||(anims.pour&&performance.now()-anims.pour<1200)){
+    const fs=S.f.fill?S.blowS:null,fx=FLASK.x,fy=FLASK.y,fade=anims.pour?Math.max(0,1-(performance.now()-anims.pour)/1200):1;
+    x.save();x.globalAlpha=fade;
+    x.fillStyle='rgba(30,20,10,.25)';x.beginPath();x.ellipse(fx+8,fy+40,60,8,0,0,7);x.fill();
+    x.beginPath();x.moveTo(fx-14,fy-120);x.lineTo(fx-14,fy-70);x.lineTo(fx-62,fy+30);x.quadraticCurveTo(fx-66,fy+40,fx-54,fy+40);x.lineTo(fx+54,fy+40);x.quadraticCurveTo(fx+66,fy+40,fx+62,fy+30);x.lineTo(fx+14,fy-70);x.lineTo(fx+14,fy-120);x.closePath();
+    x.fillStyle='rgba(235,245,242,.35)';x.fill();
+    if(fs!=null){x.save();x.clip();const fa=anims.fill?Math.min(1,(performance.now()-anims.fill)/900):1;const ly=fy+40-80*fa;x.fillStyle=grad(x,ly,fy+40,[[0,col(fs,.8)],[1,col(fs+.15,.95)]]);x.fillRect(fx-70,ly,140,fy+40-ly);x.restore()}
+    x.strokeStyle='rgba(90,110,104,.8)';x.lineWidth=2.5;x.stroke();
+    x.fillStyle='rgba(255,255,255,.5)';x.fillRect(fx-40,fy-20,4,50);
+    x.fillStyle='#12251e';x.font='700 13px "DM Mono", monospace';x.textAlign='center';x.fillText('BTB',fx,fy-128);
+    if(cur()==='blow'||blowing){x.strokeStyle='#e9ecea';x.lineWidth=7;x.beginPath();x.moveTo(fx+30,fy-170);x.lineTo(fx+6,fy+20);x.stroke();x.strokeStyle='#d24b4b';x.lineWidth=2;x.setLineDash([6,6]);x.beginPath();x.moveTo(fx+30,fy-170);x.lineTo(fx+6,fy+20);x.stroke();x.setLineDash([])}
+    x.restore();
+  }
+  // labels
+  x.font='600 15px "Source Sans 3", sans-serif';x.textAlign='center';x.fillStyle='#fff';
+  x.fillText('LIGHT · tubes 1–4',285,BENCHY+32);x.fillText('DARK · tubes 5–8',815,BENCHY+32);
+  x.textAlign='left';x.font='500 13px "DM Mono", monospace';x.fillStyle='rgba(255,255,255,.85)';x.fillText('KIT #'+S.code,16,BENCHY+70);
+}
+$('molBtn').addEventListener('click',()=>{MOLON=!MOLON;const b=$('molBtn');b.setAttribute('aria-pressed',String(MOLON));b.textContent=MOLON?'Hide molecules':'Show molecules';startLoop()});
+// ---------- loop ----------
+let raf=null,last=0,acc=0,frames=0,slow=0,visible=true;
+try{new IntersectionObserver(es=>{visible=es[0].isIntersecting;if(visible)startLoop()}).observe(cv)}catch(e){}
+function startLoop(){if(raf)return;last=performance.now();raf=requestAnimationFrame(tick)}
+function tick(now){raf=null;const dt=Math.min(.1,(now-last)/1000);last=now;acc+=dt;
+  if(blowing){S.blowS=Math.min(5,S.blowS+dt*0.42);const mkr=$('blowMark');if(mkr)mkr.style.left=((S.blowS-1)/4*100)+'%';if(Math.random()<dt*25)bubbles.push({x:FLASK.x+6+(Math.random()-.5)*10,y:FLASK.y+30,r:2+Math.random()*3,tube:null})}
+  if(S.soaking){S.h=Math.min(24,S.h+dt*24/7);if(S.h>=24){S.soaking=false;save();renderAll();burst(cv.closest('.card'))}clock()}
+  const busy=blowing||S.soaking||Object.values(anims).some(a=>now-a<1300)||bubbles.length;
+  if(acc>=(1/30)||busy){ // ~30 fps cap
+    const t0=performance.now();drawBench(now/1000,acc);acc=0;
+    frames++;if(performance.now()-t0>28)slow++;if(frames===60&&slow>20){LITE.on=true;$('lite').textContent='Lite mode on (this device is running slowly)'}
+  }
+  if(visible&&(busy||true))raf=requestAnimationFrame(tick);
+}
+function clock(){$('clock').textContent='Hour '+Math.floor(S.h)+' / 24';const p=$('phase');
+  if(S.soaking){p.className='pill on';p.textContent='Light on · cabinet closed'}else if(S.h>=24){p.className='pill';p.textContent=S.f.open?'Cabinet open':'24 h done'}else{p.className='pill';p.textContent='Setup'}}
+
+// ---------- hero (pond close-up) ----------
+const hc=$('heroCv'),hx=hc.getContext('2d');const heroB=[];let heroVis=true;
+try{new IntersectionObserver(es=>{heroVis=es[0].isIntersecting;if(heroVis)heroLoop()}).observe(hc)}catch(e){}
+const heroBg=document.createElement('canvas');heroBg.width=1200;heroBg.height=380;
+(function(){const x=heroBg.getContext('2d');x.fillStyle=grad(x,0,380,[[0,'#3a9c8a'],[.45,'#17685b'],[1,'#0a352f']]);x.fillRect(0,0,1200,380);
+  // distant plants: drawn tiny then scaled up (a cheap depth blur), tinted into the water
+  const far=document.createElement('canvas');far.width=300;far.height=95;const f=far.getContext('2d');
+  for(let k=0;k<16;k++){const h=38+hash(k+200)*48;f.drawImage(makeElodea(500+k*11,160),hash(k+210)*290-12,95-h,24,h)}
+  f.globalCompositeOperation='source-atop';f.fillStyle='rgba(28,108,96,.74)';f.fillRect(0,0,300,95);
+  x.globalAlpha=.8;x.drawImage(far,0,0,300,95,0,0,1200,380);x.globalAlpha=1;
+  x.fillStyle=grad(x,0,380,[[0,'rgba(170,228,210,.28)'],[.55,'rgba(20,90,80,0)']]);x.fillRect(0,0,1200,380);
+  // sediment and pebbles
+  x.fillStyle=grad(x,320,380,[[0,'#56442a'],[1,'#2a1f12']]);x.beginPath();x.moveTo(0,340);for(let xx=0;xx<=1200;xx+=40)x.lineTo(xx,330+Math.sin(xx*.02)*8+hash(xx)*6);x.lineTo(1200,380);x.lineTo(0,380);x.fill();
+  for(let k=0;k<90;k++){const px=hash(k+5)*1200,py=342+hash(k+6)*34,rx=2+hash(k+7)*6,ry=1.5+hash(k+8)*3,c=[150+hash(k)*80,130+hash(k+1)*60,90+hash(k+2)*40];
+    const g=x.createRadialGradient(px-rx*.3,py-ry*.4,0,px,py,rx);g.addColorStop(0,`rgba(${c.map(v=>Math.min(255,v+50)).join(',')},.95)`);g.addColorStop(1,`rgba(${c.map(v=>v*.55|0).join(',')},.9)`);x.fillStyle=g;x.beginPath();x.ellipse(px,py,rx,ry,0,0,7);x.fill()}
+  // the snail's rock
+  const rg=x.createRadialGradient(885,312,6,905,345,90);rg.addColorStop(0,'#9a9586');rg.addColorStop(.55,'#5f5a4f');rg.addColorStop(1,'#2c2923');x.fillStyle=rg;x.beginPath();x.moveTo(812,354);x.quadraticCurveTo(826,312,880,306);x.quadraticCurveTo(955,300,992,354);x.closePath();x.fill();
+  for(let k=0;k<40;k++){x.fillStyle=`rgba(${70+hash(k+300)*40},${120+hash(k+301)*50},${60+hash(k+302)*20},.45)`;x.beginPath();x.arc(830+hash(k+303)*150,312+hash(k+304)*36,1+hash(k+305)*2.2,0,7);x.fill()}
+  x.fillStyle='rgba(255,255,255,.12)';x.beginPath();x.ellipse(880,312,40,5,-.05,0,7);x.fill();
+})();
+// sun rays (drawn live so they sway) and a tiling caustic texture (computed once)
+const heroRays=document.createElement('canvas');heroRays.width=1200;heroRays.height=380;
+(function(){const x=heroRays.getContext('2d');for(let k=0;k<8;k++){const g=x.createLinearGradient(0,0,0,380);g.addColorStop(0,'rgba(255,250,220,.24)');g.addColorStop(1,'rgba(255,250,220,0)');x.fillStyle=g;x.save();x.translate(430+k*105,-10);x.rotate(.25);x.fillRect(0,-20,22+k*5,470);x.restore()}})();
+const caus=(function(){const w=256,h=128,c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d'),im=x.createImageData(w,h),d=im.data,P=Math.PI*2;
+  for(let j=0;j<h;j++)for(let i=0;i<w;i++){const u=i/w,v=j/h,n1=Math.sin(P*(3*u+.45*Math.sin(P*(2*v+u)))),n2=Math.sin(P*(2*v+.5*Math.sin(P*(3*u-v))));const a=Math.pow(Math.max(0,1-Math.abs(n1+n2)*.9),5),q=(j*w+i)*4;d[q]=225;d[q+1]=255;d[q+2]=235;d[q+3]=a*255}
+  x.putImageData(im,0,0);return c})();
+const cLo=document.createElement('canvas');cLo.width=300;cLo.height=95;const clx=cLo.getContext('2d');const causPat=clx.createPattern(caus,'repeat');
+const heroPlants=[0,1,2,3,4,5].map(k=>({x:560+k*110+hash(k+20)*40,s:makeElodea(77+k*13,330),h:260+hash(k+30)*70}));
+const duck=[...Array(16)].map((_,k)=>({x:hash(k+400)*1250,r:5+hash(k+401)*7,p:hash(k+402)*6}));
+const specks=[...Array(46)].map((_,k)=>({x:hash(k+500)*1200,y:hash(k+501)*330,z:.3+hash(k+502)*.7,p:hash(k+503)*6}));
+const fleas=[0,1,2].map(k=>({x:200+k*260,y:120+k*50,vx:0,vy:0,next:hash(k+600)*1.5}));
+let heroLite=false,hN=0,hSlow=0,hLast=performance.now(),hF=0,hBaseOk=false;const heroBase=document.createElement('canvas');heroBase.width=1200;heroBase.height=380;const hbx=heroBase.getContext('2d');
+function heroLoop(){if(!heroVis)return;const now=performance.now(),t=now/1000,dt=Math.min(.1,(now-hLast)/1000);hLast=now;const x=hx,quiet=LITE.on||heroLite,t0=now;
+  // backdrop + rays + caustics are composited into one layer about 10x a second (they move slowly), then drawn with a single blit each frame
+  if(!(hF++%3)||!hBaseOk){hBaseOk=true;const y=hbx;y.drawImage(heroBg,0,0);
+  y.save();y.globalCompositeOperation='lighter';y.globalAlpha=quiet?.7:.55+.3*Math.sin(t*.4);y.drawImage(heroRays,quiet?0:Math.sin(t*.15)*22,0);y.restore();
+  if(!quiet){ // caustics rendered at quarter size, then scaled up (soft, and 16x fewer pixels to fill)
+    clx.clearRect(0,0,300,95);clx.globalCompositeOperation='lighter';
+    [[.375,.6,3.5,1.5],[.55,.38,-2.5,2.2]].forEach(([sc,al,vx,vy])=>{const tw=256*sc,th=128*sc;clx.save();clx.globalAlpha=al;clx.translate(-(((t*vx)%tw)+tw)%tw,-(((t*vy)%th)+th)%th);clx.scale(sc,sc);clx.fillStyle=causPat;clx.fillRect(0,0,(300+tw)/sc,(95+th)/sc);clx.restore()});
+    y.save();y.globalCompositeOperation='lighter';y.globalAlpha=.3;y.drawImage(cLo,0,0,1200,380);y.restore()}}
+  x.drawImage(heroBase,0,0);
+  // surface seen from below, with duckweed drifting across it
+  x.fillStyle=grad(x,0,22,[[0,'rgba(220,255,240,.55)'],[1,'rgba(220,255,240,0)']]);x.beginPath();x.moveTo(0,0);for(let xx=0;xx<=1200;xx+=30)x.lineTo(xx,10+Math.sin(xx*.02+t*1.3)*3);x.lineTo(1200,0);x.fill();
+  duck.forEach(d=>{const dx=quiet?d.x:((d.x+t*6)%1250)-25,dy=9+Math.sin(dx*.02+t*1.3)*3;x.fillStyle='rgba(22,62,40,.75)';x.beginPath();x.ellipse(dx,dy,d.r,d.r*.42,Math.sin(d.p)*.3,0,7);x.fill();x.strokeStyle='rgba(30,70,40,.5)';x.lineWidth=1;x.beginPath();x.moveTo(dx,dy+2);x.lineTo(dx+Math.sin(t+d.p)*2,dy+10+d.r);x.stroke()});
+  heroPlants.forEach((p,k)=>{x.save();x.translate(p.x,350);x.rotate(quiet?0:Math.sin(t*.6+k)*.04);x.drawImage(p.s,-60,-p.h,120,p.h);x.restore();
+    if(!quiet&&Math.random()<.04)heroB.push({x:p.x+(Math.random()-.5)*30,y:350-p.h*.5-Math.random()*p.h*.4,r:1.5+Math.random()*3})});
+  // snail gliding over the rock
+  const sx=895+(quiet?0:Math.sin(t*.07)*38),sy=287+Math.pow(Math.abs(sx-895)/38,2)*7;x.save();x.translate(sx,sy);x.rotate((sx-895)*.004);x.drawImage(SNAIL,-35,-26,70,52);x.restore();
+  if(!quiet){
+    specks.forEach(p=>{const px=(p.x+t*3*p.z)%1200,py=p.y+Math.sin(t*.4+p.p)*6;x.fillStyle=`rgba(235,245,225,${.12+.3*p.z})`;x.beginPath();x.arc(px,py,.6+1.4*p.z,0,7);x.fill()});
+    fleas.forEach(f=>{f.next-=dt;if(f.next<=0){f.vy=-55-Math.random()*30;f.vx=(Math.random()-.5)*50;f.next=.7+Math.random()*1.1}f.vy+=dt*60;f.vy=Math.min(f.vy,14);f.vx*=.97;f.x+=f.vx*dt;f.y+=f.vy*dt;if(f.y<40)f.y=40;if(f.y>300)f.vy=-40;if(f.x<20||f.x>1180)f.vx*=-1;
+      x.save();x.translate(f.x,f.y);x.fillStyle='rgba(225,205,160,.55)';x.beginPath();x.ellipse(0,0,4.5,3.2,.3,0,7);x.fill();x.fillStyle='#1b1712';x.beginPath();x.arc(-3,-1.4,1,0,7);x.fill();x.strokeStyle='rgba(225,205,160,.6)';x.lineWidth=.8;x.beginPath();x.moveTo(-3,-2);x.lineTo(-7,-6+Math.min(3,f.vy*.05));x.moveTo(-3,-2);x.lineTo(-1,-7);x.stroke();x.restore()})}
+  for(let k=heroB.length-1;k>=0;k--){const b=heroB[k];b.y-=0.8+b.r*.35;b.x+=Math.sin(b.y*.05)*.4;if(b.y<12){heroB.splice(k,1);continue}x.fillStyle='rgba(255,255,255,.3)';x.beginPath();x.arc(b.x,b.y,b.r,0,7);x.fill();x.strokeStyle='rgba(255,255,255,.75)';x.lineWidth=.8;x.stroke();x.fillStyle='rgba(255,255,255,.9)';x.beginPath();x.arc(b.x-b.r*.35,b.y-b.r*.35,b.r*.28,0,7);x.fill()}
+  if(!heroLite&&hN<120){hN++;if(performance.now()-t0>12||dt>.06)hSlow++;if(hN===120&&hSlow>40)heroLite=true}
+  setTimeout(()=>requestAnimationFrame(heroLoop),33)}
+
+// ---------- graph ----------
+const GSH={};let gAnim=false;const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function animGraph(){if(RM){N8.forEach(i=>{GSH[i]=num(S.chg[i])??0});drawGraph($('graph'),false);return}if(gAnim)return;gAnim=true;let lt=performance.now();
+  const step=now=>{const dt=Math.min(.05,(now-lt)/1000);lt=now;let mv=false;
+    N8.forEach(i=>{const fv=num(S.chg[i]),tg=(fv==null||Math.abs(fv)>4)?0:fv,c=GSH[i]??0,n=c+(tg-c)*Math.min(1,dt*8);GSH[i]=Math.abs(tg-n)<.01?tg:n;if(GSH[i]!==tg)mv=true});
+    drawGraph($('graph'),false);if(mv)requestAnimationFrame(step);else gAnim=false};requestAnimationFrame(step)}
+function burst(el){if(RM||!el)return;for(let k=0;k<24;k++){const b=document.createElement('span');b.className='pop';const z=6+Math.random()*16;b.style.cssText=`left:${4+Math.random()*92}%;bottom:${Math.random()*30}%;width:${z}px;height:${z}px;animation-delay:${(Math.random()*.6).toFixed(2)}s;--dx:${((Math.random()-.5)*70).toFixed(0)}px`;el.appendChild(b);setTimeout(()=>b.remove(),2800)}}
+function drawGraph(cvs,light){
+  const x=cvs.getContext('2d'),Wd=cvs.width,Hd=cvs.height,pad={l:70,r:20,t:74,b:76};
+  const ink='#12251e',muted='#566d63',grid='#e2e9e4';
+  x.clearRect(0,0,Wd,Hd);x.fillStyle='#ffffff';x.fillRect(0,0,Wd,Hd);
+  const Y=v=>pad.t+(3-v)/6*(Hd-pad.t-pad.b);
+  x.font='14px "Source Sans 3", sans-serif';
+  for(let v=-3;v<=3;v++){x.strokeStyle=v===0?ink:grid;x.lineWidth=v===0?2:1;x.beginPath();x.moveTo(pad.l,Y(v));x.lineTo(Wd-pad.r,Y(v));x.stroke();x.fillStyle=muted;x.textAlign='right';x.textBaseline='middle';x.fillText((v>0?'+':'')+v,pad.l-10,Y(v))}
+  const gw=(Wd-pad.l-pad.r)/4;let any=false;
+  [0,1,2,3].forEach(k=>{const gx=pad.l+gw*k+gw/2;x.fillStyle=ink;x.textAlign='center';x.textBaseline='top';x.font='600 14px "Source Sans 3", sans-serif';x.fillText(SHORT[k],gx,Hd-pad.b+10);
+    [[k,'#e9b72a'],[k+4,'#3d4650']].forEach(([i,c],j)=>{const fv=num(S.chg[i]);if(fv==null||Math.abs(fv)>4)return;any=true;const v=cvs.id==='graph'&&GSH[i]!=null?GSH[i]:fv;const bx=gx-38+j*40,top=Math.min(Y(0),Y(v)),h=Math.max(2,Math.abs(Y(v)-Y(0)));x.fillStyle=c;if(x.roundRect){x.beginPath();x.roundRect(bx,top,36,h,3);x.fill()}else x.fillRect(bx,top,36,h);
+      x.fillStyle=ink;x.font='600 12px "DM Mono", monospace';x.textBaseline=fv>=0?'bottom':'top';x.fillText((fv>0?'+':'')+fv,bx+18,fv>=0?top-3:top+h+3)})});
+  x.fillStyle=ink;x.font='700 18px "Fraunces", serif';x.textAlign='center';x.textBaseline='top';x.fillText(S.g.gTitle||'(graph title)',Wd/2,12);
+  // legend centered
+  x.font='13px "Source Sans 3", sans-serif';x.textBaseline='middle';const lx=Wd/2-90,ly=48;
+  x.fillStyle='#e9b72a';x.fillRect(lx,ly-6,12,12);x.fillStyle=ink;x.textAlign='left';x.fillText('Light (1–4)',lx+18,ly);
+  x.fillStyle='#3d4650';x.fillRect(lx+104,ly-6,12,12);x.fillStyle=ink;x.fillText('Dark (5–8)',lx+122,ly);
+  x.font='600 14px "Source Sans 3", sans-serif';x.textAlign='center';x.textBaseline='bottom';x.fillText(S.g.gX||'(x-axis label)',(pad.l+Wd-pad.r)/2,Hd-10);
+  x.save();x.translate(20,(pad.t+Hd-pad.b)/2);x.rotate(-Math.PI/2);x.textBaseline='middle';x.fillText(S.g.gY||'(y-axis label)',0,0);x.restore();
+  if(!any){x.fillStyle=muted;x.font='15px "Source Sans 3", sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('Enter color score changes in the data table to build your graph',(pad.l+Wd-pad.r)/2,Y(2))}
+}
+
+// ---------- extension: bubble counting ----------
+const bc=$('beakerCv'),bx=bc.getContext('2d');let run=null;const ebub=[];
+function renderDist(){const w=$('distBtns');w.innerHTML='<span class="small muted" style="align-self:center">Lamp distance:</span>';
+  DIST.forEach((d,j)=>{const b=document.createElement('button');b.type='button';b.className='ghost';b.textContent=d+' cm';b.setAttribute('aria-pressed',String(S.dist===j));b.disabled=!!run;b.addEventListener('click',()=>{S.dist=j;save();renderDist();drawBeaker(0)});w.appendChild(b)})}
+function buildBub(){$('bubTable').innerHTML=`<thead><tr><th>Distance</th><th>Bubbles in 30 s</th><th>Rate (bubbles/min)</th></tr></thead><tbody>${DIST.map((d,j)=>`<tr><td>${d} cm</td><td><input class="num" type="text" inputmode="numeric" id="bc${j}" aria-label="Bubbles at ${d} cm"></td><td><input class="num" type="text" inputmode="numeric" id="br${j}" aria-label="Rate at ${d} cm"></td></tr>`).join('')}</tbody>`;
+  DIST.forEach((d,j)=>{const a=$('bc'+j),r=$('br'+j);a.value=(S.bub[j]||{}).c??'';r.value=(S.bub[j]||{}).r??'';
+    a.addEventListener('change',()=>{S.bub[j]=Object.assign(S.bub[j]||{},{c:a.value});save();renderBub()});r.addEventListener('change',()=>{S.bub[j]=Object.assign(S.bub[j]||{},{r:r.value});save();renderBub()})})}
+function renderBub(){let msg='';DIST.forEach((d,j)=>{const o=S.bub[j]||{},a=$('bc'+j),r=$('br'+j),n=M.bub[j].length;a.disabled=!o.ran;r.disabled=!o.ran;
+    const cOk=num(o.c)!=null&&Math.abs(num(o.c)-n)<=1,rOk=cOk&&num(o.r)===num(o.c)*2;mk(a,o.c,cOk);mk(r,o.r,rOk);
+    if(o.c&&!cOk)msg='A count is off. Run that distance again and count carefully.';else if(o.r&&!rOk&&!msg)msg='Rate per minute = bubbles in 30 s × 2.'});
+  const m=$('bubMsg');m.className='msg bad';m.textContent=msg;drawRate($('rateGraph'),false)}
+function drawBeaker(prog){const x=bx,Wd=640,Hd=420,d=DIST[S.dist];
+  x.fillStyle=grad(x,0,Hd,[[0,'#e6eee9'],[1,'#cfdcd4']]);x.fillRect(0,0,Wd,Hd);x.fillStyle=grad(x,360,Hd,[[0,'#946538'],[1,'#6b4426']]);x.fillRect(0,360,Wd,60);
+  const lx=255-d*4.6;x.fillStyle='#5a6563';x.fillRect(lx-70,40,10,320);x.fillStyle=grad(x,30,80,[[0,'#5a6563'],[1,'#2f3735']]);x.beginPath();x.moveTo(lx-75,40);x.lineTo(lx+30,40);x.lineTo(lx+50,90);x.lineTo(lx-75,90);x.closePath();x.fill();
+  x.save();x.globalCompositeOperation='lighter';const g=x.createRadialGradient(lx+40,90,10,lx+60,180,260-d*2);g.addColorStop(0,`rgba(255,230,160,${.42-d*.008})`);g.addColorStop(1,'rgba(255,230,160,0)');x.fillStyle=g;x.fillRect(0,0,Wd,360);x.restore();
+  x.save();x.globalCompositeOperation='lighter';const bb=x.createRadialGradient(lx+38,88,2,lx+38,88,46);bb.addColorStop(0,'rgba(255,250,225,.95)');bb.addColorStop(.35,'rgba(255,225,150,.45)');bb.addColorStop(1,'rgba(255,225,150,0)');x.fillStyle=bb;x.fillRect(lx-10,40,100,100);x.restore();
+  x.fillStyle='#12251e';x.font='600 15px "DM Mono", monospace';x.fillText(d+' cm',lx,30);
+  const L=330,R=560,T=110,B=360;x.save();x.beginPath();x.rect(L,T+30,R-L,B-T-30);x.clip();x.fillStyle=grad(x,T,B,[[0,'rgba(140,200,190,.45)'],[1,'rgba(60,140,120,.6)']]);x.fillRect(L,T,R-L,B-T);
+  const t=performance.now()/1000;x.translate(445,B-4);x.rotate(LITE.on?0:Math.sin(t*.8)*.03);x.drawImage(ELO_B,-55,-230,110,230);x.restore();
+  x.save();x.beginPath();x.rect(L,T+30,R-L,B-T-30);x.clip();x.strokeStyle='rgba(255,255,255,.7)';x.lineWidth=2;x.beginPath();for(let xx=L;xx<=R;xx+=10)x.lineTo(xx,T+31+Math.sin(xx*.06+t*2)*1.2);x.stroke();x.restore();
+  for(const b of ebub){x.fillStyle='rgba(255,255,255,.45)';x.beginPath();x.arc(b.x,b.y,b.r,0,7);x.fill();x.strokeStyle='rgba(255,255,255,.9)';x.lineWidth=1;x.stroke();x.fillStyle='#fff';x.beginPath();x.arc(b.x-b.r*.35,b.y-b.r*.35,b.r*.3,0,7);x.fill()}
+  x.strokeStyle='rgba(90,110,104,.8)';x.lineWidth=3;x.beginPath();x.moveTo(L,T);x.lineTo(L,B);x.lineTo(R,B);x.lineTo(R,T);x.stroke();x.fillStyle='rgba(255,255,255,.45)';x.fillRect(L+8,T+20,5,B-T-40);
+  x.fillStyle='rgba(18,37,30,.75)';x.font='500 13px "DM Mono", monospace';x.fillText('KIT #'+S.code,L,B+30)}
+$('countGo').addEventListener('click',()=>{if(run)return;const j=S.dist,sp=$('fast').checked?2:1;run={j,t0:performance.now(),sp,next:0};ebub.length=0;renderDist();$('countGo').disabled=true;
+  const step=()=>{const el=(performance.now()-run.t0)/1000*run.sp;const times=M.bub[run.j];while(run.next<times.length&&times[run.next]<=el){ebub.push({x:445+(Math.random()-.5)*30,y:200+Math.random()*60,r:3+Math.random()*2.5});run.next++}
+    const dt=1/30*run.sp;for(let k=ebub.length-1;k>=0;k--){const b=ebub[k];b.y-=dt*90;if(b.y<142)ebub.splice(k,1)}
+    drawBeaker();$('countClock').textContent=Math.min(30,el).toFixed(1)+' s';
+    if(el>=30&&!ebub.length){S.bub[run.j]=Object.assign(S.bub[run.j]||{},{ran:true});run=null;save();renderDist();renderBub();$('countGo').disabled=false;const a=$('bc'+j);if(a)a.focus();return}
+    setTimeout(step,33)};step()});
+function drawRate(cvs,light){const x=cvs.getContext('2d'),Wd=cvs.width,Hd=cvs.height,pad={l:56,r:16,t:20,b:50};x.clearRect(0,0,Wd,Hd);x.fillStyle=light?'#fff':'#f1f6f2';x.fillRect(0,0,Wd,Hd);
+  const X=d=>pad.l+(d-0)/45*(Wd-pad.l-pad.r),Y=v=>Hd-pad.b-v/50*(Hd-pad.t-pad.b);x.font='12px "Source Sans 3", sans-serif';
+  for(let v=0;v<=50;v+=10){x.strokeStyle='#d7e2db';x.beginPath();x.moveTo(pad.l,Y(v));x.lineTo(Wd-pad.r,Y(v));x.stroke();x.fillStyle='#566d63';x.textAlign='right';x.textBaseline='middle';x.fillText(v,pad.l-6,Y(v))}
+  DIST.forEach(d=>{x.textAlign='center';x.textBaseline='top';x.fillText(d,X(d),Hd-pad.b+6)});
+  x.fillStyle='#12251e';x.font='600 13px "Source Sans 3", sans-serif';x.fillText('Lamp distance (cm)',(pad.l+Wd)/2,Hd-22);x.save();x.translate(14,Hd/2);x.rotate(-Math.PI/2);x.fillText('Bubbles per minute',0,0);x.restore();
+  const pts=DIST.map((d,j)=>{const o=S.bub[j]||{};const v=num(o.r);return(v!=null&&num(o.c)!=null&&v===num(o.c)*2)?[X(d),Y(v)]:null}).filter(Boolean);
+  x.strokeStyle='#167a6b';x.lineWidth=2.5;x.beginPath();pts.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.stroke();pts.forEach(p=>{x.fillStyle='#167a6b';x.beginPath();x.arc(p[0],p[1],5,0,7);x.fill()})}
+
+// ---------- guide (green next-to-fill highlight) ----------
+const filled=k=>!!(S.ans[k]&&S.ans[k].trim());
+let guideSaved=false;try{guideSaved=localStorage.getItem(KEY+'-saved')==='1'}catch(e){}
+function guide(){
+  document.querySelectorAll('.gd-need').forEach(e=>e.classList.remove('gd-need'));document.querySelectorAll('.gd-need-in').forEach(e=>e.classList.remove('gd-need-in'));
+  const mark=el=>{if(el)el.classList.add('gd-need')},markIn=el=>{if(el)el.classList.add('gd-need-in')};
+  const c=cur();
+  if(!S.f.fill&&c==='predict'){
+    if(!((S.meta.sName||'').trim()&&(S.meta.sPeriod||'').trim())){mark($('secId'));return}
+    if(!QW.every(([k])=>filled(k))){mark($('secWarm'));return}
+    if(!filled('hyp')){mark($('secHyp'));return}
+  }
+  if(c){mark(document.querySelector('#steps li.cur'));
+    if(c==='predict')N8.forEach(i=>{if(!S.pred[i])markIn($('pr'+i))});
+    if(c==='rec0')N8.forEach(i=>{if(num(S.start[i])!==3)markIn($('st'+i))});
+    if(c==='rec1'){N8.forEach(i=>['en','ch','co'].forEach(p=>{const e=$(p+i);if(!e.value||e.classList.contains('bad'))markIn(e)}));if(N8.every(i=>S.end[i]&&S.chg[i]&&S.co2[i]))markIn($('checkBtn'))}
+    return}
+  if(!['gTitle','gX','gY'].every(id=>(S.g[id]||'').trim())){['gTitle','gX','gY'].forEach(id=>{if(!(S.g[id]||'').trim())markIn($(id))});return}
+  const fid=!((S.meta.sName||'').trim()&&(S.meta.sPeriod||'').trim());if(fid){mark($('secId'));return}
+  if(!QW.every(([k])=>filled(k))){mark($('secWarm'));return}
+  if(!filled('hyp')){mark($('secHyp'));return}
+  if(!QA.every(([k])=>filled(k))){mark($('secQ'));return}
+  if(S.cls==='b100'&&!(DIST.every((d,j)=>{const o=S.bub[j]||{};return num(o.c)!=null&&Math.abs(num(o.c)-M.bub[j].length)<=1&&num(o.r)===num(o.c)*2})&&QX.every(([k])=>filled(k)))){mark($('secExt'));return}
+  if(!['c0','c1','c2','c3','c4','c5','c6'].every(filled)){mark($('secCer'));return}
+  if(!guideSaved)mark($('secSave'));
+}
+document.addEventListener('input',()=>setTimeout(guide,30));
+document.addEventListener('change',()=>setTimeout(guide,30));
+
+function renderAll(){renderSteps();renderData();animGraph();clock();setTimeout(guide,0)}
+
+// ---------- report ----------
+function answersText(){
+  const L=[];L.push('Snail & Elodea Lab · Kit #'+S.code+' · '+(S.cls==='b100'?'Bio 100':'Biology A'));L.push('Name: '+(S.meta.sName||'')+'   Period: '+(S.meta.sPeriod||'')+'   Date: '+(S.meta.sDate||''));L.push('');
+  L.push('Hypothesis: '+(S.ans.hyp||''));L.push('');
+  L.push('DATA');L.push('Tube  Contents          Light  Predict     Start  24 h  Change  CO2');
+  N8.forEach(i=>L.push(String(i+1).padEnd(6)+SHORT[i%4].padEnd(18)+(inLight(i)?'light':'dark ').padEnd(7)+(PW[S.pred[i]]||'—').padEnd(12)+String(S.start[i]||'—').padEnd(7)+String(S.end[i]||'—').padEnd(6)+String(S.chg[i]||'—').padEnd(8)+(S.co2[i]||'—')));
+  L.push('');
+  if(Object.keys(S.bub).length){L.push('EXTENSION · bubble counts');DIST.forEach((d,j)=>{const o=S.bub[j]||{};L.push(d+' cm: '+(o.c||'—')+' bubbles / 30 s, '+(o.r||'—')+' per min')});L.push('')}
+  const sec=(t,list)=>{L.push(t);list.forEach((q,i)=>{const k=q[0],txt=q.length===3?q[2]:q[1];L.push((i+1)+'. '+txt);L.push('   '+(S.ans[k]||''))});L.push('')};
+  sec('WARM-UP',QW);sec('ANALYSIS',QA);sec('EXTENSION',QX);
+  sec('CER',[['c0','Scientific question'],['c1','Claim'],['c2','Evidence'],['c3','Reasoning'],['c4','Scientific principle'],['c5','Energy and Matter'],['c6','Misconception corrected']]);
+  return L.join('\n');
+}
+function markSaved(){guideSaved=true;try{localStorage.setItem(KEY+'-saved','1')}catch(e){}guide()}
+$('copyBtn').addEventListener('click',()=>{const t=answersText(),m=$('saveMsg');
+  const fb=()=>{const a=$('copyArea');a.value=t;a.select();try{document.execCommand('copy');m.className='msg good';m.textContent='Answers copied.';markSaved()}catch(e){m.className='msg bad';m.textContent='Copy didn’t work here. Use the PDF or screenshots.'}};
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(()=>{m.className='msg good';m.textContent='Answers copied.';markSaved()},fb)}else fb()});
+$('pdfBtn').addEventListener('click',async()=>{const m=$('saveMsg');
+  if(!window.jspdf){m.className='msg bad';m.textContent='The PDF tool didn’t load. Use Copy answers or screenshots.';return}
+  const doc=new window.jspdf.jsPDF({unit:'pt',format:'letter'});const PWd=612,mg=50;let y=56;
+  const plain=t=>String(t).replace(/[₂]/g,'2').replace(/[₆]/g,'6').replace(/[₁]/g,'1').replace(/→/g,'->').replace(/↑/g,'up').replace(/↓/g,'down').replace(/[−–—]/g,'-').replace(/[’‘]/g,"'").replace(/[“”]/g,'"').replace(/·/g,'-').replace(/☀|☾/g,'');
+  const line=(t,o)=>{o=o||{};doc.setFont(o.mono?'courier':'helvetica',o.b?'bold':'normal');doc.setFontSize(o.s||10.5);doc.splitTextToSize(plain(t),PWd-2*mg).forEach(s=>{if(y>740){doc.addPage();y=56}doc.text(s,mg,y);y+=(o.s||10.5)*1.35})};
+  const txt=answersText().split('\n');line(txt[0],{b:1,s:15});line(txt[1]);y+=6;let mono=false;
+  txt.slice(3).forEach(t=>{if(/^DATA/.test(t))mono=true;if(/^EXTENSION|^WARM/.test(t))mono=false;line(t,{b:/^(DATA|WARM|ANALYSIS|EXTENSION|CER|Hypothesis)/.test(t),mono:mono&&!/^DATA/.test(t),s:mono?9:10.5})});
+  const off=document.createElement('canvas');off.width=900;off.height=460;drawGraph(off,true);if(y>470){doc.addPage();y=56}try{doc.addImage(off.toDataURL('image/png'),'PNG',mg,y,460,235);y+=247}catch(e){}
+  if(Object.keys(S.bub).length){const o2=document.createElement('canvas');o2.width=560;o2.height=340;drawRate(o2,true);if(y>540){doc.addPage();y=56}try{doc.addImage(o2.toDataURL('image/png'),'PNG',mg,y,320,194)}catch(e){}}
+  const name='Snail-Elodea-Lab-'+((S.meta.sName||'student').replace(/[^A-Za-z0-9]+/g,'-'))+'.pdf';
+  let dl=null;if(window.claude&&window.claude.use){try{dl=await window.claude.use('downloads')}catch(e){dl=null}}
+  if(dl){try{await dl.save({filename:name,data:doc.output('blob')});m.className='msg good';m.textContent='Saved. Upload the PDF to Schoology.';markSaved()}catch(e){m.className='msg bad';m.textContent=e&&e.code==='declined'?'Save canceled.':'Saving isn’t available here. Use Copy answers or screenshots.'}}
+  else{try{doc.save(name);m.className='msg good';m.textContent='Saved. Upload the PDF to Schoology.';markSaved()}catch(e){m.className='msg bad';m.textContent='Saving isn’t available here. Use Copy answers or screenshots.'}}});
+$('resetBtn').addEventListener('click',()=>{$('resetConfirm').hidden=false});
+$('resetNo').addEventListener('click',()=>{$('resetConfirm').hidden=true});
+$('resetYes').addEventListener('click',()=>{try{localStorage.removeItem(KEY);localStorage.removeItem(KEY+'-saved')}catch(e){}S=fresh();save();location.reload()});
+
+// ---------- boot ----------
+if(S.soaking&&S.h<24){}
+buildTable();buildBub();renderDist();renderBub();renderClass();renderAll();drawBeaker();startLoop();heroLoop();
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{renderAll();drawBeaker();drawRate($('rateGraph'),false)});
+})();
+</script>
+
+</body></html>

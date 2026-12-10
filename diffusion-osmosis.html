@@ -1,0 +1,899 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Diffusion & Osmosis Lab</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=JetBrains+Mono:wght@500;700&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+/* Same lab-notebook column as the other digital labs: hero, setup folds, bench (Part A cups, Part B potato cores), data, questions, turn-in. */
+:root{
+  --bg:#e9eef0; --surface:#ffffff; --surface2:#f3f6f7; --ink:#15212a; --muted:#56656f; --line:#c7d2d8;
+  --amber:#b87400; --cA:#2368a8; --cB:#c24d24; --cC:#7650b0; --ok:#2b7d47; --warn:#a8331a; --potato:#d9b45f;
+  --display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --body:"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0e1519; --surface:#162026; --surface2:#1c2830; --ink:#e1eaef; --muted:#97a8b2; --line:#2c3b44;
+  --amber:#eaa93a; --cA:#5ba3e6; --cB:#ef7d52; --cC:#a984e6; --ok:#5cc282; --warn:#ff8a6b; --potato:#e6c477; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0e1519; --surface:#162026; --surface2:#1c2830; --ink:#e1eaef; --muted:#97a8b2; --line:#2c3b44;
+  --amber:#eaa93a; --cA:#5ba3e6; --cB:#ef7d52; --cC:#a984e6; --ok:#5cc282; --warn:#ff8a6b; --potato:#e6c477; color-scheme:dark}
+*{box-sizing:border-box}
+html,body{overscroll-behavior:none}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.55}
+.wrap{max-width:1180px;margin:0 auto;padding-block:28px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:22px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.15}
+h2{font-size:1.45rem;font-weight:800}
+h3{font-size:1.05rem;font-weight:600}
+p{margin:0}
+.eyebrow{font-family:var(--mono);font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px;display:grid;gap:14px;min-width:0}
+.muted{color:var(--muted)} .small{font-size:.88rem}
+a{color:var(--cA)}
+.warnbar{border:2px solid var(--warn);background:color-mix(in srgb,var(--warn) 10%,var(--surface));border-radius:10px;padding:12px 16px;display:grid;gap:4px}
+.warnbar b{color:var(--warn)}
+label.f{display:grid;gap:4px;font-size:.85rem;color:var(--muted);min-width:0}
+input[type=text],textarea,select{font:inherit;color:var(--ink);background:var(--surface2);border:1px solid var(--line);border-radius:6px;padding:8px 10px;width:100%}
+input.num{width:6.5em;font-family:var(--mono);text-align:right;padding:6px 8px}
+input.num.good{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,var(--surface2))}
+input.num.bad{border-color:var(--warn)}
+textarea{min-height:84px;resize:vertical}
+input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--cA);outline-offset:2px}
+button{font:inherit;font-weight:700;cursor:pointer;border-radius:6px;border:1px solid var(--ink);background:var(--ink);color:var(--surface);padding:7px 14px;justify-self:start}
+button.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+button.danger{background:var(--warn);border-color:var(--warn);color:#fff}
+button:disabled{opacity:.4;cursor:not-allowed}
+.msg{font-size:.9rem;min-height:1.3em}
+.msg.bad{color:var(--warn)} .msg.good{color:var(--ok)}
+[hidden]{display:none!important}
+
+/* hero */
+.hero{position:relative;overflow:hidden;border-radius:14px;padding:28px;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px;align-items:center;
+  background:radial-gradient(120% 140% at 85% 30%,#1c3a4a 0%,#102430 45%,#0a151c 100%);color:#e6f0f5;border:1px solid #22394a}
+.hero .eyebrow{color:#9cc4d6}
+.hero h1{font-size:clamp(2.3rem,6vw,3.6rem);font-weight:800;color:#fff;letter-spacing:-.01em}
+.hero .sub{font-size:1.12rem;color:#c6dbe5;margin-top:6px;max-width:36ch}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.badge{font-family:var(--mono);font-weight:700;font-size:.85rem;padding:6px 12px;border-radius:999px;background:#f2c14e;color:#1d1600}
+.badge.ghostb{background:transparent;color:#cde0e8;border:1px solid #3a5868;font-weight:500}
+.heroart{width:100%;height:auto;max-height:200px}
+/* hero: three backlit glasses, one dye color each, spreading live (slower in saltier water) */
+.hero.live{display:grid;grid-template-columns:1fr;align-content:end;padding:0;min-height:280px;aspect-ratio:1200/414;background:#08121a}
+.hero.live>canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.hero.live>div{position:relative;padding:26px 28px;max-width:620px;background:radial-gradient(120% 130% at 0% 100%,rgba(6,14,20,.85),rgba(6,14,20,.45) 52%,transparent 78%)}
+.hero.live .heroart{display:none}
+.card{position:relative}
+/* each section: one border color, and a very dark version of that color behind it (light text on top) */
+.card{--c:#3b82f6;border:2px solid var(--c)!important;background:color-mix(in srgb,var(--c) 15%,#080b0e)!important;color-scheme:dark;
+  --ink:#eef3f6;--muted:#aab7c0;--line:color-mix(in srgb,var(--c) 38%,#2a3238);--surface:color-mix(in srgb,var(--c) 11%,#0d1115);--surface2:color-mix(in srgb,var(--c) 19%,#11171c);
+  --cA:#6cb0f0;--cB:#f08a62;--cC:#b394ec;--ok:#62cf8c;--warn:#ff8f73;--amber:#f0b44a;color:var(--ink)}
+.card[aria-label="Student information"]{--c:#26b5a6}
+.card[aria-labelledby="h-warm"]{--c:#e0a030}
+.card[aria-labelledby="h-start"]{--c:#8e6be0}
+.card[aria-labelledby="h-benchA"]{--c:#3b82f6}
+.card[aria-labelledby="h-benchB"]{--c:#e07b39}
+.card[aria-labelledby="h-data"]{--c:#2fae6a}
+.card[aria-labelledby="h-q"]{--c:#e0457b}
+.card[aria-labelledby="h-save"]{--c:#6366f1}
+.card h2{color:#fff}
+button{transition:transform .15s ease,box-shadow .15s ease}
+button:not(:disabled):hover{transform:translateY(-1px);box-shadow:0 6px 14px -8px rgba(0,0,0,.45)}
+@media (prefers-reduced-motion:reduce){button{transition:none}}
+.idrow{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px}
+.intro{display:grid;grid-template-columns:1.3fr 1fr;gap:22px}
+.rq{display:grid;gap:12px;align-content:start;align-self:start;min-width:0;background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:16px}
+.qbox{border-left:4px solid var(--amber);padding:4px 0 4px 14px;font-size:1.08rem;font-family:var(--display);font-weight:600}
+details.fold{border:1px solid var(--line);border-radius:10px;background:var(--surface2);overflow:hidden}
+details.fold>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:34px 1fr auto;gap:12px;align-items:center;padding:12px 14px}
+details.fold>summary::-webkit-details-marker{display:none}
+details.fold>summary::after{content:"Open";font-family:var(--mono);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:3px 10px}
+details.fold[open]>summary::after{content:"Close"}
+details.fold[open]>summary{border-bottom:1px solid var(--line)}
+.fic{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-family:var(--mono);font-weight:700;background:var(--ink);color:var(--surface)}
+.ftitle{display:block;font-family:var(--display);font-weight:800;font-size:1.08rem}
+.fsub{display:block;font-size:.88rem;color:var(--muted)}
+.fbody{padding:14px 16px;display:grid;gap:12px}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:.92rem}
+table.types td,table.types th{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--line)}
+table.types th,table.dt th{font-family:var(--mono);font-size:.7rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--surface2)}
+table.types td:first-child{font-weight:700;font-family:var(--display);min-width:130px}
+table.types tr:last-child td{border-bottom:0}
+table.dt th,table.dt td{padding:6px 10px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap;font-variant-numeric:tabular-nums}
+table.dt td.mono{font-family:var(--mono)}
+.note{font-size:.88rem;border-left:3px solid var(--line);padding-left:10px;color:var(--muted)}
+.stds{font-family:var(--mono);font-size:.8rem;color:var(--muted);line-height:1.5}
+.stds b{color:var(--ink)}
+
+/* progress + steps */
+ol.prog{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,1fr);counter-reset:p}
+ol.prog li{counter-increment:p;position:relative;display:grid;justify-items:center;gap:6px;font-size:.8rem;font-weight:700;color:var(--muted);text-align:center}
+ol.prog li::before{content:counter(p);width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-family:var(--mono);font-size:.8rem;background:var(--surface);border:2px solid var(--line);position:relative;z-index:1}
+ol.prog li::after{content:"";position:absolute;top:14px;left:calc(-50% + 15px);right:calc(50% + 15px);height:3px;background:var(--line);border-radius:2px}
+ol.prog li:first-child::after{display:none}
+ol.prog li.done{color:var(--ink)}
+ol.prog li.done::before{content:"✓";background:var(--ok);border-color:var(--ok);color:#fff}
+ol.prog li.done::after,ol.prog li.cur::after{background:var(--ok)}
+ol.prog li.cur{color:var(--ink)}
+ol.prog li.cur::before{border-color:var(--amber);background:var(--amber);color:#1b1300}
+ol.steps{list-style:none;margin:0;padding:0;display:grid;gap:8px;counter-reset:s}
+ol.steps li{counter-increment:s;display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:start;padding:8px;border-radius:8px;border:1px solid transparent}
+ol.steps li::before{content:counter(s);font-family:var(--mono);font-weight:700;font-size:.8rem;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--line);color:var(--muted)}
+ol.steps li.done{color:var(--muted)}
+ol.steps li.done::before{content:"✓";background:var(--ok);border-color:var(--ok);color:#fff}
+ol.steps li.cur{border-color:var(--amber);background:var(--surface2)}
+ol.steps li.cur::before{border-color:var(--amber);color:var(--ink)}
+ol.steps li.lock{opacity:.55}
+.stxt{display:grid;gap:8px;min-width:0}
+.inrow{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+.inrow label{display:flex;gap:6px;align-items:center;font-weight:700}
+
+/* bench */
+.benchbox{background:#0b1217;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.scroller{overflow-x:auto}
+canvas.bench{display:block;width:100%;min-width:720px;height:auto}
+.clock{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;padding:12px 14px;border-top:1px solid var(--line);background:var(--surface)}
+.time{font-family:var(--mono);font-weight:700;font-size:1.5rem;font-variant-numeric:tabular-nums}
+.pill{font-family:var(--mono);font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;padding:4px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+.pill.on{background:var(--amber);border-color:var(--amber);color:#1b1300}
+.pill.wait{background:var(--cB);border-color:var(--cB);color:#fff}
+.speed{display:flex;gap:8px;align-items:center;font-size:.85rem;color:var(--muted);flex-wrap:wrap}
+.speed select{width:auto;padding:4px 8px}
+.benchlow{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;align-items:start}
+.rec{border:2px solid var(--cB);border-radius:10px;padding:14px;display:grid;gap:10px;background:var(--surface)}
+.recgrid{display:grid;grid-template-columns:auto auto;justify-content:start;gap:8px 12px;align-items:center}
+.recgrid .fl{font-weight:700;font-family:var(--display);white-space:nowrap}
+.checkpt{border:2px dashed var(--amber);border-radius:10px;padding:14px;display:grid;gap:10px;background:var(--surface2)}
+.balance{display:grid;gap:6px;justify-items:start;border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--surface2)}
+.lcd{font-family:var(--mono);font-weight:700;font-size:2rem;background:#c8d8b0;color:#1b2410;border-radius:6px;padding:4px 14px;min-width:7.5ch;text-align:right;font-variant-numeric:tabular-nums;border:2px solid #7c8a68}
+.corebtns{display:flex;flex-wrap:wrap;gap:6px}
+.corebtns button.sel{background:var(--amber);border-color:var(--amber);color:#1b1300}
+.ex{border-left:3px solid var(--amber);padding-left:10px;display:grid;gap:4px}
+.eq{font-family:var(--mono);font-size:.88rem;overflow-wrap:anywhere}
+
+/* data */
+.charts{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.chartbox{border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--surface2);min-width:0;display:grid;gap:4px}
+.chartbox h3{font-size:.95rem;padding:2px 4px 0}
+.chartbox canvas{display:block;width:100%;height:auto}
+.legend{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:.85rem;align-items:center}
+.lsw{display:inline-block;width:14px;height:4px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+
+/* questions */
+.qs{display:grid;gap:16px;margin:0;padding:0;list-style:none}
+.qs li{display:grid;gap:6px}
+.qs li>label{font-weight:700}
+.qs li>label .n{font-family:var(--mono);color:var(--muted)}
+.chal{border:1px dashed var(--line);border-radius:8px;padding:10px 12px}
+.cmp{border:2px solid var(--amber);border-radius:10px;padding:12px 14px;display:grid;gap:8px;background:var(--surface2)}
+tr.avg td{font-weight:700;border-top:2px solid var(--amber);background:color-mix(in srgb,var(--amber) 18%,transparent)}
+details.sup{border:1px solid var(--line);border-radius:8px;padding:10px 14px;background:var(--surface2)}
+details.sup>summary{cursor:pointer;font-weight:700}
+details.sup .sbody{display:grid;gap:10px;margin-top:10px}
+.rubwrap{overflow-x:auto}
+table.rub{border-collapse:collapse;width:100%;font-size:.88rem;min-width:520px}
+table.rub th,table.rub td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.save{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#copyArea{position:absolute;left:-9999px;top:0;width:1px;height:1px}
+@media (max-width:860px){
+  .hero,.intro,.benchlow,.charts,.split{grid-template-columns:1fr}
+  .heroart{max-height:140px}
+  .idrow{grid-template-columns:1fr 1fr}.idrow label:first-child{grid-column:1/-1}
+}
+@media (max-width:560px){ol.prog li{font-size:.66rem}}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+
+<div class="wrap">
+  <div class="warnbar" id="twoTabs" hidden role="alert"><b>This lab is open in another tab or window.</b><span class="small">Close the other copy and keep working in just one, or your data can get mixed up.</span></div>
+  <div class="warnbar" id="noSave" hidden role="status"><b>Your progress can’t be saved on this page.</b><span class="small">This website won’t let the lab remember your work. If the page reloads, you will start over. Don’t refresh, and save your PDF as soon as you finish.</span></div>
+
+  <header class="hero live">
+    <canvas id="heroCv" width="1200" height="414" aria-hidden="true"></canvas>
+    <div>
+      <span class="eyebrow">Bio 100 (Dual Enrollment) · Ch 5 The Working Cell · Digital Lab</span>
+      <h1>Diffusion &amp; Osmosis</h1>
+      <p class="sub">Watch dye spread through salt water, then find the salt concentration that matches a potato cell.</p>
+      <div class="badges"><span class="badge" id="kitCode">Kit #</span><span class="badge ghostb">Part A · dye in 0, 1.5, 3% salt</span><span class="badge ghostb">Part B · potato osmosis</span></div>
+    </div>
+    <svg class="heroart" viewBox="0 0 360 200" aria-hidden="true">
+      <defs>
+        <radialGradient id="dye1" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#3b6ff0" stop-opacity=".9"/><stop offset=".85" stop-color="#3b6ff0" stop-opacity=".55"/><stop offset="1" stop-color="#3b6ff0" stop-opacity="0"/></radialGradient>
+      </defs>
+      <g stroke="#9cc4d6" stroke-opacity=".45" stroke-width="2" fill="#bfe3f2" fill-opacity=".08">
+        <circle cx="62" cy="100" r="52"/><circle cx="180" cy="100" r="52"/><circle cx="298" cy="100" r="52"/>
+      </g>
+      <circle cx="62" cy="100" r="40" fill="url(#dye1)"/><circle cx="180" cy="100" r="31" fill="url(#dye1)"/><circle cx="298" cy="100" r="24" fill="url(#dye1)"/>
+      <g font-family="JetBrains Mono, monospace" font-size="12" fill="#cde0e8" text-anchor="middle"><text x="62" y="178">0%</text><text x="180" y="178">1.5%</text><text x="298" y="178">3%</text></g>
+    </svg>
+  </header>
+
+  <section class="card" aria-label="Student information">
+    <div class="idrow">
+      <label class="f" for="sName">Name<input type="text" id="sName" autocomplete="name" placeholder="First and last name"></label>
+      <label class="f" for="sPeriod">Class period<input type="text" id="sPeriod" placeholder="e.g. 1st"></label>
+      <label class="f" for="sDate">Date<input type="text" id="sDate"></label>
+    </div>
+    <p class="stds"><b>Idaho HS-LS-1.3</b> · DCI LS1.A: Structure and Function · SEP: Planning and Carrying Out Investigations; Analyzing and Interpreting Data; Using Mathematics and Computational Thinking · CCC: Cause and Effect; Stability and Change</p>
+  </section>
+
+  <section class="card" style="border-left:5px solid var(--amber)" aria-labelledby="h-warm">
+    <h2 id="h-warm">Warm-up · quick review</h2>
+    <p class="small muted">Five minutes. These come from earlier grades (MS-LS-1.1, MS-PS-1.4). Answer from memory, then check your ideas in Key ideas below.</p>
+    <ol class="qs" id="qsW"></ol>
+  </section>
+
+  <section class="card intro" aria-labelledby="h-start">
+    <div style="display:grid;gap:12px;align-content:start;min-width:0">
+      <h2 id="h-start">Before you start</h2>
+      <details class="fold">
+        <summary><span class="fic" aria-hidden="true">1</span><span><span class="ftitle">Background</span><span class="fsub">Why cells care about diffusion and osmosis</span></span></summary>
+        <div class="fbody">
+          <p>Every cell is surrounded by a <b>plasma membrane</b>. Oxygen, carbon dioxide and water cross it without the cell spending any energy. They move by <b>diffusion</b>: particles are always moving at random, so over time more of them end up spreading from where they are crowded to where they are not.</p>
+          <p>Water also diffuses. When water moves across a <b>selectively permeable membrane</b>, it is called <b>osmosis</b>. Salt ions cannot easily cross the membrane, so the water moves instead. Water moves toward the side with <b>more dissolved solute</b> (and less free water).</p>
+          <p>In <b>Part A</b> you will drop dye into cups of 0%, 1.5% and 3% salt water and measure how fast the dye spreads. In <b>Part B</b> you will soak potato cores in five salt solutions and weigh them to see which way water moved.</p>
+          <p class="note">Your kit is randomized. Your numbers will be close to your classmates’ numbers but not the same.</p>
+        </div>
+      </details>
+      <details class="fold">
+        <summary><span class="fic" aria-hidden="true">2</span><span><span class="ftitle">Key ideas</span><span class="fsub">Concentration gradient, osmosis, tonicity, rate</span></span></summary>
+        <div class="fbody">
+          <div class="tablewrap"><table class="types">
+            <thead><tr><th>Term</th><th>What it means</th><th>In this lab</th></tr></thead>
+            <tbody>
+              <tr><td>Diffusion</td><td>Net movement of particles from higher to lower concentration, caused by random motion. No energy from the cell.</td><td>The dye cloud gets wider</td></tr>
+              <tr><td>Concentration gradient</td><td>The difference in concentration between two places. A steeper gradient means faster net diffusion.</td><td>Dark center, clear water at the edge</td></tr>
+              <tr><td>Dynamic equilibrium</td><td>Particles keep moving, but there is no longer a net movement in one direction.</td><td>The cloud stops getting darker in the middle</td></tr>
+              <tr><td>Osmosis</td><td>Diffusion of <b>water</b> across a selectively permeable membrane.</td><td>Potato cores gain or lose mass</td></tr>
+              <tr><td>Hypotonic</td><td>The solution has <b>less</b> solute than the cell. Water moves into the cell.</td><td>Core gains mass</td></tr>
+              <tr><td>Hypertonic</td><td>The solution has <b>more</b> solute than the cell. Water moves out of the cell.</td><td>Core loses mass</td></tr>
+              <tr><td>Isotonic</td><td>Equal solute concentration. No net water movement.</td><td>Core mass stays the same (0% change)</td></tr>
+            </tbody>
+          </table></div>
+          <p class="small muted">Hypo-, hyper- and isotonic always compare a <b>solution to the cell</b>. They do not describe the cell by itself.</p>
+          <p class="small muted">Materials: 3 clear cups (8 cm across), cm grid paper, balance (0.01 g), rock salt, blue food dye, room-temperature tap water that sat out overnight, cork borer, potato, 5 beakers, paper towels, timer.</p>
+        </div>
+      </details>
+      <details class="fold">
+        <summary><span class="fic" aria-hidden="true">3</span><span><span class="ftitle">Math you will use</span><span class="fsub">Worked examples with different numbers than yours</span></span></summary>
+        <div class="fbody">
+          <div class="ex"><p><b>Percent salt (w/v)</b> = grams of salt ÷ mL of water × 100</p><span class="eq">2.0 g ÷ 200 mL × 100 = 1.0%</span></div>
+          <div class="ex"><p><b>Average diffusion rate</b> = change in diameter ÷ change in time</p><span class="eq">(4.1 cm − 0.6 cm) ÷ 10 min = 3.5 ÷ 10 = 0.35 cm/min</span></div>
+          <div class="ex"><p><b>Percent change in mass</b> = (final − initial) ÷ initial × 100</p><span class="eq">(2.31 g − 2.50 g) ÷ 2.50 g × 100 = −0.19 ÷ 2.50 × 100 = −7.6%</span></div>
+          <div class="ex"><p><b>Isotonic point</b>: on the % change graph, find where the line crosses 0%. Read the concentration on the x-axis below that point.</p></div>
+        </div>
+      </details>
+    </div>
+    <div class="rq">
+      <span class="eyebrow">Research questions</span>
+      <p class="qbox">A · How does salt concentration affect the rate at which dye diffuses through water?</p>
+      <label class="f" for="hypA"><span><b style="color:var(--ink)">Hypothesis A</b> · write it before you start.</span></label>
+      <textarea id="hypA" data-q="hypA" placeholder="If the salt concentration increases, then the diffusion rate will ___, because ___."></textarea>
+      <p class="qbox">B · What salt concentration is isotonic to potato cells?</p>
+      <label class="f" for="hypB"><span><b style="color:var(--ink)">Hypothesis B</b> · predict which cores will gain and which will lose mass.</span></label>
+      <textarea id="hypB" data-q="hypB" placeholder="If a potato core is placed in ___% salt, then it will ___ mass, because water will move ___."></textarea>
+    </div>
+  </section>
+
+  <!-- PART A -->
+  <section class="card" aria-labelledby="h-benchA">
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:baseline">
+      <h2 id="h-benchA">Lab bench · Part A: dye diffusion</h2>
+      <span class="small muted">Top view of three cups on cm grid paper. The timer pauses every 2 minutes so you can measure.</span>
+    </div>
+    <ol class="prog" id="prog" aria-label="Lab progress"></ol>
+    <div class="benchbox">
+      <div class="scroller"><canvas class="bench" id="cups" width="1080" height="430" aria-label="Top view of three cups with dye spreading. A ruler crosses each cup."></canvas></div>
+      <div class="clock">
+        <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><span class="time" id="clockA">0:00</span><span class="pill" id="phaseA">Setup</span></div>
+        <div class="speed"><label for="speedA">Speed</label>
+          <select id="speedA"><option value="3">1 min = 3 s</option><option value="1.5" selected>1 min = 1.5 s</option><option value="0.75">1 min = 0.75 s</option></select>
+        </div>
+      </div>
+    </div>
+    <div class="benchlow">
+      <ol class="steps" id="stepsA"></ol>
+      <div style="display:grid;gap:14px;min-width:0">
+        <form class="rec" id="recForm" hidden>
+          <h3 id="recTitle">Measure at 0 min</h3>
+          <p class="small muted">Find the left and right edges of each dye cloud on the ruler, then subtract. Measure to the nearest 0.1 cm.</p>
+          <div class="recgrid">
+            <label class="fl" for="rA" style="color:var(--cA)">Cup A (0%)</label><span><input class="num" type="text" inputmode="decimal" id="rA"> cm</span>
+            <label class="fl" for="rB" style="color:var(--cB)">Cup B (1.5%)</label><span><input class="num" type="text" inputmode="decimal" id="rB"> cm</span>
+            <label class="fl" for="rC" style="color:var(--cC)">Cup C (3%)</label><span><input class="num" type="text" inputmode="decimal" id="rC"> cm</span>
+          </div>
+          <button type="submit">Record</button>
+          <p class="msg" id="recMsg" aria-live="polite"></p>
+        </form>
+        <div class="checkpt" role="group" aria-labelledby="h-cp">
+          <h3 id="h-cp">Stop and think</h3>
+          <p class="small">Answer when the timer pauses at 6 minutes, before you keep going.</p>
+          <ol class="qs" id="qsM"></ol>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PART B -->
+  <section class="card" aria-labelledby="h-benchB">
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:baseline">
+      <h2 id="h-benchB">Lab bench · Part B: potato osmosis</h2>
+      <span class="small muted">Side view of five beakers. Each potato core is 3 cm long before soaking.</span>
+    </div>
+    <div class="benchbox">
+      <div class="scroller"><canvas class="bench" id="beakers" width="1080" height="330" aria-label="Five beakers of salt solution, each holding a potato core."></canvas></div>
+      <div class="clock">
+        <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><span class="time" id="clockB">0 min</span><span class="pill" id="phaseB">Locked until Part A is done</span></div>
+      </div>
+    </div>
+    <div class="benchlow">
+      <ol class="steps" id="stepsB"></ol>
+      <div class="balance" id="balBox">
+        <span class="eyebrow">Balance</span>
+        <span class="lcd" id="lcd" aria-live="polite">0.00 g</span>
+        <span class="small muted" id="balNote">Choose a core to place it on the balance.</span>
+        <div class="corebtns" id="coreBtns"></div>
+      </div>
+    </div>
+    <div class="tablewrap">
+      <table class="dt">
+        <thead><tr><th>Beaker</th><th>Salt</th><th>Initial mass (g)</th><th>Final mass (g)</th><th>% change in mass</th></tr></thead>
+        <tbody id="tbodyB"></tbody>
+      </table>
+    </div>
+    <p class="msg" id="msgB" aria-live="polite"></p>
+  </section>
+
+  <!-- DATA -->
+  <section class="card" aria-labelledby="h-data">
+    <h2 id="h-data">Data</h2>
+    <div class="split">
+      <div style="display:grid;gap:10px;min-width:0">
+        <h3>Part A · dye cloud diameter (cm)</h3>
+        <div class="tablewrap"><table class="dt">
+          <thead><tr><th>Time (min)</th><th style="color:var(--cA)">Cup A · 0%</th><th style="color:var(--cB)">Cup B · 1.5%</th><th style="color:var(--cC)">Cup C · 3%</th></tr></thead>
+          <tbody id="tbodyA"></tbody>
+        </table></div>
+        <div id="rateBox" class="rec" style="border-color:var(--amber)" hidden>
+          <h3>Average diffusion rate, 0 to 10 min</h3>
+          <p class="small muted">Rate = (diameter at 10 min − diameter at 0 min) ÷ 10 min. Round to 0.01 cm/min.</p>
+          <div class="recgrid">
+            <label class="fl" for="rtA" style="color:var(--cA)">Cup A</label><span><input class="num" type="text" inputmode="decimal" id="rtA"> cm/min</span>
+            <label class="fl" for="rtB" style="color:var(--cB)">Cup B</label><span><input class="num" type="text" inputmode="decimal" id="rtB"> cm/min</span>
+            <label class="fl" for="rtC" style="color:var(--cC)">Cup C</label><span><input class="num" type="text" inputmode="decimal" id="rtC"> cm/min</span>
+          </div>
+          <button type="button" id="rateBtn">Check rates</button>
+          <p class="msg" id="rateMsg" aria-live="polite"></p>
+        </div>
+      </div>
+      <div style="display:grid;gap:10px;min-width:0">
+        <h3>Class data · average rate (cm/min) for 8 lab groups</h3>
+        <p class="small muted" id="classNote">Unlocks after you check your rates. One trial per cup is weak evidence, so compare with 7 other lab groups.</p>
+        <div class="tablewrap" id="classWrap" hidden><table class="dt">
+          <thead><tr><th>Group</th><th style="color:var(--cA)">A · 0%</th><th style="color:var(--cB)">B · 1.5%</th><th style="color:var(--cC)">C · 3%</th></tr></thead>
+          <tbody id="tbodyClass"></tbody>
+        </table></div>
+      </div>
+    </div>
+    <div class="charts">
+      <div class="chartbox"><h3>Part A · diameter vs. time</h3><canvas id="chartA" width="640" height="400" aria-label="Line graph of dye cloud diameter over time for three cups"></canvas>
+        <div class="legend"><span><i class="lsw" style="background:var(--cA)"></i>A · 0%</span><span><i class="lsw" style="background:var(--cB)"></i>B · 1.5%</span><span><i class="lsw" style="background:var(--cC)"></i>C · 3%</span></div></div>
+      <div class="chartbox"><h3>Part B · % change in mass vs. salt concentration</h3><canvas id="chartB" width="640" height="400" aria-label="Graph of potato core percent mass change against salt concentration"></canvas>
+        <p class="small muted">Points appear as you calculate % change.</p></div>
+    </div>
+  </section>
+
+  <!-- QUESTIONS -->
+  <section class="card" aria-labelledby="h-q">
+    <h2 id="h-q">Analysis questions</h2>
+    <p class="small muted">Use numbers from your data tables, the class data and your graphs.</p>
+    <details class="sup">
+      <summary>How your claim-evidence-reasoning answers are graded (rubric and example)</summary>
+      <div class="sbody">
+        <div class="rubwrap"><table class="rub">
+          <thead><tr><th></th><th>3 · Strong</th><th>2 · Developing</th><th>1 · Beginning</th></tr></thead>
+          <tbody>
+            <tr><th>Claim</th><td>One clear sentence that directly answers the question</td><td>Answers the question but is vague</td><td>Missing, or does not answer the question</td></tr>
+            <tr><th>Evidence</th><td>Two or more specific numbers from your data or class data, with units</td><td>Uses data, but only one number or no units</td><td>No data, or data that doesn’t match the claim</td></tr>
+            <tr><th>Reasoning</th><td>Explains <i>why</i> using a science idea (concentration gradient, osmosis, membrane)</td><td>Restates the evidence without the science idea</td><td>Missing, or the science idea is wrong</td></tr>
+            <tr><th>Limitations</th><td>Names a specific limitation of the data and how it affects the claim</td><td>Mentions a limitation in general terms</td><td>No limitation given</td></tr>
+          </tbody>
+        </table></div>
+        <div class="ex">
+          <span class="eyebrow">Example on a different topic (not this lab)</span>
+          <p><b>Question:</b> Does water temperature affect how fast sugar dissolves?</p>
+          <p><b>Claim:</b> Sugar dissolved faster in warmer water.</p>
+          <p><b>Evidence:</b> 5 g of sugar dissolved in 38 s at 60 °C and in 112 s at 20 °C. The class average showed the same pattern (41 s vs. 105 s).</p>
+          <p><b>Reasoning:</b> Water molecules move faster at higher temperature, so they collide with the sugar crystal more often and pull sugar molecules away faster.</p>
+          <p><b>Limitation:</b> We stirred by hand, so the stirring speed may not have been the same for each cup.</p>
+        </div>
+      </div>
+    </details>
+    <h3>Part A · diffusion</h3>
+    <div class="cmp" id="cmpBox" aria-live="polite">
+      <h3>Your rates vs. the class average (cm/min)</h3>
+      <p class="small muted" id="cmpLock">Locked. Finish the rates step in the Data section and press <b>Check rates</b>. Then the class average shows up here.</p>
+      <div class="tablewrap" id="cmpWrap" hidden><table class="dt">
+        <thead><tr><th></th><th style="color:var(--cA)">Cup A · 0%</th><th style="color:var(--cB)">Cup B · 1.5%</th><th style="color:var(--cC)">Cup C · 3%</th></tr></thead>
+        <tbody id="tbodyCmp"></tbody>
+      </table></div>
+      <p class="small muted" id="cmpNote" hidden>Use these numbers for questions 1 and 5. The class average is the mean of all 8 lab groups (yours plus 7 others), from the Class data table in the Data section.</p>
+    </div>
+    <ol class="qs" id="qsA"></ol>
+    <h3 style="margin-top:8px">Part B · osmosis</h3>
+    <ol class="qs" id="qsB"></ol>
+    <div class="chal"><h3>Challenge (Bio 100 extension)</h3><ol class="qs" id="qsX" style="margin-top:10px"></ol></div>
+  </section>
+
+  <section class="card" aria-labelledby="h-save">
+    <h2 id="h-save">Turn it in</h2>
+    <p>Save your lab report as a PDF and upload it to Schoology. It includes your name, kit number, hypotheses, data tables, graphs and answers.</p>
+    <div class="save">
+      <button type="button" id="pdfBtn">Save lab report (PDF)</button>
+      <button type="button" class="ghost" id="copyBtn">Copy answers as text</button>
+      <span class="msg" id="saveMsg" aria-live="polite"></span>
+    </div>
+    <p class="small muted">If saving doesn’t work on your device, take screenshots of the Data and Analysis sections instead.</p>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:14px">
+      <button type="button" class="ghost" id="resetBtn">Start over with a new kit</button>
+      <span id="resetConfirm" hidden><span class="small">This erases your data and answers and gives you a new random kit.</span> <button type="button" class="danger" id="resetYes">Yes, erase everything</button> <button type="button" class="ghost" id="resetNo">Cancel</button></span>
+    </div>
+    <textarea id="copyArea" aria-hidden="true" tabindex="-1"></textarea>
+  </section>
+</div>
+
+<script>
+(function(){
+const KEY='diffusion-osmosis-lab-v1';
+const $=id=>document.getElementById(id);
+const TIMES=[0,2,4,6,8,10],CUPS=['A','B','C'],SALT={A:0,B:3,C:6},PCT={A:0,B:1.5,C:3};
+const CONC=[0,0.5,1.0,1.5,3.0];
+
+// ---------- state ----------
+function fresh(){const seed=1+Math.floor(Math.random()*2e9);return{seed,code:1000+seed%9000,f:{},meta:{},ans:{},
+  a:{t:0,wait:null,rec:{A:{},B:{},C:{}},pct:{},rate:{}},b:{soak:0,m0:{},m1:{},pc:{},iso:'',bal:null}}}
+let S=fresh();
+try{const raw=localStorage.getItem(KEY);if(raw){const o=JSON.parse(raw);if(o&&o.seed)S=Object.assign(fresh(),o)}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const canStore=(()=>{try{localStorage.setItem(KEY+'-t','1');const ok=localStorage.getItem(KEY+'-t')==='1';localStorage.removeItem(KEY+'-t');return ok}catch(e){return false}})();
+if(!canStore)$('noSave').hidden=false;
+window.addEventListener('beforeunload',e=>{if(S.f.dye&&!S.f.iso){e.preventDefault();e.returnValue=''}});
+// Another copy of the lab (second tab, Schoology + Google Site, etc.) writing the same saved progress can scramble the data.
+window.addEventListener('storage',e=>{if(e.key===KEY)$('twoTabs').hidden=false});
+// Part A safety net: the earliest time point that still needs a measurement for any cup.
+function missingT(){return TIMES.find(t=>CUPS.some(c=>S.a.rec[c][t]==null))}
+// Repairs saved progress that skipped a time point (old versions, reloads, two copies open):
+// rewinds the dye to the earliest missing time and asks for that measurement.
+function healA(){if(!S.f.dye)return;
+  if(typeof S.a.t!=='number'||!isFinite(S.a.t))S.a.t=0;
+  if(S.a.wait!=null&&CUPS.every(c=>S.a.rec[c][S.a.wait]!=null))S.a.wait=null;
+  const m=missingT();
+  if(m!=null&&(S.a.wait!=null?S.a.wait>m:S.a.t>=m-1e-6)){S.a.t=m;S.a.wait=m}}
+
+// ---------- model (deterministic from the seed) ----------
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const r1=x=>Math.round(x*10)/10, r2=x=>Math.round(x*100)/100;
+function makeModel(seed){
+  const R=mulberry(seed);
+  const kA=1.55*(0.92+0.16*R()),k={A:kA,B:kA*(0.80+0.08*R()),C:kA*(0.63+0.08*R())};
+  const d0={},nz={};CUPS.forEach(c=>{d0[c]=0.45+0.25*R();nz[c]=TIMES.map(()=>(R()-.5)*0.14)});
+  const iso=0.75+0.3*R();
+  const m0=CONC.map(()=>r2(2.4+0.8*R()));
+  const dp=CONC.map(c=>13*Math.tanh((iso-c)/0.9)+(R()-.5)*1.2);
+  const m1=m0.map((m,i)=>r2(m*(1+dp[i]/100)));
+  function D(c,t){ // continuous; equals truth at even minutes
+    const i=Math.min(4,Math.floor(t/2)),u=(t-TIMES[i])/2,n=nz[c][i]*(1-u)+nz[c][i+1]*u;
+    return Math.max(0.3,d0[c]+k[c]*Math.sqrt(t)+n)}
+  const truth={};CUPS.forEach(c=>{truth[c]={};TIMES.forEach(t=>truth[c][t]=r1(D(c,t)))});
+  return{D,truth,iso,m0,m1,phase:R()*6}
+}
+let M=makeModel(S.seed);
+const classData=[];for(let g=1;g<=7;g++){const m=makeModel(S.seed+g*7919);classData.push(CUPS.map(c=>r2((m.truth[c][10]-m.truth[c][0])/10)))}
+function pcTrue(i){const a=num(S.b.m0[i]),b=num(S.b.m1[i]);return(a&&b)?(b-a)/a*100:null}
+function num(v){if(v==null||v==='')return null;const x=parseFloat(String(v).replace(',', '.').replace('−','-'));return isFinite(x)?x:null}
+
+// ---------- questions ----------
+const QW=[['w1','In your own words, what does the cell membrane do for a cell?'],['w2','Particles in a liquid are always moving. What happens to their speed when the liquid gets warmer?'],['w3','If you put a drop of food coloring in still water and do not stir, what happens over time? Why?']];
+const QM=[['m1','Compare how much Cup A’s cloud grew from 0–2 min with how much it grew from 4–6 min. Is the dye spreading at a constant rate? Use your numbers.']];
+const QA=[
+ ['a1','Claim-evidence-reasoning: How did salt concentration affect the rate of diffusion? Use your rates and the class averages as evidence.'],
+ ['a2','Calculate Cup A’s rate for the first 2 minutes (0–2) and for the last 2 minutes (8–10). Explain the difference using the term concentration gradient.'],
+ ['a3','At 10 minutes the center of each cloud looks evenly colored. Are the dye molecules in the center still moving? Explain what is happening to them.'],
+ ['a4','Salt water is denser (heavier per mL) than fresh water. Explain how this could change your results without changing how diffusion itself works. How would you redesign the experiment to control it?'],
+ ['a5','Look at the “Your rates vs. the class average” box above question 1. For each cup, is your group’s rate higher or lower than the class average, and by how much? Why does data from many groups make a conclusion stronger than one trial?']];
+const QB=[
+ ['b1','Classify each solution (0, 0.5, 1.0, 1.5 and 3.0%) as hypotonic, isotonic or hypertonic to the potato cells. Cite the % mass change for each.'],
+ ['b2','Explain why the core in 3.0% salt lost mass. Name what moved, which direction it moved, and the role of the selectively permeable membrane. Did the salt move into the potato?'],
+ ['b3','Human red blood cells are isotonic to about 0.9% salt. Compare that with your potato’s isotonic point. Then predict what happens to a red blood cell in 3.0% salt and in distilled water.'],
+ ['b4','In Idaho winters, plants along salted roads often wilt and die. Use what you learned in Part B to explain why.'],
+ ['b5','Each concentration used only one potato core. Name one limitation this causes and how you would fix it.']];
+const QX=[['x1','Diffusion distance grows with the square root of time. For Cup A, divide (diameter − diameter at 0 min) by √time at 4 min and at 10 min. Are the two values close? What does this pattern suggest about why most cells are very small?']];
+function renderQs(id,list){const ol=$(id);ol.innerHTML='';list.forEach(([k,txt],i)=>{const li=document.createElement('li');
+  const lb=document.createElement('label');lb.htmlFor='q_'+k;const n=document.createElement('span');n.className='n';n.textContent=(i+1)+'. ';lb.appendChild(n);lb.appendChild(document.createTextNode(txt));
+  const ta=document.createElement('textarea');ta.id='q_'+k;ta.dataset.q=k;ta.value=S.ans[k]||'';li.appendChild(lb);li.appendChild(ta);ol.appendChild(li)})}
+renderQs('qsW',QW);renderQs('qsM',QM);renderQs('qsA',QA);renderQs('qsB',QB);renderQs('qsX',QX);
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.q){S.ans[t.dataset.q]=t.value;save()}});
+$('hypA').value=S.ans.hypA||'';$('hypB').value=S.ans.hypB||'';
+['sName','sPeriod','sDate'].forEach(id=>{const el=$(id);if(S.meta[id]==null&&id==='sDate')S.meta[id]=new Date().toLocaleDateString();el.value=S.meta[id]||'';el.addEventListener('input',()=>{S.meta[id]=el.value;save()})});
+$('kitCode').textContent='Kit #'+S.code;
+
+// ---------- Part A steps ----------
+const STEPS_A=[
+ {id:'pct',t:'Weigh the salt: Cup A gets 0 g, Cup B gets 3.0 g, Cup C gets 6.0 g. Each will dissolve in 200 mL of water. Calculate the % salt for Cups B and C.'},
+ {id:'pour',t:'Pour 200 mL of room-temperature water into each cup, add the salt and stir until it dissolves. Let the water settle for 1 minute.',b:'Pour and stir'},
+ {id:'dye',t:'Gently add one drop of blue dye to the center of each cup and start the timer.',b:'Add dye and start timer'},
+ {id:'run',t:'Every 2 minutes the timer pauses. Measure each cloud’s diameter on the ruler and record it. The run ends at 10 minutes.'},
+ {id:'rate',t:'Calculate the average diffusion rate for each cup in the Data section.'}];
+const STEPS_B=[
+ {id:'w0',t:'Cut five 3 cm potato cores, blot them dry and weigh each one. Type each initial mass in the table.'},
+ {id:'soak',t:'Place one core in each beaker (0, 0.5, 1.0, 1.5 and 3.0% salt) and soak for 30 minutes.',b:'Start 30-minute soak'},
+ {id:'w1',t:'Remove each core, blot it dry, weigh it again and type each final mass in the table.'},
+ {id:'pc',t:'Calculate the % change in mass for each core (to 0.1%).'},
+ {id:'iso',t:'Use your graph to estimate the salt concentration that is isotonic to potato cells.'}];
+function doneA(id){switch(id){case 'pct':return !!S.f.pct;case 'run':return !!S.f.dye&&missingT()==null;case 'rate':return !!S.f.rate;default:return !!S.f[id]}}
+function doneB(id){switch(id){
+  case 'w0':return CONC.every((c,i)=>S.b.m0[i]!=null&&Math.abs(num(S.b.m0[i])-M.m0[i])<0.006);
+  case 'w1':return CONC.every((c,i)=>S.b.m1[i]!=null&&Math.abs(num(S.b.m1[i])-M.m1[i])<0.006);
+  case 'pc':return CONC.every((c,i)=>pcOk(i));
+  case 'iso':return !!S.f.iso;
+  case 'soak':return !!S.f.soaked;
+  default:return !!S.f[id]}}
+function curA(){for(const s of STEPS_A)if(!doneA(s.id))return s.id;return null}
+function curB(){if(curA())return 'lock';for(const s of STEPS_B)if(!doneB(s.id))return s.id;return null}
+let stepsKey='';
+function renderSteps(){
+  const ca=curA(),cb=curB();
+  const stages=[['Setup',doneA('dye')],['Measure',doneA('run')],['Rates',doneA('rate')],['Weigh',doneB('w0')&&doneB('soak')],['Re-weigh',doneB('w1')],['Isotonic',doneB('pc')&&doneB('iso')]];
+  let cur=false;$('prog').innerHTML=stages.map(([n,d])=>{let c=d?'done':'';if(!d&&!cur){c='cur';cur=true}return`<li class="${c}">${n}</li>`}).join('');
+  // Rebuild only when something changed, so a blur/change event can't swap a button out from under a tap.
+  const key=JSON.stringify([ca,cb,STEPS_A.map(s=>doneA(s.id)),STEPS_B.map(s=>doneB(s.id)),Object.keys(S.a.rec.A).length,!!S.f.soak]);
+  if(key===stepsKey)return;stepsKey=key;
+  build($('stepsA'),STEPS_A,doneA,ca,false);
+  build($('stepsB'),STEPS_B,doneB,cb,cb==='lock');
+}
+function build(ol,steps,isDone,cur,locked){
+  ol.innerHTML='';
+  steps.forEach(st=>{const li=document.createElement('li');const d=isDone(st.id);
+    li.className=d?'done':locked?'lock':st.id===cur?'cur':'';
+    const box=document.createElement('div');box.className='stxt';const p=document.createElement('span');p.textContent=st.t;box.appendChild(p);
+    if(!d&&!locked&&st.id===cur){
+      if(st.b&&!(st.id==='soak'&&S.f.soak)){const b=document.createElement('button');b.type='button';b.textContent=st.b;b.addEventListener('click',()=>act(st.id));box.appendChild(b)}
+      if(st.id==='pct'){box.insertAdjacentHTML('beforeend','<div class="inrow"><label for="pB">Cup B <input class="num" type="text" inputmode="decimal" id="pB"> %</label><label for="pC">Cup C <input class="num" type="text" inputmode="decimal" id="pC"> %</label><button type="button" id="pctBtn">Check</button></div><span class="msg" id="pctMsg" aria-live="polite"></span>');
+        setTimeout(()=>{$('pB').value=S.a.pct.B||'';$('pC').value=S.a.pct.C||'';$('pctBtn').addEventListener('click',checkPct)},0)}
+      if(st.id==='iso'){box.insertAdjacentHTML('beforeend','<div class="inrow"><label for="isoIn">Isotonic point <input class="num" type="text" inputmode="decimal" id="isoIn"> % salt</label><button type="button" id="isoBtn">Check</button></div><span class="msg" id="isoMsg" aria-live="polite"></span>');
+        setTimeout(()=>{$('isoIn').value=S.b.iso||'';$('isoBtn').addEventListener('click',checkIso)},0)}
+    }
+    if(st.id==='run'&&cur==='run'&&S.f.dye){const n=document.createElement('span');n.className='small muted';n.textContent=TIMES.filter(t=>CUPS.every(c=>S.a.rec[c][t]!=null)).length+' of 6 measurements recorded';box.appendChild(n)}
+    if(locked&&st===steps[0]){const n=document.createElement('span');n.className='small muted';n.textContent='Finish Part A first.';box.appendChild(n)}
+    li.appendChild(box);ol.appendChild(li)});
+}
+function checkPct(){const b=num($('pB').value),c=num($('pC').value);S.a.pct={B:$('pB').value,C:$('pC').value};
+  const okB=b!=null&&Math.abs(b-1.5)<0.051,okC=c!=null&&Math.abs(c-3)<0.051;$('pB').className='num '+(okB?'good':'bad');$('pC').className='num '+(okC?'good':'bad');
+  if(okB&&okC){S.f.pct=true;save();renderAll()}else{$('pctMsg').className='msg bad';$('pctMsg').textContent='Not yet. Use grams of salt ÷ 200 mL × 100. Check the worked example in “Math you will use.”'}}
+function act(id){
+  if(id==='pour'){S.f.pour=true}
+  if(id==='dye'){S.f.dye=true;S.a.t=0;S.a.wait=0}
+  if(id==='soak'){S.f.soak=true;S.b.bal=null;startLoop()}
+  save();renderAll();
+}
+
+// ---------- Part A recording ----------
+$('recForm').addEventListener('submit',e=>{e.preventDefault();const t=S.a.wait;if(t==null)return;
+  const bad=[];CUPS.forEach(c=>{const el=$('r'+c),v=num(el.value),ok=v!=null&&Math.abs(v-M.truth[c][t])<=0.3;el.className='num '+(ok?'good':'bad');if(!ok)bad.push('Cup '+c)});
+  if(bad.length){$('recMsg').className='msg bad';$('recMsg').textContent='Check '+bad.join(', ')+'. Read the ruler where the blue edge crosses it on the left and on the right, then subtract.';return}
+  CUPS.forEach(c=>S.a.rec[c][t]=num($('r'+c).value));
+  S.a.wait=null;$('recMsg').textContent='';CUPS.forEach(c=>{$('r'+c).value='';$('r'+c).className='num'});
+  healA();save();renderAll();if(running())startLoop();});
+function renderRec(){const f=$('recForm');f.hidden=S.a.wait==null;if(!f.hidden)$('recTitle').textContent='Measure at '+S.a.wait+' min'}
+
+// ---------- rates + class data ----------
+function myRate(c){const a=S.a.rec[c][0],b=S.a.rec[c][10];return(a!=null&&b!=null)?(b-a)/10:null}
+function classSummary(){const mine=CUPS.map(c=>r2(myRate(c)));const rows=[['Your group',mine],...classData.map((r,i)=>['Group '+(i+1),r])];
+  const mean=CUPS.map((c,j)=>rows.reduce((s,r)=>s+r[1][j],0)/rows.length);return{rows,mine,mean}}
+$('rateBtn').addEventListener('click',()=>{let all=true;CUPS.forEach(c=>{const el=$('rt'+c),v=num(el.value),ok=v!=null&&Math.abs(v-myRate(c))<=0.015;S.a.rate[c]=el.value;el.className='num '+(ok?'good':'bad');if(!ok)all=false});
+  if(all){S.f.rate=true;$('rateMsg').className='msg good';$('rateMsg').textContent='Rates checked. Class data is unlocked. Part B is ready.'}else{$('rateMsg').className='msg bad';$('rateMsg').textContent='Use (diameter at 10 min − diameter at 0 min) ÷ 10 with your own recorded numbers.'}
+  save();renderAll()});
+function renderData(){
+  $('tbodyA').innerHTML=TIMES.map(t=>`<tr><td class="mono">${t}</td>${CUPS.map(c=>`<td class="mono">${S.a.rec[c][t]!=null?S.a.rec[c][t].toFixed(1):'—'}</td>`).join('')}</tr>`).join('');
+  $('rateBox').hidden=!doneA('run');
+  CUPS.forEach(c=>{const el=$('rt'+c);if(document.activeElement!==el&&S.a.rate[c]!=null)el.value=S.a.rate[c]});
+  if(S.f.rate){CUPS.forEach(c=>$('rt'+c).className='num good')}
+  $('classWrap').hidden=!S.f.rate;$('classNote').hidden=!!S.f.rate;
+  $('cmpWrap').hidden=!S.f.rate;$('cmpNote').hidden=!S.f.rate;$('cmpLock').hidden=!!S.f.rate;
+  if(S.f.rate){const {rows,mine,mean}=classSummary();
+    $('tbodyClass').innerHTML=rows.map(([n,r],i)=>`<tr${i===0?' style="font-weight:700"':''}><td>${n}</td>${r.map(v=>`<td class="mono">${v.toFixed(2)}</td>`).join('')}</tr>`).join('')+
+      `<tr class="avg"><td>Class average</td>${mean.map(v=>`<td class="mono">${v.toFixed(2)}</td>`).join('')}</tr>`;
+    $('tbodyCmp').innerHTML=`<tr style="font-weight:700"><td>Your group</td>${mine.map(v=>`<td class="mono">${v.toFixed(2)}</td>`).join('')}</tr>`+
+      `<tr class="avg"><td>Class average</td>${mean.map(v=>`<td class="mono">${v.toFixed(2)}</td>`).join('')}</tr>`}
+  // Part B table
+  const tb=$('tbodyB'),bl=curB()==='lock';
+  if(!tb.dataset.built){tb.innerHTML=CONC.map((c,i)=>`<tr><td class="mono">${i+1}</td><td class="mono">${c.toFixed(1)}%</td>
+    <td><input class="num" type="text" inputmode="decimal" id="m0_${i}" aria-label="Initial mass beaker ${i+1}"></td>
+    <td><input class="num" type="text" inputmode="decimal" id="m1_${i}" aria-label="Final mass beaker ${i+1}"></td>
+    <td><input class="num" type="text" inputmode="decimal" id="pc_${i}" aria-label="Percent change beaker ${i+1}"></td></tr>`).join('');tb.dataset.built=1;
+    CONC.forEach((c,i)=>{[['m0',S.b.m0],['m1',S.b.m1],['pc',S.b.pc]].forEach(([k,o])=>{const el=$(k+'_'+i);el.value=o[i]??'';el.addEventListener('change',()=>{o[i]=el.value;save();renderAll()})})})}
+  CONC.forEach((c,i)=>{
+    const e0=$('m0_'+i),e1=$('m1_'+i),ep=$('pc_'+i);
+    e0.disabled=bl;e1.disabled=bl||!doneB('soak');ep.disabled=bl||!doneB('w1');
+    mark(e0,S.b.m0[i],v=>Math.abs(v-M.m0[i])<0.006);mark(e1,S.b.m1[i],v=>Math.abs(v-M.m1[i])<0.006);mark(ep,S.b.pc[i],()=>pcOk(i));
+  });
+  const cb=curB(),mb=$('msgB');
+  if(cb==='w0'&&CONC.some((c,i)=>S.b.m0[i])&&!doneB('w0')){mb.className='msg bad';mb.textContent='A red box doesn’t match the balance. Place that core on the balance and copy all digits.'}
+  else if(cb==='w1'&&CONC.some((c,i)=>S.b.m1[i])&&!doneB('w1')){mb.className='msg bad';mb.textContent='A red box doesn’t match the balance. Place that core on the balance and copy all digits.'}
+  else if(cb==='pc'&&CONC.some((c,i)=>S.b.pc[i])&&!doneB('pc')){mb.className='msg bad';mb.textContent='Check the red boxes: (final − initial) ÷ initial × 100. Keep the minus sign when the core lost mass.'}
+  else mb.textContent='';
+}
+function mark(el,v,ok){if(v==null||v===''){el.className='num';return}const x=num(v);el.className='num '+((x!=null&&ok(x))?'good':'bad')}
+function pcOk(i){const v=num(S.b.pc[i]),t=pcTrue(i);return v!=null&&t!=null&&doneB('w1')&&Math.abs(v-t)<=0.3}
+function isoFromData(){const pts=CONC.map((c,i)=>[c,pcTrue(i)]);for(let i=0;i<pts.length-1;i++){const[a,ya]=pts[i],[b,yb]=pts[i+1];if(ya===0)return a;if(ya>0&&yb<=0)return a+(ya/(ya-yb))*(b-a)}return M.iso}
+function checkIso(){S.b.iso=$('isoIn').value;const v=num(S.b.iso),t=isoFromData();
+  if(v!=null&&Math.abs(v-t)<=0.15){S.f.iso=true;save();renderAll();$('balNote').textContent='Part B done. Answer the analysis questions.'}
+  else{$('isoMsg').className='msg bad';$('isoMsg').textContent='Find where your line crosses 0% on the graph, then read the salt concentration straight below it.';save()}}
+
+// ---------- balance ----------
+function renderBalance(){
+  const cb=curB(),phase=cb==='w0'?0:(cb==='w1'?1:null),wrap=$('coreBtns');
+  wrap.innerHTML='';
+  if(phase==null){$('lcd').textContent='0.00 g';$('balNote').textContent=cb==='lock'?'Locked until Part A is done.':cb==='soak'?'Start the soak when your initial masses are recorded.':'Balance not needed for this step.';return}
+  $('balNote').textContent=phase===0?'Choose a core to weigh before soaking.':'Choose a core to weigh after soaking and blotting.';
+  CONC.forEach((c,i)=>{const b=document.createElement('button');b.type='button';b.className='ghost'+(S.b.bal===i?' sel':'');b.textContent='Core '+(i+1)+' · '+c.toFixed(1)+'%';
+    b.addEventListener('click',()=>{S.b.bal=i;save();renderBalance();drawBeakers()});wrap.appendChild(b)});
+  $('lcd').textContent=S.b.bal==null?'0.00 g':(phase===0?M.m0[S.b.bal]:M.m1[S.b.bal]).toFixed(2)+' g';
+}
+
+// ---------- drawing helpers ----------
+function css(v){return getComputedStyle($('chartA')||document.documentElement).getPropertyValue(v).trim()}
+// PDF copies of the charts get the section's dark background behind them (the live charts are transparent)
+function chartPNG(id){const c=$(id),o=document.createElement('canvas');o.width=c.width;o.height=c.height;const g=o.getContext('2d');g.fillStyle=getComputedStyle(c.closest('.chartbox')||c).backgroundColor||'#10161b';g.fillRect(0,0,o.width,o.height);g.drawImage(c,0,0);return o.toDataURL('image/png')}
+const PX=40; // pixels per cm on the cup canvas
+function drawCups(){
+  const cv=$('cups'),x=cv.getContext('2d'),W=cv.width,H=cv.height;
+  x.fillStyle='#eef2ec';x.fillRect(0,0,W,H);
+  // grid paper
+  x.strokeStyle='rgba(60,120,140,.18)';x.lineWidth=1;for(let gx=0;gx<W;gx+=PX/2){x.beginPath();x.moveTo(gx+.5,0);x.lineTo(gx+.5,H);x.stroke()}for(let gy=0;gy<H;gy+=PX/2){x.beginPath();x.moveTo(0,gy+.5);x.lineTo(W,gy+.5);x.stroke()}
+  x.strokeStyle='rgba(60,120,140,.32)';for(let gx=0;gx<W;gx+=PX){x.beginPath();x.moveTo(gx+.5,0);x.lineTo(gx+.5,H);x.stroke()}for(let gy=0;gy<H;gy+=PX){x.beginPath();x.moveTo(0,gy+.5);x.lineTo(W,gy+.5);x.stroke()}
+  const cy=200,R=4*PX,cols={A:'#2368a8',B:'#c24d24',C:'#7650b0'};
+  CUPS.forEach((c,k)=>{const cx=180+k*360;
+    // cup
+    x.save();x.beginPath();x.arc(cx,cy,R,0,7);x.fillStyle=S.f.pour?'rgba(190,225,240,.55)':'rgba(255,255,255,.35)';x.fill();
+    x.lineWidth=6;x.strokeStyle='rgba(120,140,150,.55)';x.stroke();x.lineWidth=2;x.strokeStyle='rgba(255,255,255,.9)';x.beginPath();x.arc(cx,cy,R-4,0,7);x.stroke();x.restore();
+    // dye cloud
+    if(S.f.dye){const d=M.D(c,S.a.t),r=d/2*PX;x.save();x.beginPath();for(let a=0;a<=64;a++){const th=a/64*Math.PI*2,rr=r*(1+0.03*Math.pow(Math.sin(th),2)*Math.sin(5*th+M.phase+k));const px=cx+rr*Math.cos(th),py=cy+rr*Math.sin(th);a?x.lineTo(px,py):x.moveTo(px,py)}x.closePath();
+      const g=x.createRadialGradient(cx,cy,0,cx,cy,r*1.035);g.addColorStop(0,'rgba(24,56,190,.95)');g.addColorStop(Math.min(.6,0.25+0.05*S.a.t),'rgba(30,70,210,.80)');g.addColorStop(.92,'rgba(40,90,225,.62)');g.addColorStop(1,'rgba(40,90,225,.42)');x.fillStyle=g;x.fill();x.restore()}
+    // ruler across the diameter (0–8 cm)
+    const rx0=cx-R,ry=cy+2; // ticks start on the cup's center line, so the ruler reads the true diameter
+    x.fillStyle='rgba(255,250,225,.82)';x.fillRect(rx0,ry-2,2*R,30);x.strokeStyle='rgba(90,80,40,.7)';x.lineWidth=1;x.strokeRect(rx0+.5,ry-1.5,2*R-1,29);
+    x.strokeStyle='#3a3420';x.fillStyle='#3a3420';x.textAlign='center';x.textBaseline='top';x.font='700 12px JetBrains Mono, monospace';
+    for(let mm=0;mm<=80;mm++){const px=rx0+mm*PX/10+.5,h=mm%10===0?13:mm%5===0?9:5;x.beginPath();x.moveTo(px,ry-2);x.lineTo(px,ry-2+h);x.stroke();if(mm%10===0&&mm>0&&mm<80)x.fillText(String(mm/10),px,ry+12)}
+    // label
+    x.fillStyle=cols[c];x.font='800 20px Bricolage Grotesque, sans-serif';x.textBaseline='alphabetic';x.fillText('Cup '+c,cx,cy+R+38);
+    x.fillStyle='#33424b';x.font='600 14px Atkinson Hyperlegible, sans-serif';x.fillText(SALT[c].toFixed(1)+' g salt / 200 mL'+(S.f.pct?' = '+PCT[c]+'%':''),cx,cy+R+58);
+  });
+  // timer overlay
+  const label=!S.f.dye?'STANDBY':S.a.wait!=null?'PAUSED · MEASURE':S.a.t>=10?'DONE':'RUNNING';
+  x.font='700 14px JetBrains Mono, monospace';const txt=label+' · '+fmt(S.a.t);const w=x.measureText(txt).width+24;x.fillStyle='rgba(10,18,24,.75)';x.fillRect(14,12,w,28);x.fillStyle='#f2f6f8';x.textAlign='left';x.textBaseline='middle';x.fillText(txt,26,26);x.textAlign='center';
+  x.textAlign='right';x.fillStyle='rgba(10,18,24,.75)';x.fillRect(W-170,12,156,28);x.fillStyle='#f2f6f8';x.fillText('KIT #'+S.code+' · 21 °C',W-26,26);x.textAlign='center';
+}
+function fmt(t){const m=Math.floor(t+1e-6),s=Math.round((t-m)*60);return m+':'+String(s===60?59:s).padStart(2,'0')}
+function drawBeakers(){
+  const cv=$('beakers'),x=cv.getContext('2d'),W=cv.width,H=cv.height;x.fillStyle='#10191f';x.fillRect(0,0,W,H);
+  const soak=S.b.soak/30;
+  CONC.forEach((c,i)=>{const cx=108+i*216,top=40,bw=150,bh=210,left=cx-bw/2;
+    // liquid
+    const lvl=top+50;const sat=Math.min(1,c/3);x.fillStyle=S.f.soak||curB()!=='lock'?`rgba(${150-60*sat},${200-40*sat},${230-20*sat},.35)`:'rgba(150,200,230,.2)';x.fillRect(left+4,lvl,bw-8,top+bh-lvl-4);
+    x.strokeStyle='rgba(210,230,240,.75)';x.lineWidth=3;x.beginPath();x.moveTo(left,top);x.lineTo(left,top+bh);x.lineTo(left+bw,top+bh);x.lineTo(left+bw,top);x.stroke();
+    // core
+    const inBeaker=S.f.soak;const ratio=inBeaker?Math.cbrt(1+(M.m1[i]/M.m0[i]-1)*Math.min(1,soak)):1;
+    const len=3*36*ratio,thick=24*ratio;const onBal=S.b.bal===i&&(curB()==='w0'||curB()==='w1');
+    if(!onBal){const yy=inBeaker?top+bh-thick-10:top+bh+26-thick/2,xx=cx-len/2;x.fillStyle=css('--potato')||'#d9b45f';x.strokeStyle='rgba(120,90,30,.9)';x.lineWidth=2;
+      x.beginPath();if(x.roundRect)x.roundRect(xx,yy,len,thick,6);else x.rect(xx,yy,len,thick);x.fill();x.stroke()}
+    x.fillStyle='#e3edf2';x.font='700 15px JetBrains Mono, monospace';x.textAlign='center';x.fillText(c.toFixed(1)+'% salt',cx,top-14);
+    x.fillStyle='#9fb3bf';x.font='600 13px Atkinson Hyperlegible, sans-serif';x.fillText('Beaker '+(i+1)+(onBal?' · core on balance':''),cx,H-10);
+  });
+}
+
+// ---------- charts ----------
+function axes(x,W,H,pad,xmin,xmax,ymin,ymax,xt,yt,xl,yl){
+  const ink=css('--ink'),muted=css('--muted'),line=css('--line');
+  x.clearRect(0,0,W,H);x.font='13px Atkinson Hyperlegible, sans-serif';
+  const X=v=>pad.l+(v-xmin)/(xmax-xmin)*(W-pad.l-pad.r),Y=v=>H-pad.b-(v-ymin)/(ymax-ymin)*(H-pad.t-pad.b);
+  x.strokeStyle=line;x.lineWidth=1;x.fillStyle=muted;x.textAlign='right';x.textBaseline='middle';
+  yt.forEach(v=>{x.beginPath();x.moveTo(pad.l,Y(v)+.5);x.lineTo(W-pad.r,Y(v)+.5);x.stroke();x.fillText(String(v),pad.l-8,Y(v))});
+  x.textAlign='center';x.textBaseline='top';xt.forEach(v=>x.fillText(String(v),X(v),H-pad.b+8));
+  x.fillStyle=ink;x.font='700 13px Atkinson Hyperlegible, sans-serif';x.fillText(xl,(pad.l+W-pad.r)/2,H-22);
+  x.save();x.translate(16,(pad.t+H-pad.b)/2);x.rotate(-Math.PI/2);x.fillText(yl,0,0);x.restore();
+  return{X,Y};
+}
+function drawCharts(){
+  let cv=$('chartA'),x=cv.getContext('2d');const pad={l:56,r:18,t:16,b:56};
+  const {X,Y}=axes(x,cv.width,cv.height,pad,0,10,0,7,[0,2,4,6,8,10],[0,1,2,3,4,5,6,7],'Time (min)','Diameter (cm)');
+  const col={A:css('--cA'),B:css('--cB'),C:css('--cC')};
+  CUPS.forEach(c=>{const pts=TIMES.filter(t=>S.a.rec[c][t]!=null).map(t=>[X(t),Y(S.a.rec[c][t])]);x.strokeStyle=col[c];x.fillStyle=col[c];x.lineWidth=2.5;
+    x.beginPath();pts.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.stroke();pts.forEach(p=>{x.beginPath();x.arc(p[0],p[1],4.5,0,7);x.fill()})});
+  cv=$('chartB');x=cv.getContext('2d');
+  const B=axes(x,cv.width,cv.height,pad,0,3,-20,20,[0,0.5,1,1.5,2,2.5,3],[-20,-15,-10,-5,0,5,10,15,20],'Salt concentration (%)','% change in mass');
+  x.strokeStyle=css('--ink');x.lineWidth=1.5;x.beginPath();x.moveTo(pad.l,B.Y(0)+.5);x.lineTo(cv.width-pad.r,B.Y(0)+.5);x.stroke();
+  const pts=CONC.map((c,i)=>pcOk(i)?[B.X(c),B.Y(num(S.b.pc[i]))]:null).filter(Boolean);
+  x.strokeStyle=css('--amber');x.fillStyle=css('--amber');x.lineWidth=2.5;x.beginPath();pts.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.stroke();pts.forEach(p=>{x.beginPath();x.arc(p[0],p[1],5,0,7);x.fill()});
+  if(S.f.iso){const v=num(S.b.iso);x.setLineDash([5,4]);x.strokeStyle=css('--ok');x.beginPath();x.moveTo(B.X(v),pad.t);x.lineTo(B.X(v),cv.height-pad.b);x.stroke();x.setLineDash([]);x.fillStyle=css('--ok');x.textAlign='left';x.fillText('isotonic ≈ '+v+'%',B.X(v)+6,pad.t+4)}
+}
+
+// ---------- loop ----------
+let raf=null,last=0;
+function running(){return (S.f.dye&&S.a.wait==null&&S.a.t<10)||(S.f.soak&&S.b.soak<30)}
+function startLoop(){if(raf)return;last=performance.now();raf=requestAnimationFrame(tick)}
+function tick(now){const dt=Math.max(0,Math.min(.1,(now-last)/1000))||0;last=now;
+  if(S.f.dye&&S.a.wait==null&&S.a.t<10){const spm=parseFloat($('speedA').value)||1.5;const next=missingT();
+    S.a.t=Math.min(10,S.a.t+dt/spm);if(next!=null&&S.a.t>=next){S.a.t=next;S.a.wait=next;save();renderAll()}}
+  if(S.f.soak&&S.b.soak<30){S.b.soak=Math.min(30,S.b.soak+dt*7);if(S.b.soak>=30){S.f.soaked=true;save();renderAll()}}
+  drawCups();drawBeakers();clocks();
+  if(running())raf=requestAnimationFrame(tick);else{raf=null;save()}}
+function clocks(){$('clockA').textContent=fmt(S.a.t);const pa=$('phaseA');
+  if(!S.f.dye){pa.className='pill';pa.textContent='Setup'}else if(S.a.wait!=null){pa.className='pill wait';pa.textContent='Paused · measure'}else if(S.a.t>=10){pa.className='pill';pa.textContent='Done'}else{pa.className='pill on';pa.textContent='Running'}
+  $('clockB').textContent=Math.floor(S.b.soak)+' min';const pb=$('phaseB'),cb=curB();
+  if(cb==='lock'){pb.className='pill';pb.textContent='Locked until Part A is done'}else if(S.f.soak&&S.b.soak<30){pb.className='pill on';pb.textContent='Soaking'}else if(S.b.soak>=30){pb.className='pill';pb.textContent='Soak done'}else{pb.className='pill';pb.textContent='Ready'}}
+function renderAll(){renderSteps();renderRec();renderData();renderBalance();drawCups();drawBeakers();drawCharts();clocks()}
+
+// ---------- report ----------
+function answersText(){
+  const L=[];L.push('Diffusion & Osmosis Lab · Kit #'+S.code);L.push('Name: '+(S.meta.sName||'')+'   Period: '+(S.meta.sPeriod||'')+'   Date: '+(S.meta.sDate||''));L.push('');
+  L.push('Hypothesis A: '+(S.ans.hypA||''));L.push('Hypothesis B: '+(S.ans.hypB||''));L.push('');
+  L.push('PART A · dye cloud diameter (cm)');L.push('Time  A(0%)  B(1.5%)  C(3%)');TIMES.forEach(t=>L.push(String(t).padEnd(6)+CUPS.map(c=>(S.a.rec[c][t]!=null?S.a.rec[c][t].toFixed(1):'—').padEnd(8)).join('')));
+  L.push('Average rates (cm/min): '+CUPS.map(c=>c+' '+(S.a.rate[c]||'—')).join('  '));
+  if(S.f.rate){const cs=classSummary();L.push('Class average rates, 8 groups (cm/min): '+CUPS.map((c,j)=>c+' '+cs.mean[j].toFixed(2)).join('  '))}L.push('');
+  L.push('PART B · potato cores');CONC.forEach((c,i)=>L.push(c.toFixed(1)+'% salt: '+(S.b.m0[i]||'—')+' g -> '+(S.b.m1[i]||'—')+' g, '+(S.b.pc[i]||'—')+'%'));L.push('Isotonic point estimate: '+(S.b.iso||'—')+'% salt');L.push('');
+  const sec=(t,list)=>{L.push(t);list.forEach(([k,q],i)=>{L.push((i+1)+'. '+q);L.push('   '+(S.ans[k]||''));});L.push('')};
+  sec('WARM-UP',QW);sec('STOP AND THINK',QM);sec('PART A QUESTIONS',QA);sec('PART B QUESTIONS',QB);sec('CHALLENGE',QX);
+  return L.join('\n');
+}
+$('copyBtn').addEventListener('click',()=>{const t=answersText(),m=$('saveMsg');
+  const fb=()=>{const a=$('copyArea');a.value=t;a.select();try{document.execCommand('copy');m.className='msg good';m.textContent='Answers copied.'}catch(e){m.className='msg bad';m.textContent='Copy didn’t work here. Use the PDF or screenshots.'}};
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(()=>{m.className='msg good';m.textContent='Answers copied.'},fb)}else fb()});
+$('pdfBtn').addEventListener('click',async()=>{const m=$('saveMsg');
+  if(!window.jspdf){m.className='msg bad';m.textContent='The PDF tool didn’t load. Use Copy answers or screenshots.';return}
+  const doc=new window.jspdf.jsPDF({unit:'pt',format:'letter'});const PW=612,mg=50;let y=56;
+  const line=(t,o)=>{o=o||{};doc.setFont('helvetica',o.b?'bold':'normal');doc.setFontSize(o.s||10.5);doc.splitTextToSize(String(t),PW-2*mg).forEach(s=>{if(y>740){doc.addPage();y=56}doc.text(s,mg,y);y+=(o.s||10.5)*1.35})};
+  line('Diffusion & Osmosis Lab · Kit #'+S.code,{b:1,s:16});line('Name: '+(S.meta.sName||'')+'    Period: '+(S.meta.sPeriod||'')+'    Date: '+(S.meta.sDate||''));y+=6;
+  answersText().split('\n').slice(3).forEach(t=>line(t,{b:/^(PART|WARM|STOP|CHALLENGE|Hypothesis)/.test(t)}));
+  if(y>420){doc.addPage();y=56}
+  try{doc.addImage(chartPNG('chartA'),'PNG',mg,y,250,156);doc.addImage(chartPNG('chartB'),'PNG',mg+262,y,250,156)}catch(e){}
+  const name='Diffusion-Osmosis-Lab-'+((S.meta.sName||'student').replace(/[^A-Za-z0-9]+/g,'-'))+'.pdf';
+  let dl=null;if(window.claude&&window.claude.use){try{dl=await window.claude.use('downloads')}catch(e){dl=null}}
+  if(dl){try{await dl.save({filename:name,data:doc.output('blob')});m.className='msg good';m.textContent='Saved. Upload the PDF to Schoology.'}catch(e){m.className='msg bad';m.textContent=e&&e.code==='declined'?'Save canceled.':'Saving isn’t available here. Use Copy answers or screenshots.'}}
+  else{try{doc.save(name);m.className='msg good';m.textContent='Saved. Upload the PDF to Schoology.'}catch(e){m.className='msg bad';m.textContent='Saving isn’t available here. Use Copy answers or screenshots.'}}});
+$('resetBtn').addEventListener('click',()=>{$('resetConfirm').hidden=false});
+$('resetNo').addEventListener('click',()=>{$('resetConfirm').hidden=true});
+$('resetYes').addEventListener('click',()=>{try{localStorage.removeItem(KEY)}catch(e){}S=fresh();save();location.reload()});
+
+healA();save();renderAll();if(running())startLoop();
+})();
+</script>
+
+
+<script>
+/* hero: a pipette releases dye in the middle of each glass (0%, 1.5%, 3% salt); the dye spreads evenly in every direction by diffusion, more slowly in saltier water */
+(function(){
+const cv=document.getElementById('heroCv');if(!cv)return;const x=cv.getContext('2d');
+const RM=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+const R=(a,b)=>a+Math.random()*(b-a);
+const CUP=[{cx:770,col:[59,111,240],D:1,lbl:'0% salt'},{cx:935,col:[224,69,58],D:.7,lbl:'1.5% salt'},{cx:1100,col:[40,170,85],D:.48,lbl:'3% salt'}];
+const TOP=120,BOT=356,HW=60,WTR=150;
+const halfW=y=>HW-6+(1-(y-TOP)/(BOT-TOP))*8;
+function cupPath(g,c,inset){const t=TOP+inset,b=BOT-inset;g.beginPath();g.moveTo(c.cx-halfW(t)+inset,t);g.lineTo(c.cx-halfW(b)+inset,b-14);g.quadraticCurveTo(c.cx-halfW(b)+inset,b,c.cx-halfW(b)+inset+14,b);g.lineTo(c.cx+halfW(b)-inset-14,b);g.quadraticCurveTo(c.cx+halfW(b)-inset,b,c.cx+halfW(b)-inset,b-14);g.lineTo(c.cx+halfW(t)-inset,t);g.closePath()}
+// static backdrop: studio gradient, backlight, bench, empty glasses
+const bg=document.createElement('canvas');bg.width=1200;bg.height=414;(function(){const g=bg.getContext('2d');
+  const sg=g.createLinearGradient(0,0,0,414);sg.addColorStop(0,'#0b1a26');sg.addColorStop(.85,'#12283a');sg.addColorStop(1,'#0a141c');g.fillStyle=sg;g.fillRect(0,0,1200,414);
+  const bl=g.createRadialGradient(880,190,20,880,200,420);bl.addColorStop(0,'rgba(170,215,240,.42)');bl.addColorStop(.45,'rgba(90,150,190,.14)');bl.addColorStop(1,'rgba(90,150,190,0)');g.fillStyle=bl;g.fillRect(0,0,1200,414);
+  const bench=g.createLinearGradient(0,356,0,414);bench.addColorStop(0,'#24384a');bench.addColorStop(1,'#0c161e');g.fillStyle=bench;g.fillRect(0,356,1200,58);
+  g.fillStyle='rgba(255,255,255,.18)';g.fillRect(0,356,1200,1.5);
+  CUP.forEach(c=>{
+    // reflection on the bench
+    g.save();g.translate(c.cx,362);g.scale(1,.22);const rf=g.createRadialGradient(0,0,0,0,0,halfW(BOT)+10);rf.addColorStop(0,'rgba(190,225,245,.18)');rf.addColorStop(1,'rgba(190,225,245,0)');g.fillStyle=rf;g.beginPath();g.arc(0,0,halfW(BOT)+10,0,7);g.fill();g.restore();
+    g.save();cupPath(g,c,0);g.clip();
+    const wg=g.createLinearGradient(0,WTR,0,BOT);wg.addColorStop(0,'rgba(200,232,248,.16)');wg.addColorStop(1,'rgba(150,200,230,.26)');g.fillStyle=wg;g.fillRect(c.cx-90,WTR,180,BOT-WTR);
+    g.restore();
+    g.lineWidth=2.4;g.strokeStyle='rgba(205,232,246,.55)';cupPath(g,c,0);g.stroke();
+    // thick glass base, water line, rim
+    g.fillStyle='rgba(205,232,246,.18)';g.beginPath();g.ellipse(c.cx,BOT-6,halfW(BOT)-4,7,0,0,7);g.fill();
+    g.strokeStyle='rgba(230,245,255,.65)';g.lineWidth=1.5;g.beginPath();g.ellipse(c.cx,WTR,halfW(WTR)-2,5,0,0,7);g.stroke();
+    g.strokeStyle='rgba(230,245,255,.5)';g.beginPath();g.ellipse(c.cx,TOP,halfW(TOP),5.5,0,0,7);g.stroke();
+    g.fillStyle='rgba(255,255,255,.5)';g.fillRect(c.cx-halfW(TOP)+8,TOP+14,4,BOT-TOP-40);g.fillStyle='rgba(255,255,255,.18)';g.fillRect(c.cx+halfW(TOP)-14,TOP+24,2.5,BOT-TOP-70);});
+})();
+// one soft blob sprite per color
+const spr=CUP.map(c=>{const s=document.createElement('canvas');s.width=s.height=48;const g=s.getContext('2d'),gr=g.createRadialGradient(24,24,0,24,24,24);gr.addColorStop(0,`rgba(${c.col},.42)`);gr.addColorStop(.5,`rgba(${c.col},.17)`);gr.addColorStop(1,`rgba(${c.col},0)`);g.fillStyle=gr;g.fillRect(0,0,48,48);return s});
+let P=CUP.map(()=>[]),clock=CUP.map((_,k)=>-k*1.2),drop=CUP.map(()=>null),last=performance.now(),vis=true,lite=false,n=0,slow=0;
+try{new IntersectionObserver(e=>{vis=e[0].isIntersecting;if(vis)loop()}).observe(cv)}catch(e){}
+const CYCLE=26;
+function loop(){if(!vis)return;const now=performance.now(),dt=Math.min(.1,(now-last)/1000),t=now/1000,t0=now;last=now;
+  x.drawImage(bg,0,0);
+  CUP.forEach((c,k)=>{
+    if(!RM)clock[k]+=dt;const ck=clock[k];
+    if(ck>=0&&ck<dt+.001&&!drop[k])drop[k]={y:-20,ph:0,hold:0};
+    if(ck>CYCLE){clock[k]=-1.5;P[k]=[]}
+    const d=drop[k];if(d){const MID=(WTR+BOT)/2-6;
+      // pipette lowers to the middle of the water, releases the dye, then lifts out
+      if(d.ph===0){d.y+=220*dt;if(d.y>=MID){d.y=MID;d.ph=1;for(let i=0;i<(lite?40:72);i++){const a=R(0,6.283),v=R(2,10);P[k].push({x:c.cx+Math.cos(a)*2,y:MID+6+Math.sin(a)*2,vx:Math.cos(a)*v,vy:Math.sin(a)*v,s:R(.3,.6),g:0})}}}
+      else if(d.ph===1){d.hold+=dt;if(d.hold>.5)d.ph=2}
+      else{d.y-=240*dt;if(d.y<-130)drop[k]=null}
+      if(drop[k]){const tip=d.y+6,top=tip-150;
+        x.fillStyle='rgba(215,235,245,.28)';x.fillRect(c.cx-3.5,top,7,tip-top);x.strokeStyle='rgba(225,242,250,.75)';x.lineWidth=1.2;x.strokeRect(c.cx-3.5,top,7,tip-top-4);
+        x.beginPath();x.moveTo(c.cx-3.5,tip-4);x.lineTo(c.cx,tip+2);x.lineTo(c.cx+3.5,tip-4);x.stroke();
+        if(d.ph===0){x.fillStyle=`rgba(${c.col},.85)`;x.fillRect(c.cx-2.5,tip-40,5,36)}
+        x.fillStyle='#7a2a22';x.beginPath();x.ellipse(c.cx,top-12,8,15,0,0,7);x.fill();x.fillStyle='rgba(255,255,255,.25)';x.beginPath();x.ellipse(c.cx-3,top-17,2,5,0,0,7);x.fill()}}
+    // dye clouds: sink, then wander and spread (random walk scaled by the cup's diffusion rate)
+    const fade=ck>CYCLE-4?Math.max(0,(CYCLE-ck)/4):1;
+    x.save();cupPath(x,c,2);x.clip();x.globalAlpha=fade;
+    P[k].forEach(p=>{if(!RM){const st=11*c.D*Math.sqrt(dt);p.vx*=.9;p.vy*=.9;p.x+=p.vx*dt+(R(-1,1)+R(-1,1))*st;p.y+=p.vy*dt+(R(-1,1)+R(-1,1))*st;p.g+=dt*c.D;
+        const hw=halfW(p.y)-10;if(p.x<c.cx-hw){p.x=c.cx-hw;p.vx=Math.abs(p.vx)}if(p.x>c.cx+hw){p.x=c.cx+hw;p.vx=-Math.abs(p.vx)}if(p.y>BOT-12){p.y=BOT-12;p.vy=-Math.abs(p.vy)}if(p.y<WTR+2){p.y=WTR+2;p.vy=Math.abs(p.vy)}}
+      const sz=9+Math.min(44,p.g*7)*p.s*2;x.drawImage(spr[k],p.x-sz/2,p.y-sz/2,sz,sz)});
+    x.restore();x.globalAlpha=1});
+  if(!lite&&n<120){n++;if(performance.now()-t0>12||dt>.06)slow++;if(n===120&&slow>40)lite=true}
+  if(!RM)setTimeout(()=>requestAnimationFrame(loop),33)}
+if(RM){CUP.forEach((c,k)=>{const MID=(WTR+BOT)/2;for(let i=0;i<60;i++){const a=R(0,6.283),r=R(0,48)*c.D;P[k].push({x:c.cx+Math.cos(a)*r,y:MID+Math.sin(a)*r,vx:0,vy:0,s:R(.4,.7),g:3})}})}
+loop();
+})();
+</script>
+<style>
+/* Next-to-fill guide: soft green wash that fades in and out on whatever the student should work on next. */
+.gd-need{animation:gdPulse 2.6s ease-in-out infinite}
+@keyframes gdPulse{0%,100%{box-shadow:inset 0 0 0 9999px rgba(255,41,190,0),0 0 0 2px rgba(255,41,190,.15),0 0 0 0 rgba(255,41,190,0)}50%{box-shadow:inset 0 0 0 9999px rgba(255,41,190,.16),0 0 0 2px rgba(255,41,190,.95),0 0 18px 3px rgba(255,41,190,.55)}}
+.gd-need-in{animation:gdIn 2.6s ease-in-out infinite}
+@keyframes gdIn{0%,100%{box-shadow:inset 0 0 0 9999px rgba(255,41,190,0),0 0 0 0 rgba(255,41,190,0)}50%{box-shadow:inset 0 0 0 9999px rgba(255,41,190,.26),0 0 0 3px rgba(255,41,190,.7),0 0 12px 2px rgba(255,41,190,.45)}}
+@media (prefers-reduced-motion:reduce){.gd-need{animation:none;box-shadow:inset 0 0 0 9999px rgba(255,41,190,.14),0 0 0 2px rgba(255,41,190,.7)}.gd-need-in{animation:none;box-shadow:inset 0 0 0 9999px rgba(255,41,190,.22)}}
+</style>
+<script>
+(function(){
+  const Q=(s,r)=>[...(r||document).querySelectorAll(s)];
+  const vis=e=>!!e&&e.getClientRects().length>0&&getComputedStyle(e).visibility!=='hidden';
+  const empty=e=>!String(e.value||'').trim();
+  const SEC='.checkpt,.idpick,.rq,.plan,.idrow,section,.card,.panel,header';
+  const box=e=>e.closest(SEC)||e.parentElement;
+  const NAME=/^(sName|sPeriod|name\d+)$/;
+  let saved=false;try{saved=localStorage.getItem('gd-saved:'+document.title)==='1'}catch(e){}
+  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#pdfBtn,#copyBtn');if(b){saved=true;try{localStorage.setItem('gd-saved:'+document.title,'1')}catch(_){}}setTimeout(run,40)},true);
+  document.addEventListener('input',()=>setTimeout(run,40),true);
+  document.addEventListener('change',()=>setTimeout(run,40),true);
+  const anchor=()=>document.querySelector('ol.steps, #tabs, .bench');
+  const before=(e,a)=>a&&(e.compareDocumentPosition(a)&Node.DOCUMENT_POSITION_FOLLOWING);
+  const names=()=>Q('input').filter(e=>NAME.test(e.id)&&vis(e)&&empty(e));
+  const answers=()=>Q('textarea,select').filter(e=>vis(e)&&!e.disabled&&!e.readOnly&&e.id!=='copyArea'&&e.getAttribute('aria-hidden')!=='true'&&!e.closest('.speed,.replay,.idrow,.plan,form.rec')&&empty(e));
+  const entries=()=>Q('input,select').filter(e=>{
+    if(!vis(e)||e.disabled||e.readOnly||NAME.test(e.id))return false;
+    if(e.type&&/range|checkbox|radio|hidden|button|submit/.test(e.type))return false;
+    if(e.closest('.speed,.replay,.idrow,.namelist,header,.idpick'))return false;
+    if(e.tagName==='SELECT'&&!e.closest('form.rec'))return false;
+    if(e.id==='sDate')return false;
+    return empty(e)||e.classList.contains('bad');});
+  function pick(){
+    const out={sec:[],inp:[]};
+    const a=anchor();
+    const started=Q('ol.steps li.done, .tab.done').length>0||Q('#pctIn').some(e=>!empty(e));
+    if(!started){
+      const n=names();if(n.length){out.sec.push(box(n[0]));return out}
+      const pre=answers().filter(e=>before(e,a)&&!e.closest('.checkpt'));
+      if(pre.length){out.sec.push(box(pre[0]));return out}
+    }
+    const plan=Q('form.plan').find(vis);if(plan){out.sec.push(plan);return out}
+    const en=entries();
+    const cur=Q('ol.steps li.cur').find(vis);
+    const ww=Q('.tab').length&&Q('.tab:not(.done)').length;
+    if(en.length||cur||ww){
+      if(cur)out.sec.push(cur);
+      if(ww&&!cur){const st=document.getElementById('station');if(st)out.sec.push(box(st))}
+      out.inp=en;return out}
+    const nx=document.getElementById('nextTrial');if(vis(nx)){out.inp.push(nx);return out}
+    const n=names();if(n.length){out.sec.push(box(n[0]));return out}
+    const rest=answers();if(rest.length){out.sec.push(box(rest[0]));return out}
+    if(!saved){const b=document.getElementById('pdfBtn');if(vis(b))out.sec.push(b.closest('.submitbox')||box(b))}
+    return out;
+  }
+  function sync(cls,list){const want=new Set(list.filter(Boolean));Q('.'+cls).forEach(e=>{if(!want.has(e))e.classList.remove(cls)});want.forEach(e=>{if(!e.classList.contains(cls))e.classList.add(cls)})}
+  function run(){try{const p=pick();sync('gd-need',p.sec);sync('gd-need-in',p.inp)}catch(e){}}
+  setInterval(run,700);
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(run,200));else setTimeout(run,200);
+})();
+</script>
+
+</body></html>

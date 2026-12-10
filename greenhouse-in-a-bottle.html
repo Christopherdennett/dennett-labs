@@ -1,0 +1,1102 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Greenhouse in a Bottle</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=JetBrains+Mono:wght@500;700&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+/* Layout: single lab-notebook column; the bench (trial tabs, scene + controls) is the hero, data and questions follow in procedure order. */
+:root{
+  --bg:#e9eff2; --surface:#ffffff; --surface2:#f4f7f9; --ink:#15212a; --muted:#566571; --line:#c9d4db;
+  --lamp:#d99a00; --a:#2471b3; --b:#cf4a22; --ok:#2b7d47; --warn:#a8331a;
+  --glass:rgba(140,190,215,.18); --glassline:#7fa2b5; --water:rgba(60,140,200,.45);
+  --wall1:#f4efe4; --wall2:#dde5ea;
+  --display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body:"Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --mono:"JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f161b; --surface:#172129; --surface2:#1d2a33; --ink:#e4ecf0; --muted:#94a5b0; --line:#2c3c47;
+  --lamp:#f2b632; --a:#5aa8e8; --b:#f07a50; --ok:#5cc282; --warn:#ff8a6b;
+  --glass:rgba(140,190,215,.10); --glassline:#5f8496; --water:rgba(80,160,220,.40); --wall1:#1d2a33; --wall2:#121b22; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f161b; --surface:#172129; --surface2:#1d2a33; --ink:#e4ecf0; --muted:#94a5b0; --line:#2c3c47;
+  --lamp:#f2b632; --a:#5aa8e8; --b:#f07a50; --ok:#5cc282; --warn:#ff8a6b;
+  --glass:rgba(140,190,215,.10); --glassline:#5f8496; --water:rgba(80,160,220,.40); --wall1:#1d2a33; --wall2:#121b22; color-scheme:dark}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.55}
+.wrap{max-width:1080px;margin:0 auto;padding-block:28px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:22px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:clamp(2rem,5vw,3.1rem);font-weight:800;letter-spacing:-.01em}
+h2{font-size:1.45rem;font-weight:800}
+h3{font-size:1.05rem;font-weight:600}
+p{margin:0}
+.eyebrow{font-family:var(--mono);font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px;display:grid;gap:14px;min-width:0;position:relative;box-shadow:0 10px 28px -24px rgba(20,40,60,.5)}
+/* spectrum strip: visible light (yellow) shading into infrared (red) */
+.card::before{content:"";position:absolute;left:-1px;right:-1px;top:-1px;height:4px;border-radius:10px 10px 0 0;background:linear-gradient(90deg,#ffe066,#ffb84d 40%,#ff7a3d 70%,#c8321e);opacity:.85;pointer-events:none}
+/* hero: Earth from orbit */
+.hero{position:relative;border-radius:14px;overflow:hidden;min-height:290px;display:grid;align-content:end;background:#03060c;border:1px solid #1d2a36;color:#eaf2f7}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.htxt{position:relative;padding:22px 24px 6px;display:grid;gap:6px;max-width:620px;background:linear-gradient(90deg,rgba(3,6,12,.78),rgba(3,6,12,.25) 85%,transparent)}
+.hero .eyebrow{color:#9fc3d8}
+.hero h1{color:#fff;text-shadow:0 2px 18px rgba(0,0,0,.6)}
+.hsub{color:#d4e3ec;font-size:1.02rem;max-width:46ch}
+.hctl{position:relative;display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;padding:8px 24px 18px;font-family:var(--mono);font-size:.78rem;color:#cfe0ea}
+.hctl button{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.28);color:#eaf2f7;padding:4px 12px;border-radius:999px;font-size:.8rem;font-weight:700}
+.hctl button[aria-pressed="true"]{background:#ffb84d;border-color:#ffb84d;color:#1b1300}
+.hmeter{width:120px;height:8px;border-radius:4px;background:rgba(255,255,255,.16);overflow:hidden;margin-left:10px}
+.hmeter i{display:block;height:100%;width:40%;background:linear-gradient(90deg,#ffb84d,#ff4d1f);transition:width .8s ease}
+.sv{position:relative}
+.sv canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.energyBtn[aria-pressed="true"]{background:#ff7a3d;border-color:#ff7a3d;color:#1b0a00}
+button{transition:transform .15s ease,box-shadow .15s ease}
+button:not(:disabled):hover{transform:translateY(-1px);box-shadow:0 6px 14px -8px rgba(0,0,0,.45)}
+.flare{position:absolute;inset:0;border-radius:10px;pointer-events:none;z-index:3;background:radial-gradient(60% 70% at 50% 40%,rgba(255,210,90,.55),rgba(255,120,50,.18) 55%,transparent 75%);animation:flare 1.6s ease-out forwards}
+@keyframes flare{0%{opacity:0}18%{opacity:1}100%{opacity:0}}
+.muted{color:var(--muted)}
+a{color:var(--a)}
+header.top{display:grid;gap:12px}
+.idrow{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px}
+label.f{display:grid;gap:4px;font-size:.85rem;color:var(--muted);min-width:0}
+input[type=text],input[type=number],textarea,select{font:inherit;color:var(--ink);background:var(--surface2);border:1px solid var(--line);border-radius:6px;padding:8px 10px;width:100%}
+textarea{min-height:84px;resize:vertical}
+input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+.intro{display:grid;grid-template-columns:1.3fr 1fr;gap:22px}
+.intro p+p{margin-top:8px}
+.qbox{border-left:4px solid var(--lamp);padding:4px 0 4px 14px;font-size:1.1rem;font-family:var(--display);font-weight:600}
+
+/* trial tabs */
+.tabs{display:flex;flex-wrap:wrap;gap:8px}
+.tabs button{background:var(--surface2);color:var(--ink);border:1px solid var(--line);font-weight:700;display:grid;gap:0;text-align:left;padding:8px 14px;line-height:1.25}
+.tabs button small{font-weight:400;font-size:.78rem;color:var(--muted)}
+.tabs button[aria-selected="true"]{border-color:var(--ink);box-shadow:inset 0 -3px 0 var(--lamp)}
+.tabs button:disabled{opacity:.45}
+.cond{font-size:.9rem;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chip{font-family:var(--mono);font-size:.78rem;padding:3px 9px;border-radius:999px;border:1px solid var(--line)}
+.chip.chg{border-color:var(--lamp);background:color-mix(in srgb,var(--lamp) 22%,transparent);font-weight:700}
+
+/* bench */
+.bench{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px;align-items:start}
+.scene{background:var(--surface2);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.scene svg{display:block;width:100%;height:auto}
+.clock{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;padding:12px 14px;border-top:1px solid var(--line);background:var(--surface)}
+.time{font-family:var(--mono);font-weight:700;font-size:1.6rem;font-variant-numeric:tabular-nums}
+.pill{font-family:var(--mono);font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;padding:4px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+.pill.on{background:var(--lamp);border-color:var(--lamp);color:#1b1300}
+.pill.wait{background:var(--b);border-color:var(--b);color:#fff}
+.pill.cool{background:var(--a);border-color:var(--a);color:#fff}
+.speed{display:flex;gap:8px;align-items:center;font-size:.85rem;color:var(--muted)}
+.speed select{width:auto;padding:4px 8px}
+ol.steps{list-style:none;margin:0;padding:0;display:grid;gap:8px;counter-reset:s}
+ol.steps li{counter-increment:s;display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:start;padding:8px;border-radius:8px;border:1px solid transparent}
+ol.steps li::before{content:counter(s);font-family:var(--mono);font-weight:700;font-size:.8rem;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--line);color:var(--muted)}
+ol.steps li.done{color:var(--muted)}
+ol.steps li.done::before{content:"✓";background:var(--ok);border-color:var(--ok);color:#fff}
+ol.steps li.cur{border-color:var(--lamp);background:var(--surface2)}
+ol.steps li.cur::before{border-color:var(--lamp);color:var(--ink)}
+.stxt{display:grid;gap:6px;min-width:0}
+button{font:inherit;font-weight:700;cursor:pointer;border-radius:6px;border:1px solid var(--ink);background:var(--ink);color:var(--surface);padding:7px 14px;justify-self:start}
+button.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+button.danger{background:var(--warn);border-color:var(--warn);color:#fff}
+button:disabled{opacity:.4;cursor:not-allowed}
+.rec{border:2px solid var(--b);border-radius:10px;padding:14px;display:grid;gap:10px;background:var(--surface)}
+.rec .row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.rec label.f{width:130px}
+.msg{font-size:.9rem;min-height:1.3em}
+.msg.bad{color:var(--warn)} .msg.good{color:var(--ok)}
+.plan{border:2px solid var(--lamp);border-radius:10px;padding:14px;display:grid;gap:12px;background:var(--surface)}
+fieldset{border:0;margin:0;padding:0;display:grid;gap:6px;min-width:0}
+legend{font-weight:700;padding:0;margin-bottom:4px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:6px;padding:6px 10px;cursor:pointer;background:var(--surface2);font-size:.92rem}
+.opt:has(input:checked){border-color:var(--ink);background:color-mix(in srgb,var(--lamp) 20%,var(--surface2))}
+.opt input{accent-color:var(--ink);margin:0}
+.locked{border:1px dashed var(--line);border-radius:10px;padding:16px;color:var(--muted)}
+
+/* data */
+.data{display:grid;gap:18px}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:.92rem}
+th,td{padding:5px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-family:var(--mono);font-size:.7rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--surface2)}
+th.tg{text-align:center;border-left:1px solid var(--line);color:var(--ink)}
+td.first{border-left:1px solid var(--line)}
+td.l,th.l{text-align:left}
+tr.cooling td{background:color-mix(in srgb,var(--a) 6%,transparent)}
+td.now{background:color-mix(in srgb,var(--b) 22%,transparent)!important;font-weight:700}
+td.ca{color:var(--a);font-family:var(--mono)} td.cb{color:var(--b);font-family:var(--mono)}
+.chartbox{border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--surface2)}
+.chartbox canvas{display:block;width:100%;height:auto;aspect-ratio:16/9;max-width:100%}
+.legend{display:flex;gap:8px 18px;flex-wrap:wrap;font-size:.85rem;padding:6px 6px 0;align-items:center}
+.sw{display:inline-block;width:14px;height:4px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.ls{display:inline-block;width:28px;vertical-align:middle;margin-right:6px;border-top:3px solid var(--ink)}
+.summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.stat{border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:.9rem;display:grid;gap:4px}
+.stat b{font-family:var(--mono)}
+
+/* questions */
+.qs{display:grid;gap:16px;margin:0;padding:0;list-style:none}
+.qs li{display:grid;gap:6px}
+.qs li>label{font-weight:700}
+.qs li>label .n{font-family:var(--mono);color:var(--muted)}
+.hint{font-size:.85rem;color:var(--muted)}
+.save{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.small{font-size:.85rem}
+#copyArea{position:absolute;left:-9999px;top:0;width:1px;height:1px}
+
+@keyframes rise{from{transform:translateY(0);opacity:.9}to{transform:translateY(-26px);opacity:0}}
+.bub{animation:rise 0.9s linear infinite;transform-box:fill-box}
+@keyframes fall{from{transform:translateY(-120px)}to{transform:translateY(0)}}
+.tab{animation:fall .8s ease-in forwards;transform-box:fill-box}
+@media (prefers-reduced-motion: reduce){.bub,.tab{animation:none}.flare{display:none}button{transition:none}}
+
+@media (max-width:820px){
+  .intro,.bench{grid-template-columns:1fr}
+  .idrow{grid-template-columns:1fr 1fr}
+  .idrow label:first-child{grid-column:1/-1}
+}
+@media print{
+  .no-print,button,.speed{display:none!important}
+  body{background:#fff;color:#000}
+  .card{break-inside:avoid;border-color:#999}
+}
+
+/* support layer: standards, warm-up, checkpoint, rubric, worked example */
+.stds{font-family:var(--mono);font-size:.8rem;color:var(--muted);line-height:1.5}
+.stds b{color:var(--ink)}
+.warmcard{border-left:5px solid var(--lamp)}
+.checkpt{border:2px dashed var(--lamp);border-radius:10px;padding:14px;display:grid;gap:10px;background:var(--surface2)}
+.checkpt h3{margin:0}
+details.sup{border:1px solid var(--line);border-radius:8px;padding:10px 14px;background:var(--surface2)}
+details.sup>summary{cursor:pointer;font-weight:700}
+details.sup .sbody{display:grid;gap:10px;margin-top:10px}
+.rubwrap{overflow-x:auto}
+table.rub{border-collapse:collapse;width:100%;font-size:.88rem;min-width:520px}
+table.rub th,table.rub td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top;white-space:normal;font-family:inherit;text-transform:none;letter-spacing:0;color:var(--ink);background:transparent}
+table.rub th{font-weight:700;font-size:.85rem}
+.ex{border-left:3px solid var(--lamp);padding-left:10px;display:grid;gap:4px}
+.ex .eq{font-family:var(--mono);font-size:.88rem;overflow-wrap:anywhere}
+.dayplan{border:1px solid var(--lamp);border-radius:8px;padding:10px 12px}
+
+/* one color per section, with a very dark tint of that color behind it (light text on top) */
+.card{--c:#3b82f6;--bg:#0f161b; --surface:#172129; --surface2:#1d2a33; --ink:#e4ecf0; --muted:#94a5b0; --line:#2c3c47;
+  --lamp:#f2b632; --a:#5aa8e8; --b:#f07a50; --ok:#5cc282; --warn:#ff8a6b;
+  --glass:rgba(140,190,215,.10); --glassline:#5f8496; --water:rgba(80,160,220,.40); --wall1:#1d2a33; --wall2:#121b22; color-scheme:dark;--bg:color-mix(in srgb,var(--c) 13%,#0a0e11);--surface:color-mix(in srgb,var(--c) 11%,#0a0e11);--surface2:color-mix(in srgb,var(--c) 19%,#0a0e11);--line:color-mix(in srgb,var(--c) 38%,#2a3238);border:2px solid var(--c)!important;background:color-mix(in srgb,var(--c) 15%,#080b0e)!important;color:var(--ink)}
+.card::before{display:none!important}
+.card h2{color:#fff}
+.card[aria-labelledby="h-warm"]{--c:#e0a030}
+.card[aria-labelledby="h-bg"]{--c:#8e6be0}
+.card[aria-labelledby="h-bench"]{--c:#3b82f6}
+.card[aria-labelledby="h-data"]{--c:#2fae6a}
+.card[aria-labelledby="h-q"]{--c:#e0457b}
+.card[aria-labelledby="h-save"]{--c:#6366f1}
+
+
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="hero">
+      <canvas id="heroCv" width="1200" height="380" aria-hidden="true"></canvas>
+      <div class="htxt">
+        <span class="eyebrow">Earth &amp; Space Science (9th grade) · Digital Lab</span>
+        <h1>Greenhouse in a Bottle</h1>
+        <p class="hsub">Sunlight comes in. Heat tries to leave as infrared. Watch what CO₂ does in between, then test it with two bottles and a lamp.</p>
+      </div>
+      <div class="hctl" role="group" aria-label="Amount of CO2 in the model atmosphere above"><span>CO₂ in the air:</span><button type="button" data-co2="0" aria-pressed="false">Low</button><button type="button" data-co2="1" aria-pressed="true">Today</button><button type="button" data-co2="2" aria-pressed="false">High</button><span class="hmeter" aria-hidden="true"><i id="heatBar"></i></span><span id="heatLbl">Heat sent back down: –</span></div>
+    </div>
+    <p class="stds">Idaho standards: <b>HS-ESS-2.4</b> (energy flow and climate) · <b>HS-ESS-3.5</b> (climate data and variability) · quick review of 4-PS-1.2 and MS-ESS-3.5</p>
+    <div class="idrow">
+      <label class="f">Name<input type="text" id="sName" autocomplete="name" placeholder="First and last name"></label>
+      <label class="f">Class period<input type="text" id="sPeriod" placeholder="e.g. 3rd"></label>
+      <label class="f">Date<input type="text" id="sDate"></label>
+    </div>
+  </header>
+
+  <section class="card warmcard" aria-labelledby="h-warm">
+    <h2 id="h-warm">Warm-up · quick review</h2>
+    <p class="small muted">Five minutes. These come from earlier standards (4-PS-1.2, MS-ESS-3.5). Answer from memory before you read the background.</p>
+    <ol class="qs" id="qsW"></ol>
+  </section>
+
+  <section class="card intro" aria-labelledby="h-bg">
+    <div style="display:grid;gap:10px;min-width:0">
+      <h2 id="h-bg">Background</h2>
+      <p>Sunlight passes through Earth's atmosphere and warms the ground and oceans. The warm surface gives off heat as infrared energy. Some gases in the air, called <b>greenhouse gases</b>, absorb part of that infrared energy and send it back toward the surface instead of letting it escape to space. Carbon dioxide (CO₂) is one of the most important greenhouse gases.</p>
+      <p>In this lab you will model the atmosphere with two sealed 2-liter bottles. Bottle A holds ordinary air. Bottle B gets extra CO₂ from Alka-Seltzer tablets fizzing in water. A lamp plays the part of the Sun. You will record the air temperature in each bottle every 2 minutes while the lamp is on, and again while the bottles cool.</p>
+      <p>You will run <b>three trials</b>. Trial 1 is the baseline. In Trials 2 and 3 you choose <b>one</b> variable to change: lamp distance, bulb wattage, or number of tablets.</p>
+      <p class="dayplan small"><b>Two-day plan.</b> Day 1: warm-up, Trial 1 and Part A. Day 2: Trials 2 and 3, then Part B. Your work stays saved in this browser, so use the same device both days. Save a PDF at the end of Day 1 as a backup.</p>
+      <p class="small muted">Based on a NOAA / National Weather Service classroom demonstration. <a href="https://www.youtube.com/watch?v=kwtt51gvaJQ" target="_blank" rel="noopener">Watch the original video demo</a>.</p>
+    </div>
+    <div style="display:grid;gap:12px;align-content:start;min-width:0">
+      <span class="eyebrow">Research question</span>
+      <p class="qbox">How does adding CO₂ to the air in a bottle change how much it warms and cools?</p>
+      <label class="f" for="hyp"><span><b style="color:var(--ink)">Trial 1 hypothesis</b> — write it before you start.</span></label>
+      <textarea id="hyp" placeholder="If Bottle B has more CO₂, then its temperature will ___ compared to Bottle A, because ___."></textarea>
+      <p class="small muted">Materials: two 2 L bottles, 100 mL of 21 °C (70 °F) water in each, Alka-Seltzer tablets, two thermometer lids, a lamp with 40 W, 60 W and 100 W bulbs, a meter stick, a timer.</p>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="h-bench">
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:baseline">
+      <h2 id="h-bench">Lab bench</h2>
+      <span class="small muted">Follow the steps in order. The timer stops every 2 minutes so you can record.</span>
+    </div>
+    <div class="tabs no-print" role="tablist" id="tabs"></div>
+    <div class="cond" id="cond"></div>
+    <div class="bench">
+      <div class="scene">
+        <div class="sv"><svg id="scene" viewBox="0 0 640 360" role="img" aria-label="Two soda bottles on a table with a lamp between them">
+          <defs>
+            <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+              <stop offset="0" stop-color="#ffe27a" stop-opacity=".9"/>
+              <stop offset="1" stop-color="#ffe27a" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="wallG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--wall1)"/><stop offset="1" style="stop-color:var(--wall2)"/></linearGradient>
+            <linearGradient id="woodG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b07d50"/><stop offset=".12" stop-color="#94643b"/><stop offset="1" stop-color="#5e3c21"/></linearGradient>
+            <linearGradient id="petG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7fa9bd" stop-opacity=".55"/><stop offset=".16" stop-color="#ffffff" stop-opacity=".38"/><stop offset=".3" stop-color="#d8eef6" stop-opacity=".06"/><stop offset=".76" stop-color="#d8eef6" stop-opacity=".04"/><stop offset=".9" stop-color="#ffffff" stop-opacity=".24"/><stop offset="1" stop-color="#5f889c" stop-opacity=".6"/></linearGradient>
+            <linearGradient id="shadeG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4f575c"/><stop offset=".32" stop-color="#d3dadd"/><stop offset=".55" stop-color="#8d969b"/><stop offset="1" stop-color="#3f464a"/></linearGradient>
+            <radialGradient id="bulbG" cx="45%" cy="40%" r="60%"><stop offset="0" stop-color="#fffdf0"/><stop offset=".5" stop-color="#ffe680"/><stop offset="1" stop-color="#f2b200"/></radialGradient>
+            <linearGradient id="coneL" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#ffe27a" stop-opacity=".5"/><stop offset="1" stop-color="#ffe27a" stop-opacity="0"/></linearGradient>
+            <linearGradient id="coneR" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffe27a" stop-opacity=".5"/><stop offset="1" stop-color="#ffe27a" stop-opacity="0"/></linearGradient>
+            <linearGradient id="lcdG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#23332c"/><stop offset="1" stop-color="#121c18"/></linearGradient>
+            <clipPath id="clipA"><path id="pathAc"/></clipPath>
+            <clipPath id="clipB"><path id="pathBc"/></clipPath>
+          </defs>
+          <rect x="0" y="0" width="640" height="318" fill="url(#wallG)"/>
+          <g opacity=".5"><rect x="470" y="26" width="120" height="84" rx="4" fill="none" stroke="var(--line)" stroke-width="3"/><line x1="530" y1="26" x2="530" y2="110" stroke="var(--line)" stroke-width="2"/><line x1="470" y1="68" x2="590" y2="68" stroke="var(--line)" stroke-width="2"/></g>
+          <g id="light" opacity="0">
+            <circle id="glowc" cx="320" cy="150" r="170" fill="url(#glow)"/>
+            <g id="cones"></g>
+            <g id="rays" stroke="#ffd34d" stroke-width="2" stroke-dasharray="6 7" opacity=".35"></g>
+          </g>
+          <rect x="0" y="318" width="640" height="42" fill="url(#woodG)"/>
+          <g stroke="#3d2412" stroke-opacity=".22" fill="none"><path d="M0 326 Q160 323 320 327 T640 325"/><path d="M0 334 Q200 337 380 332 T640 336" stroke-width="1.4"/><path d="M0 345 Q140 342 300 346 T640 343"/><path d="M0 353 Q220 356 420 351 T640 355" stroke-width="1.2"/></g>
+          <line x1="0" y1="318.5" x2="640" y2="318.5" stroke="#fff" stroke-opacity=".28" stroke-width="1.5"/>
+          <g id="lamp">
+            <rect x="290" y="308" width="60" height="10" rx="3" fill="url(#shadeG)"/>
+            <rect x="316" y="182" width="8" height="128" fill="url(#shadeG)"/>
+            <ellipse cx="320" cy="318" rx="40" ry="4" fill="#000" opacity=".2"/>
+            <path d="M282 120 L358 120 L346 150 L294 150 Z" fill="url(#shadeG)" stroke="#2c3236" stroke-width="1.2"/>
+            <path d="M286 124 L354 124" stroke="#fff" stroke-opacity=".5" stroke-width="1.5"/>
+            <circle id="bulb" cx="320" cy="164" r="17" fill="var(--surface)" stroke="#8a8f88" stroke-width="1.2"/>
+            <ellipse cx="314" cy="158" rx="5" ry="3.5" fill="#fff" opacity=".7"/>
+            <rect x="312" y="148" width="16" height="6" fill="var(--muted)"/>
+            <text id="wattLbl" x="320" y="112" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="700" font-size="14" fill="var(--ink)">60 W</text>
+          </g>
+          <g id="dist" opacity="0" font-family="JetBrains Mono, monospace" font-size="13" fill="var(--ink)"></g>
+          <g id="bottleA"></g>
+          <g id="bottleB"></g>
+        </svg><canvas id="energyCv" width="1280" height="720" aria-hidden="true" hidden></canvas></div>
+        <div class="clock">
+          <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+            <span class="time" id="clock">0:00</span>
+            <span class="pill" id="phase">Setup</span>
+          </div>
+          <div class="speed no-print">
+            <label for="speed">Speed</label>
+            <select id="speed">
+              <option value="2000">1 min = 2 s</option>
+              <option value="1000" selected>1 min = 1 s</option>
+              <option value="500">1 min = 0.5 s</option>
+            </select>
+            <button class="ghost" id="pauseBtn" type="button" hidden>Pause</button>
+            <button class="ghost energyBtn" id="energyBtn" type="button" aria-pressed="false">Show energy</button>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:grid;gap:14px;min-width:0">
+        <div class="locked" id="locked" hidden></div>
+        <form class="plan" id="plan" hidden>
+          <h3 id="planTitle">Plan Trial 2</h3>
+          <p class="small muted">Change <b>one</b> variable. Everything else stays the same as Trial 1 (40 cm, 60 W bulb, 2 tablets).</p>
+          <fieldset id="varSet"><legend>1. Which variable will you change?</legend><div class="opts" id="varOpts"></div></fieldset>
+          <fieldset id="lvlSet" hidden><legend id="lvlLegend">2. Choose a value</legend><div class="opts" id="lvlOpts"></div><span class="small muted" id="lvlNote"></span></fieldset>
+          <label class="f" for="planHyp"><span><b style="color:var(--ink)">3. Hypothesis for this trial</b></span>
+            <textarea id="planHyp" placeholder="If I change ___ to ___, then the difference between Bottle A and Bottle B will ___, because ___."></textarea></label>
+          <button type="submit" id="planGo">Set up this trial</button>
+          <p class="msg bad" id="planMsg" aria-live="polite"></p>
+        </form>
+        <form class="rec" id="recForm" hidden>
+          <h3 id="recTitle">Record at 0 min</h3>
+          <p class="small muted">Read each thermometer display on the bench and type the number exactly.</p>
+          <div class="row">
+            <label class="f" style="color:var(--a)">Bottle A (°C)<input type="number" step="0.1" id="recA" inputmode="decimal"></label>
+            <label class="f" style="color:var(--b)">Bottle B (°C)<input type="number" step="0.1" id="recB" inputmode="decimal"></label>
+            <button type="submit">Record</button>
+          </div>
+          <p class="msg" id="recMsg" aria-live="polite"></p>
+        </form>
+        <ol class="steps" id="steps"></ol>
+        <button type="button" id="nextTrial" hidden>Go to Trial 2</button>
+        <div class="checkpt" role="group" aria-labelledby="h-cp"><h3 id="h-cp">Stop and think · end of Trial 1</h3><p class="small">Answer this when Trial 1 is finished, before you plan Trial 2. This is a good stopping point for Day 1.</p><ol class="qs" id="qsM"></ol></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="h-data">
+    <h2 id="h-data">Data</h2>
+    <div class="summary" id="summary"></div>
+    <div class="data">
+      <div class="tablewrap">
+        <table>
+          <thead id="thead"></thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+      <div class="chartbox">
+        <canvas id="chart" width="900" height="506" aria-label="Line graph of temperature over time for both bottles in each trial"></canvas>
+        <div class="legend" id="legend"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="h-q">
+    <h2 id="h-q">Analysis questions</h2>
+    <p class="small muted">Use numbers from your data table in your answers.</p>
+    <details class="sup">
+      <summary>How your claim-evidence-reasoning answer is graded (rubric and example)</summary>
+      <div class="sbody">
+        <div class="rubwrap"><table class="rub">
+          <thead><tr><th></th><th>3 · Strong</th><th>2 · Developing</th><th>1 · Beginning</th></tr></thead>
+          <tbody>
+            <tr><th>Claim</th><td>One clear sentence that directly answers the question</td><td>Answers the question but is vague or hedged</td><td>Missing, or does not answer the question</td></tr>
+            <tr><th>Evidence</th><td>Two or more specific numbers from your own data, with units</td><td>Uses data, but only one number or no numbers</td><td>No data, or data that does not match the claim</td></tr>
+            <tr><th>Reasoning</th><td>Explains <i>why</i> the evidence supports the claim using a science idea from this lab</td><td>Restates the evidence without the science idea</td><td>Missing, or the science idea is wrong</td></tr>
+            
+          </tbody>
+        </table></div>
+        <div class="ex">
+          <span class="eyebrow">Example on a different topic (not this lab)</span>
+          <p><b>Question:</b> Does salt make ice melt faster?</p>
+          <p><b>Claim:</b> Salt made the ice melt faster.</p>
+          <p><b>Evidence:</b> The ice cube with 5 g of salt melted in 6 minutes. The ice cube with no salt took 15 minutes, 9 minutes longer. Both cubes were the same size and sat in the same 22 °C room.</p>
+          <p><b>Reasoning:</b> Salt dissolves in the thin layer of water on the ice and lowers the freezing point. The salty ice has to be colder than 0 °C to stay frozen, so at room temperature it melts faster than plain ice.</p>
+        </div>
+      </div>
+    </details>
+    <details class="sup">
+      <summary>Worked example: temperature change and warming rate</summary>
+      <div class="sbody"><div class="ex"><p><b>Temperature change</b> = later reading − earlier reading. Example (not your data): Bottle A reads 21.4 °C at 0 min and 26.2 °C at 10 min.</p><span class="eq">= 26.2 − 21.4 = 4.8 °C warmer</span><p><b>Warming rate</b> = temperature change ÷ time.</p><span class="eq">= 4.8 °C ÷ 10 min = 0.48 °C per minute</span></div></div>
+    </details>
+    <h3>Part A · Trial 1</h3>
+    <ol class="qs" id="qsA"></ol>
+    <h3 style="margin-top:8px">Part B · Comparing trials</h3>
+    <ol class="qs" id="qsB"></ol>
+  </section>
+
+  <section class="card no-print" aria-labelledby="h-save">
+    <h2 id="h-save">Turn it in</h2>
+    <p>Save your lab report as a PDF and upload it to your class page. It includes your name, hypotheses, data from all three trials, the graph and your answers.</p>
+    <div class="save">
+      <button type="button" id="pdfBtn">Save lab report (PDF)</button>
+      <button type="button" class="ghost" id="copyBtn">Copy answers as text</button>
+      <span class="msg" id="saveMsg" aria-live="polite"></span>
+    </div>
+    <p class="small muted">If saving doesn't work on your device, take a screenshot of the Data and Analysis sections instead.</p>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:14px">
+      <button type="button" class="ghost" id="resetBtn">Start the lab over</button>
+      <span id="resetConfirm" hidden><span class="small">This erases your data and answers.</span> <button type="button" class="danger" id="resetYes">Yes, erase everything</button> <button type="button" class="ghost" id="resetNo">Cancel</button></span>
+    </div>
+    <textarea id="copyArea" aria-hidden="true" tabindex="-1"></textarea>
+  </section>
+</div>
+
+<script>
+(function(){
+const KEY='gh-bottle-lab-v2';
+const BASE={dist:40,watt:60,tabs:2};
+const VARS={
+  dist:{label:'Lamp distance',opts:[20,40,60],fmt:v=>v+' cm'},
+  watt:{label:'Bulb wattage',opts:[40,60,100],fmt:v=>v+' W'},
+  tabs:{label:'Alka-Seltzer tablets',opts:[1,2,4],fmt:v=>v+(v===1?' tablet':' tablets')}
+};
+const QA=[
+ {id:'q1',q:'Which bottle warmed up more while the lamp was on? By how many degrees did each bottle change from 0 to 20 minutes?',h:'Subtract the 0-minute reading from the 20-minute reading for each bottle.'},
+ {id:'q2',q:'Describe the shape of each line on your graph while the lamp was on. During which part of the 20 minutes did the temperatures rise fastest?',h:'Look at how much the temperature changed in each 2-minute interval.'},
+ {id:'q3',q:'After the lamp was turned off, which bottle lost heat faster? Which bottle was still warmer at 40 minutes? Use data.',h:''},
+ {id:'q4',q:'Identify the independent variable and the dependent variable. Then list three variables that had to stay the same (controlled) in both bottles.',h:'Think about the water, the bottles, the lamp, and the timing.'},
+ {id:'q5',q:'This lab is a model of Earth. What does the lamp represent? What does the air in the bottles represent? What does the extra CO₂ represent?',h:''},
+ {id:'q6',q:'Was your Trial 1 hypothesis supported? Write a claim, give evidence from your data, and explain your reasoning.',h:'Claim → Evidence → Reasoning.'},
+ {id:'q7',q:'Name two ways the bottle model is different from Earth’s real atmosphere.',h:'Think about how much CO₂ is in the bottle compared with the air outside, and whether air can move in or out.'},
+ {id:'q8',q:'In the original video, the teacher placed the bottles about 40 cm from the bulb and saw a 9 °C difference after one hour. Why might your 20-minute difference be smaller than theirs?',h:''}
+];
+const QB=[
+ {id:'q9',q:'Calculate the warming rate of Bottle B in Trial 1 (°C per minute) from 0–10 minutes and from 10–20 minutes. Which rate was faster? Why do you think the warming slowed down?',h:'Rate = change in temperature ÷ change in time.'},
+ {id:'q10',q:'Trial 2: Which variable did you change, and to what value? How did it affect the temperature difference between Bottle A and Bottle B at 20 minutes? Compare with Trial 1 using numbers. Was your Trial 2 hypothesis supported?',h:''},
+ {id:'q11',q:'Trial 3: Which variable did you change, and to what value? How did it affect the difference between the bottles at 20 minutes? Compare with Trial 1 using numbers. Was your Trial 3 hypothesis supported?',h:''},
+ {id:'q12',q:'Look at all three trials. Which variable changed how much both bottles warmed up? Which variable changed the gap between Bottle A and Bottle B? What does each of those variables represent on the real Earth?',h:'Compare the summary boxes above the data table.'},
+ {id:'q13',q:'Why is it important to change only one variable at a time? What would go wrong if you changed the lamp distance and the number of tablets in the same trial?',h:''}
+];
+const QUESTIONS=QA.concat(QB);
+const QW=[{"id": "w1", "q": "Name two ways energy can move from one place to another, for example from the Sun to your skin.", "h": ""}, {"id": "w2", "q": "On a sunny day, which gets hotter inside: a black car or a white car? Explain why.", "h": ""}, {"id": "w3", "q": "Name one natural factor and one human factor that can change Earth’s climate.", "h": ""}];
+const QM=[{"id": "c1", "q": "Summarize what happened in Trial 1 in one or two sentences, using one number. Then predict: which variable will you change in Trial 2, and what do you expect to happen to the gap between Bottle A and Bottle B?", "h": ""}];
+const QX=QW.concat(QM);
+function buildQ2(list,ol,pfx){if(!ol)return;list.forEach((q,i)=>{const li=document.createElement('li');li.innerHTML=`<label for="${q.id}"><span class="n">${pfx}${i+1}.</span> <span class="qt"></span></label>${q.h?'<span class="hint"></span>':''}<textarea id="${q.id}"></textarea>`;li.querySelector('.qt').textContent=q.q;if(q.h)li.querySelector('.hint').textContent='Hint: '+q.h;ol.appendChild(li)})}
+function xText(){let s='\nWARM-UP (quick review)\n';QW.forEach((q,i)=>{s+=`\nW${i+1}. ${q.q}\n${S.ans[q.id]||'(no answer)'}\n`});s+='\nSTOP AND THINK\n';QM.forEach((q,i)=>{s+=`\nC${i+1}. ${q.q}\n${S.ans[q.id]||'(no answer)'}\n`});return s}
+function xPdf(para){para('Warm-up (quick review)',13,'bold',4);QW.forEach((q,i)=>{para(`W${i+1}. ${q.q}`,10.5,'bold',1);para(S.ans[q.id]||'(no answer)',10.5,'normal',8)});para('Stop and think',13,'bold',4);QM.forEach((q,i)=>{para(`C${i+1}. ${q.q}`,10.5,'bold',1);para(S.ans[q.id]||'(no answer)',10.5,'normal',8)});}
+
+const $=id=>document.getElementById(id);
+
+function newTrial(i){return{vars:Object.assign({},BASE),planned:i===0,change:null,hyp:'',f:{},rows:{},t:0,awaiting:null,paused:false}}
+function fresh(){return{seed:Math.floor(Math.random()*1e9),trials:[newTrial(0),newTrial(1),newTrial(2)],view:0,meta:{},ans:{}}}
+let S=fresh();
+try{
+  const raw=localStorage.getItem(KEY);
+  if(raw){const o=JSON.parse(raw);if(o&&o.seed&&o.trials)S=Object.assign(fresh(),o)}
+  else{const old=localStorage.getItem('gh-bottle-lab-v1');if(old){const o=JSON.parse(old);if(o&&o.seed){S.seed=o.seed;S.meta=o.meta||{};S.ans=o.ans||{};Object.assign(S.trials[0],{f:o.f||{},rows:o.rows||{},t:o.t||0,awaiting:o.awaiting??null,paused:true})}}}
+}catch(e){}
+let anim=null;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const T=()=>S.trials[S.view];
+
+// ---------- model ----------
+function rng(n,i){const s=S.seed+(i||0)*7919;let x=Math.sin(n*12.9898+s*0.0001)*43758.5453;return x-Math.floor(x)}
+function params(i){
+  const tr=S.trials[i],v=tr.vars;
+  const r1=rng(1,i),r2=rng(2,i),r3=rng(3,i);
+  const T0=21.0+Math.round(r3*3)/10;
+  const I=(v.watt/60)*Math.pow(40/v.dist,1.4);
+  const dA=(9.2+r1*1.6)*Math.pow(I,0.85);
+  const co2=({1:0.28,2:0.55,4:0.78})[v.tabs]+(r2-.5)*0.08;
+  return{T0,room:21.0,dA,dB:dA*(1+co2),tauH:12.5,tauA:9.5,tauB:9.5+7*co2};
+}
+function rawTemp(i,which,t){
+  const p=params(i),tr=S.trials[i];
+  const d=which==='A'?p.dA:p.dB;
+  if(!tr.f.on) return p.T0;
+  const h=x=>p.T0+d*(1-Math.exp(-x/p.tauH));
+  if(t<=20) return h(t);
+  const T20=h(20),tau=which==='A'?p.tauA:p.tauB;
+  return p.room+(T20-p.room)*Math.exp(-(t-20)/tau);
+}
+function reading(i,which,t){
+  const tr=S.trials[i];
+  const n=(rng(Math.round(t*10)*7+(which==='A'?101:202),i)-.5)*0.2;
+  const v=rawTemp(i,which,t)+(t===0||!tr.f.on?0:n);
+  return Math.round(v*10)/10;
+}
+
+// ---------- status ----------
+function stepsFor(tr){
+  const v=tr.vars;
+  return[
+   {id:'water',t:'Pour 100 mL of 21 °C (70 °F) water into each bottle.',b:'Pour water'},
+   {id:'co2',t:`Drop ${VARS.tabs.fmt(v.tabs)} into Bottle B. The fizz fills the bottle with CO₂.`,b:'Add tablets'},
+   {id:'lids',t:'Seal both bottles with thermometer lids.',b:'Attach lids'},
+   {id:'rec0',t:'Record the starting temperature of each bottle (time 0).'},
+   {id:'lamp',t:`Place the ${v.watt} W lamp ${v.dist} cm from both bottles so they get equal light.`,b:'Position lamp'},
+   {id:'on',t:'Turn on the lamp and start the timer.',b:'Lamp on + start timer'},
+   {id:'heat',t:'Record both temperatures every 2 minutes for 20 minutes.'},
+   {id:'off',t:'Remove the bottles from the light: turn the lamp off.',b:'Lamp off'},
+   {id:'cool',t:'Keep recording every 2 minutes for 20 more minutes as the bottles cool.'}
+  ];
+}
+function isDone(tr,id){
+  switch(id){
+    case 'water':return !!tr.f.water;case 'co2':return !!tr.f.co2;case 'lids':return !!tr.f.lids;
+    case 'rec0':return tr.rows[0]!=null;case 'lamp':return !!tr.f.lamp;case 'on':return !!tr.f.on;
+    case 'heat':return tr.rows[20]!=null;case 'off':return !!tr.f.off;case 'cool':return tr.rows[40]!=null;
+  }
+}
+function curStep(tr){for(const s of stepsFor(tr)) if(!isDone(tr,s.id)) return s.id;return null}
+function lastMark(tr){let m=-2;for(const k in tr.rows){m=Math.max(m,+k)}return m}
+const lampOn=tr=>!!tr.f.on&&!tr.f.off;
+const trialDone=i=>S.trials[i].rows[40]!=null;
+const unlocked=i=>i===0||trialDone(i-1);
+function canRun(tr){
+  if(!tr.planned||!tr.f.on||tr.awaiting!=null||tr.paused) return false;
+  if(tr.rows[40]!=null) return false;
+  if(tr.rows[20]!=null&&!tr.f.off) return false;
+  return true;
+}
+
+// ---------- scene ----------
+function offFor(d){return 80+d*2.75}
+function bottlePath(cx){
+  return `M${cx-12} 112 L${cx-12} 135 C${cx-12} 152 ${cx-46} 160 ${cx-46} 188 L${cx-46} 304 Q${cx-46} 316 ${cx-34} 316 L${cx+34} 316 Q${cx+46} 316 ${cx+46} 304 L${cx+46} 188 C${cx+46} 160 ${cx+12} 152 ${cx+12} 135 L${cx+12} 112 Z`;
+}
+function buildBottle(g,cx,which,tabs){
+  const col=which==='A'?'var(--a)':'var(--b)';
+  const clip=which==='A'?'clipA':'clipB';
+  $(which==='A'?'pathAc':'pathBc').setAttribute('d',bottlePath(cx));
+  let co2='';
+  if(which==='B'){
+    let dots='';const n=({1:13,2:26,4:46})[tabs]||26;
+    for(let i=0;i<n;i++){const x=cx-38+rng(300+i)*76,y=150+rng(400+i)*125;dots+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.4" fill="var(--b)" opacity=".55"/>`}
+    co2=`<g id="co2dots" clip-path="url(#${clip})" style="transition:opacity 1.5s">${dots}</g>`;
+  }
+  g.innerHTML=`
+   <ellipse cx="${cx+4}" cy="318" rx="54" ry="5" fill="#000" opacity=".2"/>
+   <path d="${bottlePath(cx)}" fill="var(--glass)" stroke="var(--glassline)" stroke-width="2"/>
+   <g clip-path="url(#${clip})">
+     <rect id="heat${which}" x="${cx-50}" y="100" width="100" height="220" fill="#ff5a2a" opacity="0"/>
+     <rect id="water${which}" x="${cx-50}" y="316" width="100" height="0" fill="var(--water)" style="transition:all 1.2s ease"/>
+     <g id="bubbles${which}" opacity="0"></g>
+     <rect x="${cx-50}" y="246" width="100" height="22" fill="${col}" opacity=".82"/>
+     <rect x="${cx-50}" y="246" width="100" height="3" fill="#fff" opacity=".35"/>
+     <text x="${cx}" y="262" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="700" font-size="10" fill="#fff" letter-spacing="1.5">2 LITERS</text>
+   </g>
+   ${co2}
+   <path d="${bottlePath(cx)}" fill="url(#petG)" stroke="none"/>
+   <path d="M${cx-46} 192 Q${cx} 200 ${cx+46} 192 M${cx-46} 200 Q${cx} 208 ${cx+46} 200" stroke="var(--glassline)" stroke-opacity=".45" fill="none"/>
+   <path d="M${cx-33} 196 Q${cx-36} 250 ${cx-33} 302" stroke="#fff" stroke-opacity=".6" stroke-width="4" stroke-linecap="round" fill="none"/>
+   <path d="M${cx+35} 205 L${cx+35} 296" stroke="#fff" stroke-opacity=".28" stroke-width="2" stroke-linecap="round" fill="none"/>
+   <path d="M${cx-42} 312 Q${cx-28} 320 ${cx-14} 312 Q${cx} 320 ${cx+14} 312 Q${cx+28} 320 ${cx+42} 312" stroke="var(--glassline)" stroke-opacity=".6" fill="none"/>
+   <g id="tabs${which}"></g>
+   <g id="lid${which}" opacity="0" style="transition:opacity .5s">
+     <rect x="${cx-15}" y="98" width="30" height="16" rx="3" fill="#20272b"/>
+     <path d="M${cx-11} 100v12M${cx-6} 100v12M${cx-1} 100v12M${cx+4} 100v12M${cx+9} 100v12" stroke="#fff" stroke-opacity=".2"/>
+     <line x1="${cx}" y1="114" x2="${cx}" y2="232" stroke="var(--muted)" stroke-width="3"/>
+     <circle cx="${cx}" cy="234" r="4" fill="${col}"/>
+     <line x1="${cx}" y1="98" x2="${cx}" y2="90" stroke="var(--ink)" stroke-width="2"/>
+     <rect x="${cx-52}" y="44" width="104" height="46" rx="6" fill="url(#lcdG)" stroke="${col}" stroke-width="2.5"/>
+     <rect x="${cx-46}" y="49" width="92" height="6" rx="3" fill="#fff" opacity=".08"/>
+     <text id="disp${which}" x="${cx}" y="76" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="700" font-size="22" fill="#8dffc0">--.- °C</text>
+   </g>
+   <text x="${cx}" y="344" text-anchor="middle" font-family="Bricolage Grotesque, sans-serif" font-weight="800" font-size="16" fill="${col}" stroke="var(--surface)" stroke-width="3.5" paint-order="stroke">${which==='A'?'A · Air':'B · Air + CO₂'}</text>`;
+}
+let sceneKey='';
+function buildScene(tr){
+  const v=tr.vars,key=v.dist+'|'+v.tabs;
+  if(key===sceneKey) return;sceneKey=key;
+  const off=offFor(v.dist),ax=320-off,bx=320+off;
+  buildBottle($('bottleA'),ax,'A',v.tabs);
+  buildBottle($('bottleB'),bx,'B',v.tabs);
+  $('cones').innerHTML=`<path d="M308 160 L${ax+46} 192 L${ax+46} 316 L308 172 Z" fill="url(#coneL)"/><path d="M332 160 L${bx-46} 192 L${bx-46} 316 L332 172 Z" fill="url(#coneR)"/>`;
+  $('rays').innerHTML=`<line x1="300" y1="160" x2="${ax+48}" y2="220"/><line x1="300" y1="168" x2="${ax+48}" y2="262"/><line x1="340" y1="160" x2="${bx-48}" y2="220"/><line x1="340" y1="168" x2="${bx-48}" y2="262"/>`;
+  const l1=ax+46,r1=296,l2=344,r2=bx-46;
+  $('dist').innerHTML=`<line x1="${l1}" y1="296" x2="${r1}" y2="296" stroke="var(--ink)" stroke-width="1.2"/><line x1="${l2}" y1="296" x2="${r2}" y2="296" stroke="var(--ink)" stroke-width="1.2"/>
+   <path d="M${l1} 290v12M${r1} 290v12M${l2} 290v12M${r2} 290v12" stroke="var(--ink)" stroke-width="1.2"/>
+   <text x="${(l1+r1)/2}" y="288" text-anchor="middle">${v.dist} cm</text><text x="${(l2+r2)/2}" y="288" text-anchor="middle">${v.dist} cm</text>`;
+}
+function setBubbles(tr,on){
+  const g=$('bubblesB'),cx=320+offFor(tr.vars.dist);
+  if(on){let s='';for(let i=0;i<14;i++){const x=cx-36+rng(500+i)*72;s+=`<circle class="bub" cx="${x.toFixed(1)}" cy="${312-rng(600+i)*10}" r="${(1.5+rng(700+i)*2.5).toFixed(1)}" fill="#fff" opacity=".85" style="animation-delay:${(rng(800+i)*0.9).toFixed(2)}s"/>`}g.innerHTML=s}
+  else g.innerHTML='';
+  g.setAttribute('opacity',on?1:0);
+}
+function renderScene(){
+  const tr=T();buildScene(tr);
+  const w=tr.f.water;
+  ['A','B'].forEach(k=>{$('water'+k).setAttribute('y',w?290:316);$('water'+k).setAttribute('height',w?26:0)});
+  $('co2dots').style.opacity=tr.f.co2?1:(anim==='co2'?0.5:0);
+  if(!!$('bubblesB').childElementCount!==(anim==='co2')) setBubbles(tr,anim==='co2');
+  $('lidA').setAttribute('opacity',tr.f.lids?1:0);$('lidB').setAttribute('opacity',tr.f.lids?1:0);
+  $('lamp').setAttribute('opacity',tr.f.lamp?1:.35);
+  $('dist').setAttribute('opacity',tr.f.lamp?1:0);
+  $('wattLbl').textContent=tr.vars.watt+' W';
+  $('light').setAttribute('opacity',lampOn(tr)?({40:.6,60:.85,100:1})[tr.vars.watt]:0);
+  $('glowc').setAttribute('r',({40:140,60:170,100:205})[tr.vars.watt]);
+  $('bulb').setAttribute('fill',lampOn(tr)?'url(#bulbG)':'var(--surface)');
+  {const p=params(S.view);['A','B'].forEach(k=>{const e=tr.f.on?rawTemp(S.view,k,tr.t)-p.T0:0;$('heat'+k).setAttribute('opacity',Math.max(0,Math.min(.3,e/14*.3)).toFixed(3))})}
+  if(tr.f.lids){
+    $('dispA').textContent=reading(S.view,'A',tr.t).toFixed(1)+' °C';
+    $('dispB').textContent=reading(S.view,'B',tr.t).toFixed(1)+' °C';
+  }
+  const m=Math.floor(tr.t+1e-9),s=Math.min(59,Math.round((tr.t-m)*60));
+  $('clock').textContent=`${m}:${String(s).padStart(2,'0')}`;
+  const ph=$('phase');ph.className='pill';
+  if(!tr.planned) ph.textContent='Planning';
+  else if(tr.awaiting!=null){ph.textContent='Paused · record now';ph.classList.add('wait')}
+  else if(tr.rows[40]!=null) ph.textContent='Trial complete';
+  else if(lampOn(tr)){ph.textContent=canRun(tr)?'Lamp on · heating':(tr.paused?'Paused':'Lamp on');ph.classList.add('on')}
+  else if(tr.f.off){ph.textContent=canRun(tr)?'Lamp off · cooling':'Paused';ph.classList.add('cool')}
+  else ph.textContent='Setup';
+  const pb=$('pauseBtn');
+  pb.hidden=!(tr.f.on&&tr.awaiting==null&&tr.rows[40]==null&&!(tr.rows[20]!=null&&!tr.f.off));
+  pb.textContent=tr.paused?'Resume':'Pause';
+}
+
+// ---------- tabs / plan ----------
+function condText(tr){return`${tr.vars.dist} cm · ${tr.vars.watt} W · ${VARS.tabs.fmt(tr.vars.tabs)}`}
+function renderTabs(){
+  const el=$('tabs');el.innerHTML='';
+  S.trials.forEach((tr,i)=>{
+    const b=document.createElement('button');b.type='button';b.setAttribute('role','tab');
+    b.setAttribute('aria-selected',S.view===i?'true':'false');b.disabled=!unlocked(i)||!!anim;
+    const sub=i===0?'Baseline':(tr.planned?`${VARS[tr.change].label}: ${VARS[tr.change].fmt(tr.vars[tr.change])}`:(unlocked(i)?'Choose a variable':'Locked'));
+    b.innerHTML=`<span>Trial ${i+1}${trialDone(i)?' ✓':''}</span><small></small>`;b.querySelector('small').textContent=sub;
+    b.addEventListener('click',()=>switchTo(i));el.appendChild(b);
+  });
+  const tr=T(),c=$('cond');
+  if(tr.planned){
+    c.innerHTML='<span class="small muted">Conditions:</span>';
+    ['dist','watt','tabs'].forEach(k=>{const s=document.createElement('span');s.className='chip'+(tr.change===k?' chg':'');s.textContent=(tr.change===k?'Changed: ':'')+VARS[k].fmt(tr.vars[k]);c.appendChild(s)});
+  }else c.innerHTML='';
+}
+function switchTo(i){
+  if(i===S.view||!unlocked(i)) return;
+  const cur=T();if(canRun(cur)) cur.paused=true;
+  S.view=i;sceneKey='';save();renderAll();
+  if(canRun(T())) startLoop();
+}
+let planVar=null,planLvl=null;
+function renderPlan(){
+  const tr=T(),i=S.view;
+  $('locked').hidden=unlocked(i);
+  if(!unlocked(i)) $('locked').textContent=`Finish Trial ${i} first. Trial ${i+1} unlocks when all of Trial ${i}'s readings are recorded.`;
+  const show=unlocked(i)&&!tr.planned;
+  $('plan').hidden=!show;
+  if(!show) return;
+  $('planTitle').textContent=`Plan Trial ${i+1}`;
+  const vo=$('varOpts');vo.innerHTML='';
+  Object.keys(VARS).forEach(k=>{
+    const l=document.createElement('label');l.className='opt';
+    l.innerHTML=`<input type="radio" name="pvar" value="${k}" id="pvar-${k}"><span></span>`;l.querySelector('span').textContent=VARS[k].label;
+    const r=l.querySelector('input');r.checked=planVar===k;
+    r.addEventListener('change',()=>{planVar=k;planLvl=null;renderPlan()});vo.appendChild(l);
+  });
+  $('lvlSet').hidden=!planVar;
+  if(planVar){
+    $('lvlLegend').textContent=`2. Choose a ${VARS[planVar].label.toLowerCase()}`;
+    const lo=$('lvlOpts');lo.innerHTML='';
+    VARS[planVar].opts.forEach(v=>{
+      const l=document.createElement('label');l.className='opt';
+      l.innerHTML=`<input type="radio" name="plvl" value="${v}" id="plvl-${v}"><span></span>`;
+      l.querySelector('span').textContent=VARS[planVar].fmt(v)+(v===BASE[planVar]?' (same as Trial 1)':'');
+      const r=l.querySelector('input');r.checked=planLvl===v;
+      r.addEventListener('change',()=>{planLvl=v;renderPlan()});lo.appendChild(l);
+    });
+    $('lvlNote').textContent=planLvl===BASE[planVar]?'Choosing the Trial 1 value makes this a repeat test. Repeating a trial checks whether your results are reliable.':'';
+  }
+  const h=$('planHyp');if(document.activeElement!==h) h.value=tr.hyp||'';
+}
+$('planHyp').addEventListener('input',()=>{T().hyp=$('planHyp').value;save()});
+$('plan').addEventListener('submit',e=>{
+  e.preventDefault();const tr=T();
+  if(!planVar||planLvl==null){$('planMsg').textContent='Choose a variable and a value.';return}
+  if(!(tr.hyp||'').trim()){$('planMsg').textContent='Write your hypothesis before you start.';return}
+  $('planMsg').textContent='';
+  tr.vars=Object.assign({},BASE);tr.vars[planVar]=planLvl;tr.change=planVar;tr.planned=true;
+  planVar=null;planLvl=null;sceneKey='';save();renderAll();
+});
+
+// ---------- steps ----------
+function renderSteps(){
+  const tr=T(),ol=$('steps');ol.innerHTML='';
+  const show=unlocked(S.view)&&tr.planned;ol.hidden=!show;
+  const nb=$('nextTrial');
+  nb.hidden=!(trialDone(S.view)&&S.view<2);
+  nb.textContent=`Go to Trial ${S.view+2}`;
+  if(!show) return;
+  const cur=curStep(tr);
+  stepsFor(tr).forEach(st=>{
+    const li=document.createElement('li');const done=isDone(tr,st.id);
+    if(done) li.className='done'; else if(st.id===cur) li.className='cur';
+    const d=document.createElement('div');d.className='stxt';
+    const p=document.createElement('span');p.textContent=st.t;d.appendChild(p);
+    if(st.b&&!done&&st.id===cur){
+      const b=document.createElement('button');b.type='button';b.textContent=st.b;b.disabled=!!anim;
+      b.addEventListener('click',()=>doStep(st.id));d.appendChild(b);
+    }
+    if(st.id==='heat'&&cur==='heat'&&tr.f.on){const n=document.createElement('span');n.className='small muted';n.textContent=`${Object.keys(tr.rows).filter(k=>+k>0&&+k<=20).length} of 10 readings recorded`;d.appendChild(n)}
+    if(st.id==='cool'&&cur==='cool'){const n=document.createElement('span');n.className='small muted';n.textContent=`${Object.keys(tr.rows).filter(k=>+k>20).length} of 10 readings recorded`;d.appendChild(n)}
+    li.appendChild(d);ol.appendChild(li);
+  });
+}
+$('nextTrial').addEventListener('click',()=>{switchTo(S.view+1);document.getElementById('h-bench').scrollIntoView({behavior:'smooth'})});
+function doStep(id){
+  const tr=T();
+  if(id==='water'){tr.f.water=true}
+  else if(id==='co2'){
+    anim='co2';renderAll();
+    const cx=320+offFor(tr.vars.dist),g=$('tabsB');let s='';
+    for(let k=0;k<tr.vars.tabs;k++){s+=`<rect class="tab" x="${cx-26+k*13}" y="${282+(k%2)*2}" width="11" height="5" rx="1" fill="#fff" stroke="var(--muted)" style="animation-delay:${k*0.2}s"/>`}
+    g.innerHTML=s;
+    const idx=S.view;
+    setTimeout(()=>{g.innerHTML='';anim=null;S.trials[idx].f.co2=true;save();renderAll()},2800);
+    return;
+  }
+  else if(id==='lids'){tr.f.lids=true;tr.t=0;tr.awaiting=0}
+  else if(id==='lamp'){tr.f.lamp=true}
+  else if(id==='on'){tr.f.on=true;tr.paused=false}
+  else if(id==='off'){tr.f.off=true;tr.paused=false}
+  save();renderAll();
+  if(tr.awaiting!=null) setTimeout(()=>$('recA').focus(),50);
+  if(canRun(tr)) startLoop();
+}
+
+// ---------- recording ----------
+let recShownFor=null;
+function renderRec(){
+  const f=$('recForm'),tr=T();
+  if(tr.awaiting==null||!tr.planned){f.hidden=true;recShownFor=null;return}
+  const key=S.view+':'+tr.awaiting;
+  if(recShownFor!==key){recShownFor=key;f.hidden=false;$('recA').value='';$('recB').value='';$('recMsg').textContent='';$('recMsg').className='msg'}
+  $('recTitle').textContent=`Trial ${S.view+1} · Record at ${tr.awaiting} min`;
+}
+$('recForm').addEventListener('submit',e=>{
+  e.preventDefault();const tr=T();
+  if(tr.awaiting==null) return;
+  const t=tr.awaiting,a=parseFloat($('recA').value),b=parseFloat($('recB').value);
+  const msg=$('recMsg');msg.className='msg bad';
+  if(isNaN(a)||isNaN(b)){msg.textContent='Enter a temperature for both bottles.';return}
+  const ra=reading(S.view,'A',t),rb=reading(S.view,'B',t);
+  const badA=Math.abs(a-ra)>0.11,badB=Math.abs(b-rb)>0.11;
+  if(badA||badB){msg.textContent=(badA&&badB?'Neither number matches its':badA?'Bottle A doesn’t match its':'Bottle B doesn’t match its')+' thermometer. Read the display again.';return}
+  tr.rows[t]={a:ra,b:rb};tr.awaiting=null;
+  save();renderAll();
+  if(t===40&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)){const c=$('h-bench').closest('.card'),f=document.createElement('div');f.className='flare';c.appendChild(f);setTimeout(()=>f.remove(),1700)}
+  if(canRun(tr)) startLoop();
+});
+
+// ---------- loop ----------
+let last=null,raf=null;
+function startLoop(){if(raf) return;last=null;raf=requestAnimationFrame(tick)}
+function tick(ts){
+  raf=null;const tr=T();
+  if(!canRun(tr)){renderAll();return}
+  if(last==null) last=ts;
+  const dt=Math.min(ts-last,200);last=ts;
+  const next=lastMark(tr)+2;
+  tr.t=Math.min(next,tr.t+dt/(+$('speed').value));
+  if(tr.t>=next-1e-9){tr.t=next;tr.awaiting=next;save();renderAll();setTimeout(()=>$('recA').focus(),30);return}
+  renderScene();
+  raf=requestAnimationFrame(tick);
+}
+$('pauseBtn').addEventListener('click',()=>{const tr=T();tr.paused=!tr.paused;save();renderAll();if(canRun(tr))startLoop()});
+
+// ---------- table + chart ----------
+const DASH=[[],[12,7],[3,6]];
+const LBL=['solid','dashed','dotted'];
+function fmt(x){return(x>=0?'+':'')+x.toFixed(1)+' °C'}
+function trialName(i){const tr=S.trials[i];return i===0?'Trial 1 (baseline)':(tr.planned?`Trial ${i+1} (${VARS[tr.change].fmt(tr.vars[tr.change])})`:`Trial ${i+1}`)}
+function renderTable(){
+  $('thead').innerHTML=`<tr><th class="l" rowspan="2">Time<br>(min)</th><th class="l" rowspan="2">Lamp</th>${S.trials.map((t,i)=>`<th class="tg" colspan="2">${esc(trialName(i))}</th>`).join('')}</tr><tr>${S.trials.map(()=>'<th class="tg">A (°C)</th><th>B (°C)</th>').join('')}</tr>`;
+  let h='';
+  for(let t=0;t<=40;t+=2){
+    h+=`<tr class="${t>20?'cooling':''}"><td class="l">${t}</td><td class="l">${t===0?'—':(t<=20?'On':'Off')}</td>`;
+    S.trials.forEach((tr,i)=>{const r=tr.rows[t];const now=(i===S.view&&tr.awaiting===t)?' now':'';
+      h+=`<td class="ca first${now}">${r?r.a.toFixed(1):''}</td><td class="cb${now}">${r?r.b.toFixed(1):''}</td>`});
+    h+='</tr>';
+  }
+  $('tbody').innerHTML=h;
+  let s='';
+  S.trials.forEach((tr,i)=>{
+    if(!(tr.rows[0]&&tr.rows[20])) return;
+    const r0=tr.rows[0],r20=tr.rows[20],r40=tr.rows[40];
+    s+=`<div class="stat"><span><b style="font-family:var(--display)">${esc(trialName(i))}</b> <span class="muted small">${esc(condText(tr))}</span></span>
+     <span>Warming 0→20 min: <b style="color:var(--a)">A ${fmt(r20.a-r0.a)}</b> · <b style="color:var(--b)">B ${fmt(r20.b-r0.b)}</b></span>
+     <span>Gap at 20 min (B − A): <b>${fmt(r20.b-r20.a)}</b></span>
+     ${r40?`<span>Cooling 20→40 min: <b style="color:var(--a)">A ${fmt(r40.a-r20.a)}</b> · <b style="color:var(--b)">B ${fmt(r40.b-r20.b)}</b></span>`:''}</div>`;
+  });
+  $('summary').innerHTML=s||'<span class="small muted">A results summary for each trial appears here after you record its 20-minute reading.</span>';
+  let lg='<span><i class="sw" style="background:var(--a)"></i>Bottle A · Air</span><span><i class="sw" style="background:var(--b)"></i>Bottle B · Air + CO₂</span>';
+  S.trials.forEach((tr,i)=>{if(Object.keys(tr.rows).length) lg+=`<span><i class="ls" style="border-top-style:${LBL[i]}"></i>${esc(trialName(i))}</span>`});
+  lg+='<span class="muted">Shaded = lamp off</span>';
+  $('legend').innerHTML=lg;
+}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c])}
+function css(v){return getComputedStyle($('chart')||document.documentElement).getPropertyValue(v).trim()}
+function drawChart(cv,c){
+  const ctx=cv.getContext('2d'),W=cv.width,H=cv.height;
+  const L=W*0.09,R=W*0.03,Tp=H*0.07,B=H*0.15;
+  ctx.setLineDash([]);ctx.clearRect(0,0,W,H);ctx.fillStyle=c.bg;ctx.fillRect(0,0,W,H);
+  let lo=20,hi=36,any=false;
+  S.trials.forEach(tr=>{for(const k in tr.rows){any=true;const r=tr.rows[k];hi=Math.max(hi,Math.ceil(r.b+1),Math.ceil(r.a+1));lo=Math.min(lo,Math.floor(r.a-1))}});
+  const step=(hi-lo)>24?4:2;
+  hi=lo+Math.ceil((hi-lo)/step)*step;
+  const x=t=>L+(t/40)*(W-L-R),y=v=>Tp+(1-(v-lo)/(hi-lo))*(H-Tp-B);
+  ctx.fillStyle=c.shade;ctx.fillRect(x(20),Tp,x(40)-x(20),H-Tp-B);
+  const fs=Math.round(W/52);
+  ctx.font=`${fs}px ${c.font}`;ctx.fillStyle=c.muted;ctx.textAlign='center';ctx.textBaseline='top';
+  ctx.fillText('Lamp on',(x(0)+x(20))/2,Tp+6);ctx.fillText('Lamp off',(x(20)+x(40))/2,Tp+6);
+  ctx.strokeStyle=c.grid;ctx.lineWidth=1;ctx.textAlign='right';ctx.textBaseline='middle';
+  for(let v=lo;v<=hi;v+=step){ctx.beginPath();ctx.moveTo(L,y(v));ctx.lineTo(W-R,y(v));ctx.stroke();ctx.fillStyle=c.muted;ctx.fillText(v,L-8,y(v))}
+  ctx.textAlign='center';ctx.textBaseline='top';
+  for(let t=0;t<=40;t+=4){ctx.beginPath();ctx.moveTo(x(t),Tp);ctx.lineTo(x(t),H-B);ctx.stroke();ctx.fillStyle=c.muted;ctx.fillText(t,x(t),H-B+8)}
+  ctx.strokeStyle=c.ink;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(L,Tp);ctx.lineTo(L,H-B);ctx.lineTo(W-R,H-B);ctx.stroke();
+  ctx.fillStyle=c.ink;ctx.fillText('Time (minutes)',(L+W-R)/2,H-B+fs+16);
+  ctx.save();ctx.translate(fs*0.9,(Tp+H-B)/2);ctx.rotate(-Math.PI/2);ctx.textBaseline='middle';ctx.fillText('Temperature (°C)',0,0);ctx.restore();
+  S.trials.forEach((tr,i)=>{
+    const pts=Object.keys(tr.rows).map(Number).sort((a,b)=>a-b);
+    [['a',c.a],['b',c.b]].forEach(([k,col])=>{
+      ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=W/280;ctx.lineJoin='round';
+      ctx.setLineDash(DASH[i].map(d=>d*W/900));
+      ctx.beginPath();pts.forEach((t,j)=>{const px=x(t),py=y(tr.rows[t][k]);j?ctx.lineTo(px,py):ctx.moveTo(px,py)});ctx.stroke();
+      ctx.setLineDash([]);
+      pts.forEach(t=>{ctx.beginPath();ctx.arc(x(t),y(tr.rows[t][k]),W/(i?260:190),0,7);ctx.fill()});
+    });
+  });
+  if(!any){ctx.fillStyle=c.muted;ctx.textAlign='center';ctx.textBaseline='middle';ctx.font=`${Math.round(fs*1.1)}px ${c.font}`;ctx.fillText('Your recorded readings will be graphed here',(L+W-R)/2,(Tp+H-B)/2)}
+}
+function liveColors(){return{bg:css('--surface2'),ink:css('--ink'),muted:css('--muted'),grid:css('--line'),a:css('--a'),b:css('--b'),shade:'rgba(110,140,160,.14)',font:'Atkinson Hyperlegible, system-ui, sans-serif'}}
+function renderChart(){const cv=$('chart');const w=Math.max(700,Math.round(cv.clientWidth*(window.devicePixelRatio||1)));cv.width=w;cv.height=Math.round(w*9/16);drawChart(cv,liveColors())}
+
+// ---------- questions + inputs ----------
+function buildQs(list,ol,start){
+  list.forEach((q,i)=>{
+    const li=document.createElement('li');
+    li.innerHTML=`<label for="${q.id}"><span class="n">${start+i}.</span> <span class="qt"></span></label>${q.h?'<span class="hint"></span>':''}<textarea id="${q.id}"></textarea>`;
+    li.querySelector('.qt').textContent=q.q;
+    if(q.h) li.querySelector('.hint').textContent='Hint: '+q.h;
+    ol.appendChild(li);
+  });
+}
+buildQs(QA,$('qsA'),1);buildQs(QB,$('qsB'),QA.length+1);buildQ2(QW,$('qsW'),'W');buildQ2(QM,$('qsM'),'C');
+const META=['sName','sPeriod','sDate','hyp'];
+if(!S.meta.sDate) S.meta.sDate=new Date().toLocaleDateString();
+META.forEach(id=>{const el=$(id);el.value=S.meta[id]||'';el.addEventListener('input',()=>{S.meta[id]=el.value;save()})});
+QUESTIONS.forEach(q=>{const el=$(q.id);el.value=S.ans[q.id]||'';el.addEventListener('input',()=>{S.ans[q.id]=el.value;save()})});
+QX.forEach(q=>{const el=$(q.id);if(!el)return;el.value=S.ans[q.id]||'';el.addEventListener('input',()=>{S.ans[q.id]=el.value;save()})});
+try{const sp=localStorage.getItem(KEY+'-speed');if(sp)$('speed').value=sp}catch(e){}
+$('speed').addEventListener('change',()=>{try{localStorage.setItem(KEY+'-speed',$('speed').value)}catch(e){}});
+
+// ---------- reset ----------
+$('resetBtn').addEventListener('click',()=>{$('resetConfirm').hidden=false;$('resetBtn').hidden=true});
+$('resetNo').addEventListener('click',()=>{$('resetConfirm').hidden=true;$('resetBtn').hidden=false});
+$('resetYes').addEventListener('click',()=>{
+  const keep={sName:S.meta.sName,sPeriod:S.meta.sPeriod};
+  S=fresh();S.meta=Object.assign({sDate:new Date().toLocaleDateString()},keep);anim=null;sceneKey='';planVar=null;planLvl=null;
+  META.forEach(id=>$(id).value=S.meta[id]||'');QUESTIONS.forEach(q=>$(q.id).value='');QX.forEach(q=>{const e=$(q.id);if(e)e.value=''});
+  $('resetConfirm').hidden=true;$('resetBtn').hidden=false;
+  save();renderAll();window.scrollTo({top:0,behavior:'smooth'});
+});
+
+// ---------- report ----------
+const plain=s=>String(s||'').replace(/CO₂/g,'CO2').replace(/[’‘]/g,"'").replace(/[“”]/g,'"').replace(/−/g,'-').replace(/→/g,'->').replace(/–/g,'-').replace(/—/g,'-');
+function reportText(){
+  let s=`GREENHOUSE IN A BOTTLE - LAB REPORT\nName: ${S.meta.sName||''}\nPeriod: ${S.meta.sPeriod||''}\nDate: ${S.meta.sDate||''}\n\n`;
+  S.trials.forEach((tr,i)=>{s+=`${trialName(i)} - ${condText(tr)}\nHypothesis: ${(i===0?S.meta.hyp:tr.hyp)||''}\n`});
+  s+='\nDATA (°C)\nTime  Lamp  T1-A  T1-B  T2-A  T2-B  T3-A  T3-B\n';
+  for(let t=0;t<=40;t+=2){s+=`${String(t).padEnd(6)}${(t===0?'-':t<=20?'On':'Off').padEnd(6)}`;S.trials.forEach(tr=>{const r=tr.rows[t];s+=(r?r.a.toFixed(1):'').padEnd(6)+(r?r.b.toFixed(1):'').padEnd(6)});s+='\n'}
+  s+=xText();s+='\nANALYSIS\n';
+  QUESTIONS.forEach((q,i)=>{s+=`\n${i+1}. ${q.q}\n${S.ans[q.id]||'(no answer)'}\n`});
+  return plain(s);
+}
+$('copyBtn').addEventListener('click',()=>{
+  const txt=reportText(),m=$('saveMsg');
+  const fallback=()=>{const ta=$('copyArea');ta.value=txt;ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}m.className='msg '+(ok?'good':'bad');m.textContent=ok?'Copied. Paste it into your assignment.':'Copy was blocked. Use the PDF button or a screenshot.'};
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(()=>{m.className='msg good';m.textContent='Copied. Paste it into your assignment.'},fallback)}else fallback();
+});
+let downloads=null;
+(async()=>{try{if(window.claude&&window.claude.use){downloads=await window.claude.use('downloads')}}catch(e){downloads=null}})();
+$('pdfBtn').addEventListener('click',async()=>{
+  const m=$('saveMsg');
+  if(!window.jspdf){m.className='msg bad';m.textContent='Saving isn’t available here. Take a screenshot instead.';return}
+  try{
+    const doc=buildPdf();
+    const nm=(S.meta.sName||'student').trim().replace(/[^A-Za-z0-9]+/g,'_')||'student';
+    const fn=`Greenhouse_Lab_${nm}.pdf`;
+    if(downloads) await downloads.save({filename:fn,data:doc.output('arraybuffer')});
+    else doc.save(fn);
+    m.className='msg good';m.textContent='Saved. Upload the PDF to your class page.';
+  }catch(e){m.className='msg bad';m.textContent=(e&&e.code==='declined')?'Save cancelled.':'Couldn’t save the file. Try again, or take a screenshot.'}
+});
+function buildPdf(){
+  const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:'pt',format:'letter'});
+  const M=50,W=612-2*M;let y=M;
+  const need=h=>{if(y+h>792-M){doc.addPage();y=M}};
+  const para=(txt,size=11,style='normal',gap=4)=>{doc.setFont('helvetica',style);doc.setFontSize(size);doc.splitTextToSize(plain(txt),W).forEach(l=>{need(size*1.3);doc.text(l,M,y+size);y+=size*1.3});y+=gap};
+  doc.setTextColor(20,30,40);
+  para('Greenhouse in a Bottle - Lab Report',18,'bold',2);
+  para(`Name: ${S.meta.sName||''}     Period: ${S.meta.sPeriod||''}     Date: ${S.meta.sDate||''}`,11,'normal',10);
+  para('Research question',12,'bold',0);para('How does adding CO2 to the air in a bottle change how much it warms and cools?',11,'normal',8);
+  S.trials.forEach((tr,i)=>{para(`${trialName(i)}: ${condText(tr)}`,11,'bold',0);para('Hypothesis: '+((i===0?S.meta.hyp:tr.hyp)||'(none written)'),10.5,'normal',6)});
+  y+=4;need(300);
+  doc.setFontSize(9);
+  const cx=[M,M+52,M+100,M+150,M+205,M+255,M+310,M+360];
+  doc.setFont('helvetica','bold');
+  ['Trial 1','','Trial 2','','Trial 3'].forEach((h,k)=>{if(h)doc.text(h,cx[2+k],y+9)});y+=12;
+  ['Time','Lamp','A °C','B °C','A °C','B °C','A °C','B °C'].forEach((h,k)=>doc.text(h.replace('°',''),cx[k],y+9));y+=13;
+  doc.setFont('helvetica','normal');
+  for(let t=0;t<=40;t+=2){need(12.5);
+    const row=[String(t),t===0?'-':t<=20?'On':'Off'];S.trials.forEach(tr=>{const r=tr.rows[t];row.push(r?r.a.toFixed(1):'',r?r.b.toFixed(1):'')});
+    row.forEach((v,k)=>doc.text(v,cx[k],y+9));y+=12.5}
+  y+=10;
+  S.trials.forEach((tr,i)=>{if(tr.rows[0]&&tr.rows[20]){const r0=tr.rows[0],r20=tr.rows[20];para(`${trialName(i)}: warming 0-20 min A ${fmt(r20.a-r0.a)}, B ${fmt(r20.b-r0.b)}; gap at 20 min ${fmt(r20.b-r20.a)}`,10,'normal',1)}});
+  const cv=document.createElement('canvas');cv.width=1100;cv.height=619;
+  drawChart(cv,{bg:'#ffffff',ink:'#15212a',muted:'#566571',grid:'#d5dde2',a:'#2471b3',b:'#cf4a22',shade:'rgba(110,140,160,.16)',font:'Helvetica, Arial, sans-serif'});
+  const gh=W*9/16;need(gh+30);y+=6;
+  doc.addImage(cv.toDataURL('image/jpeg',0.88),'JPEG',M,y,W,gh);y+=gh+14;
+  doc.setFontSize(9);doc.setTextColor(36,113,179);doc.text('Blue = Bottle A (air)',M,y);doc.setTextColor(207,74,34);doc.text('Red = Bottle B (air + CO2)',M+110,y);
+  doc.setTextColor(20,30,40);doc.text('Trial 1 solid, Trial 2 dashed, Trial 3 dotted. Shaded = lamp off.',M+245,y);y+=20;
+  doc.addPage();y=M;
+  xPdf(para);para('Analysis questions',14,'bold',6);
+  QUESTIONS.forEach((q,i)=>{if(i===QA.length) para('Part B - Comparing trials',12,'bold',4);if(i===0) para('Part A - Trial 1',12,'bold',4);para(`${i+1}. ${q.q}`,10.5,'bold',1);para(S.ans[q.id]||'(no answer)',10.5,'normal',9)});
+  return doc;
+}
+
+
+// ---------- hero: Earth from orbit, sunlight in, infrared out, CO2 catching some of it ----------
+const RM=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+const hc=$('heroCv'),hx=hc.getContext('2d');
+const EX=600,EY=1650,ER=1380,SUN={x:1085,y:66};
+const surfY=x=>EY-Math.sqrt(ER*ER-(x-EX)*(x-EX));
+const heroBg=document.createElement('canvas');heroBg.width=1200;heroBg.height=380;
+(function(){const x=heroBg.getContext('2d');
+  x.fillStyle='#02050b';x.fillRect(0,0,1200,380);
+  for(let k=0;k<170;k++){const r=rng(900+k),a=.25+rng(1100+k)*.75;x.fillStyle=`rgba(255,255,255,${a})`;x.beginPath();x.arc(rng(1000+k)*1200,rng(1050+k)*330,r<.9?.6:1.2,0,7);x.fill()}
+  // value noise for continents and clouds
+  const vn=(sx,sy,seed)=>{const h=(i,j)=>{const v=Math.sin(i*127.1+j*311.7+seed*74.7)*43758.5453;return v-Math.floor(v)};const i=Math.floor(sx),j=Math.floor(sy),fx=sx-i,fy=sy-j,u=fx*fx*(3-2*fx),w=fy*fy*(3-2*fy);
+    return (h(i,j)*(1-u)+h(i+1,j)*u)*(1-w)+(h(i,j+1)*(1-u)+h(i+1,j+1)*u)*w};
+  const LW=900,LH=100,land=document.createElement('canvas');land.width=LW;land.height=LH;const lx=land.getContext('2d'),im=lx.createImageData(LW,LH),d=im.data;
+  for(let j=0;j<LH;j++)for(let i=0;i<LW;i++){const X=i/LW*1200,Y=250+j/LH*130,n=vn(X/90,Y/40,3)*.65+vn(X/30,Y/14,7)*.35,c=vn(X/60,Y/9,11)*.6+vn(X/18,Y/6,13)*.4,q=(j*LW+i)*4;
+    let r=18,g=70,b=140;if(n>.56){const t=Math.min(1,(n-.56)*6);r=60+t*70;g=110+t*30;b=55+t*10}
+    if(c>.58){const t=Math.min(1,(c-.58)*4);r+= (240-r)*t;g+=(245-g)*t;b+=(250-b)*t}
+    d[q]=r;d[q+1]=g;d[q+2]=b;d[q+3]=255}
+  lx.putImageData(im,0,0);
+  x.save();x.beginPath();x.arc(EX,EY,ER,0,Math.PI*2);x.clip();
+  x.fillStyle='#0d3d78';x.fillRect(0,240,1200,140);x.drawImage(land,0,250,1200,130);
+  // night side (sun is up and to the right) and limb darkening
+  const ng=x.createLinearGradient(0,0,1200,0);ng.addColorStop(0,'rgba(0,4,12,.82)');ng.addColorStop(.45,'rgba(0,4,12,.25)');ng.addColorStop(1,'rgba(0,4,12,0)');x.fillStyle=ng;x.fillRect(0,240,1200,140);
+  const lg=x.createRadialGradient(EX,EY,ER-60,EX,EY,ER);lg.addColorStop(0,'rgba(0,0,0,0)');lg.addColorStop(1,'rgba(0,10,30,.45)');x.fillStyle=lg;x.fillRect(0,240,1200,140);
+  // city lights on the night side
+  for(let k=0;k<70;k++){const px=rng(1200+k)*480,py=surfY(px)+4+rng(1300+k)*60;if(py>378)continue;x.fillStyle=`rgba(255,200,120,${.3+rng(1400+k)*.5})`;x.fillRect(px,py,1.3,1.3)}
+  x.restore();
+  // atmosphere glow at the limb
+  const ag=x.createRadialGradient(EX,EY,ER-6,EX,EY,ER+70);ag.addColorStop(0,'rgba(120,190,255,.0)');ag.addColorStop(.1,'rgba(140,205,255,.85)');ag.addColorStop(.35,'rgba(90,150,240,.35)');ag.addColorStop(1,'rgba(60,110,220,0)');
+  x.save();x.beginPath();x.rect(0,0,1200,380);x.arc(EX,EY,ER-6,0,Math.PI*2,true);x.clip();x.fillStyle=ag;x.fillRect(0,0,1200,380);x.restore();
+  // sun
+  const sg=x.createRadialGradient(SUN.x,SUN.y,2,SUN.x,SUN.y,150);sg.addColorStop(0,'rgba(255,255,240,1)');sg.addColorStop(.08,'rgba(255,240,190,.95)');sg.addColorStop(.25,'rgba(255,200,110,.35)');sg.addColorStop(1,'rgba(255,170,80,0)');
+  x.fillStyle=sg;x.fillRect(SUN.x-160,0,320,240);
+  x.strokeStyle='rgba(255,235,190,.25)';x.lineWidth=1.5;[0,1,2,3].forEach(k=>{const a=k*Math.PI/4;x.beginPath();x.moveTo(SUN.x-Math.cos(a)*90,SUN.y-Math.sin(a)*90);x.lineTo(SUN.x+Math.cos(a)*90,SUN.y+Math.sin(a)*90);x.stroke()});
+})();
+let co2Lvl=1,mols=[],hP=[],escN=0,back=0,heat=.5,hVis=true,heroLite=false,hN=0,hSlow=0,hLast=performance.now();
+const NMOL=[10,32,70];
+function makeMols(){mols=[];for(let k=0;k<NMOL[co2Lvl];k++){const x=60+Math.random()*1100,h=10+Math.random()*58;mols.push({x,y:surfY(x)-h,g:0,r:Math.random()*6,hold:0})}}
+makeMols();
+document.querySelectorAll('.hctl button').forEach(b=>b.addEventListener('click',()=>{co2Lvl=+b.dataset.co2;document.querySelectorAll('.hctl button').forEach(o=>o.setAttribute('aria-pressed',String(o===b)));makeMols();escN=0;back=0}));
+try{new IntersectionObserver(es=>{hVis=es[0].isIntersecting;if(hVis)heroLoop()}).observe(hc)}catch(e){}
+function wave(x,p,len,amp,wl,col,lw){const L=Math.hypot(p.vx,p.vy)||1,ux=p.vx/L,uy=p.vy/L;x.strokeStyle=col;x.lineWidth=lw;x.beginPath();
+  for(let k=0;k<=12;k++){const s=-k/12*len,o=Math.sin((s+p.ph)/wl*Math.PI*2)*amp;const px=p.x+ux*s-uy*o,py=p.y+uy*s+ux*o;k?x.lineTo(px,py):x.moveTo(px,py)}x.stroke()}
+function emitIR(xx,yy,ang){hP.push({k:'ir',x:xx,y:yy,vx:Math.cos(ang)*120,vy:Math.sin(ang)*120,ph:Math.random()*20,life:0})}
+let spawnT=0;
+function heroLoop(){if(!hVis)return;const now=performance.now(),dt=Math.min(.1,(now-hLast)/1000),t0=now;hLast=now;const x=hx,still=RM||heroLite;
+  x.drawImage(heroBg,0,0);
+  // molecules
+  mols.forEach(m=>{if(m.g>0)m.g=Math.max(0,m.g-dt*1.6);if(m.hold>0){m.hold-=dt;if(m.hold<=0){const a=Math.random()*Math.PI*2;emitIR(m.x,m.y,a)}}
+    if(m.g>0){const gg=x.createRadialGradient(m.x,m.y,0,m.x,m.y,14);gg.addColorStop(0,`rgba(255,120,60,${.75*m.g})`);gg.addColorStop(1,'rgba(255,120,60,0)');x.fillStyle=gg;x.fillRect(m.x-14,m.y-14,28,28)}
+    x.save();x.translate(m.x,m.y);x.rotate(m.r);x.fillStyle='#e0453a';x.beginPath();x.arc(-3.6,0,1.9,0,7);x.arc(3.6,0,1.9,0,7);x.fill();x.fillStyle='#c9d2d8';x.beginPath();x.arc(0,0,2.3,0,7);x.fill();x.restore()});
+  if(!still){
+    spawnT-=dt;if(spawnT<=0&&hP.length<70){spawnT=.16;const tx=330+Math.random()*820,ty=surfY(tx),dx=tx-SUN.x,dy=ty-SUN.y,L=Math.hypot(dx,dy);hP.push({k:'sun',x:SUN.x,y:SUN.y,vx:dx/L*300,vy:dy/L*300,tx,ty,ph:0})}
+    for(let k=hP.length-1;k>=0;k--){const p=hP[k];p.x+=p.vx*dt;p.y+=p.vy*dt;p.ph+=dt*(p.k==='sun'?90:50);p.life=(p.life||0)+dt;
+      if(p.k==='sun'){if(p.y>=p.ty-1){hP.splice(k,1);const n=-Math.atan2(EY-p.ty,EX-p.tx);emitIR(p.tx,p.ty-2,-Math.PI/2+(Math.random()-.5)*1.3+(p.tx-EX)/ER);continue}
+        wave(x,p,26,2.2,6,'rgba(255,226,110,.95)',1.6)}
+      else{
+        if(p.y>surfY(p.x)&&p.life>.2){hP.splice(k,1);back++;continue}
+        if(p.y<-20||p.x<-20||p.x>1220){hP.splice(k,1);escN++;continue}
+        if(p.y>surfY(p.x)-80){for(const m of mols){if(m.hold<=0&&Math.abs(m.x-p.x)<13&&Math.abs(m.y-p.y)<13&&p.life>.15){m.g=1;m.hold=.25+Math.random()*.25;hP.splice(k,1);p.dead=1;break}}}
+        if(p.dead)continue;
+        wave(x,p,34,3.4,13,'rgba(255,92,60,.9)',1.8)}}
+    const tot=escN+back;if(tot>8){heat+=((back/tot)-heat)*Math.min(1,dt*.8)}
+    if(tot>400){escN*=.5;back*=.5}
+    $('heatBar').style.width=Math.round(Math.min(1,heat*1.4)*100)+'%';$('heatLbl').textContent='Heat sent back down: '+Math.round(heat*100)+'%';
+  }else{$('heatBar').style.width=[25,45,70][co2Lvl]+'%';$('heatLbl').textContent='More CO₂ sends more heat back down'}
+  if(!heroLite&&hN<120){hN++;if(performance.now()-t0>12||dt>.06)hSlow++;if(hN===120&&hSlow>40)heroLite=true}
+  if(!RM)setTimeout(()=>requestAnimationFrame(heroLoop),33)}
+
+// ---------- bench energy view: light in, infrared out, CO2 in bottle B catching it ----------
+const ec=$('energyCv'),ex=ec.getContext('2d');let EON=false,eP=[],eLast=0,eRaf=null,eSpawn=0,glow={};
+$('energyBtn').addEventListener('click',()=>{EON=!EON;const b=$('energyBtn');b.setAttribute('aria-pressed',String(EON));b.textContent=EON?'Hide energy':'Show energy';ec.hidden=!EON;eP=[];glow={};if(EON&&!eRaf){eLast=performance.now();eRaf=requestAnimationFrame(eLoop)}});
+function co2Dots(cx,tabs){const n=({1:13,2:26,4:46})[tabs]||26,out=[];for(let i=0;i<n;i++){const x=cx-38+rng(300+i)*76,y=150+rng(400+i)*125;if(y>168&&Math.abs(x-cx)<43)out.push({x,y,i})}return out}
+function inBody(p,cx){return Math.abs(p.x-cx)<45&&p.y>150&&p.y<315}
+function eLoop(now){eRaf=null;if(!EON){ex.clearRect(0,0,1280,720);return}
+  const dt=Math.min(.1,(now-eLast)/1000);eLast=now;const tr=T(),v=tr.vars,off=offFor(v.dist),C={A:320-off,B:320+off},x=ex;
+  x.setTransform(2,0,0,2,0,0);x.clearRect(0,0,640,360);
+  const dots=tr.f.co2?co2Dots(C.B,v.tabs):[];
+  const room=params(S.view).room;
+  eSpawn-=dt;
+  if(eSpawn<=0&&eP.length<90){eSpawn=.07;
+    if(lampOn(tr)){const rate=(v.watt/100)*Math.pow(40/v.dist,1.2);if(Math.random()<Math.min(1,rate*1.4)){['A','B'].forEach(k=>{const cx=C[k],tx=cx+(k==='A'?20:-20)+(Math.random()-.5)*50,ty=tr.f.water?296+Math.random()*16:300+Math.random()*12,sx=k==='A'?306:334,sy=164+(Math.random()-.5)*12,dx=tx-sx,dy=ty-sy,L=Math.hypot(dx,dy);eP.push({k:'vis',b:k,x:sx,y:sy,vx:dx/L*200,vy:dy/L*200,tx,ty,ph:0})})}}
+    // warm bottles give off infrared in proportion to how far above room temperature they are
+    if(tr.f.on)['A','B'].forEach(k=>{const e=rawTemp(S.view,k,tr.t)-room;if(Math.random()<Math.min(.9,e/10)){const cx=C[k],a=-Math.PI/2+(Math.random()-.5)*2.2;eP.push({k:'ir',b:k,x:cx+(Math.random()-.5)*60,y:308,vx:Math.cos(a)*70,vy:Math.sin(a)*70,ph:Math.random()*10,life:0,a:1})}})}
+  for(let k=eP.length-1;k>=0;k--){const p=eP[k],cx=C[p.b];p.x+=p.vx*dt;p.y+=p.vy*dt;p.ph+=dt*60;
+    if(p.k==='vis'){if((p.b==='A'&&p.x>=p.tx-1)||(p.b==='B'&&p.x<=p.tx+1)||p.y>=p.ty){eP.splice(k,1);const a=-Math.PI/2+(Math.random()-.5)*2;eP.push({k:'ir',b:p.b,x:p.tx,y:p.ty,vx:Math.cos(a)*70,vy:Math.sin(a)*70,ph:0,life:0,a:1});continue}
+      wave(x,p,16,1.6,5,'rgba(255,214,60,.95)',1.4);continue}
+    p.life+=dt;
+    if(p.out){p.a-=dt*1.8;if(p.a<=0){eP.splice(k,1);continue}}
+    else if(!inBody(p,cx)){p.out=1}
+    else if(p.b==='B'&&dots.length){for(const d of dots){if(Math.abs(d.x-p.x)<6&&Math.abs(d.y-p.y)<6&&p.life>.12){glow[d.i]=1;const a=Math.random()*Math.PI*2;p.vx=Math.cos(a)*70;p.vy=Math.sin(a)*70;p.life=0;break}}}
+    x.globalAlpha=Math.max(0,p.a);wave(x,p,22,2.6,10,'rgba(255,80,50,.95)',1.6);x.globalAlpha=1}
+  dots.forEach(d=>{const g=glow[d.i];if(g>0){glow[d.i]=Math.max(0,g-dt*2.5);const gg=x.createRadialGradient(d.x,d.y,0,d.x,d.y,9);gg.addColorStop(0,`rgba(255,140,60,${.85*g})`);gg.addColorStop(1,'rgba(255,140,60,0)');x.fillStyle=gg;x.fillRect(d.x-9,d.y-9,18,18)}});
+  // legend
+  // legend along the table edge, under the lamp
+  x.fillStyle='rgba(255,255,255,.92)';x.beginPath();if(x.roundRect)x.roundRect(196,322,248,34,7);else x.rect(196,322,248,34);x.fill();
+  x.font='600 9.5px "Atkinson Hyperlegible", sans-serif';x.textBaseline='middle';x.textAlign='left';
+  wave(x,{x:224,y:332,vx:1,vy:0,ph:0},20,1.5,5,'#e0a800',1.4);x.fillStyle='#15212a';x.fillText('Light',228,332);
+  wave(x,{x:300,y:332,vx:1,vy:0,ph:0},20,2.4,10,'#e5482c',1.5);x.fillStyle='#15212a';x.fillText('Infrared (heat)',304,332);
+  x.fillStyle='#ff8c3c';x.beginPath();x.arc(210,346,3.5,0,7);x.fill();x.fillStyle='#15212a';x.fillText('CO₂ catches infrared and sends it out again',220,346);
+  if(!tr.f.on){x.fillStyle='rgba(21,33,42,.75)';x.font='600 13px "Atkinson Hyperlegible", sans-serif';x.textAlign='center';x.fillText('Turn the lamp on to see energy move',320,140)}
+  setTimeout(()=>{if(EON)eRaf=requestAnimationFrame(eLoop)},33)}
+
+// ---------- render ----------
+function renderAll(){renderTabs();renderPlan();renderScene();renderSteps();renderRec();renderTable();renderChart()}
+window.addEventListener('resize',()=>renderChart());
+if(window.matchMedia) window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>renderChart());
+new MutationObserver(()=>renderChart()).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+S.trials.forEach(tr=>{if(canRun(tr)) tr.paused=true}); // resume manually after reload
+if(!unlocked(S.view)) S.view=0;
+renderAll();heroLoop();
+if(document.fonts&&document.fonts.ready) document.fonts.ready.then(renderChart);
+})();
+</script>
+
+
+<style>
+/* Next-to-fill guide: soft green wash that fades in and out on whatever the student should work on next. */
+.gd-need{animation:gdPulse 2.6s ease-in-out infinite}
+@keyframes gdPulse{0%,100%{box-shadow:inset 0 0 0 9999px rgba(255,41,190,0),0 0 0 2px rgba(255,41,190,.15),0 0 0 0 rgba(255,41,190,0)}50%{box-shadow:inset 0 0 0 9999px rgba(255,41,190,.16),0 0 0 2px rgba(255,41,190,.95),0 0 18px 3px rgba(255,41,190,.55)}}
+.gd-need-in{animation:gdIn 2.6s ease-in-out infinite}
+@keyframes gdIn{0%,100%{box-shadow:inset 0 0 0 9999px rgba(255,41,190,0),0 0 0 0 rgba(255,41,190,0)}50%{box-shadow:inset 0 0 0 9999px rgba(255,41,190,.26),0 0 0 3px rgba(255,41,190,.7),0 0 12px 2px rgba(255,41,190,.45)}}
+@media (prefers-reduced-motion:reduce){.gd-need{animation:none;box-shadow:inset 0 0 0 9999px rgba(255,41,190,.14),0 0 0 2px rgba(255,41,190,.7)}.gd-need-in{animation:none;box-shadow:inset 0 0 0 9999px rgba(255,41,190,.22)}}
+</style>
+<script>
+(function(){
+  const Q=(s,r)=>[...(r||document).querySelectorAll(s)];
+  const vis=e=>!!e&&e.getClientRects().length>0&&getComputedStyle(e).visibility!=='hidden';
+  const empty=e=>!String(e.value||'').trim();
+  const SEC='.checkpt,.idpick,.rq,.plan,.idrow,section,.card,.panel,header';
+  const box=e=>e.closest(SEC)||e.parentElement;
+  const NAME=/^(sName|sPeriod|name\d+)$/;
+  let saved=false;try{saved=localStorage.getItem('gd-saved:'+document.title)==='1'}catch(e){}
+  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#pdfBtn,#copyBtn');if(b){saved=true;try{localStorage.setItem('gd-saved:'+document.title,'1')}catch(_){}}setTimeout(run,40)},true);
+  document.addEventListener('input',()=>setTimeout(run,40),true);
+  document.addEventListener('change',()=>setTimeout(run,40),true);
+  const anchor=()=>document.querySelector('ol.steps, #tabs, .bench');
+  const before=(e,a)=>a&&(e.compareDocumentPosition(a)&Node.DOCUMENT_POSITION_FOLLOWING);
+  const names=()=>Q('input').filter(e=>NAME.test(e.id)&&vis(e)&&empty(e));
+  const answers=()=>Q('textarea,select').filter(e=>vis(e)&&!e.disabled&&!e.readOnly&&e.id!=='copyArea'&&e.getAttribute('aria-hidden')!=='true'&&!e.closest('.speed,.replay,.idrow,.plan,form.rec')&&empty(e));
+  const entries=()=>Q('input,select').filter(e=>{
+    if(!vis(e)||e.disabled||e.readOnly||NAME.test(e.id))return false;
+    if(e.type&&/range|checkbox|radio|hidden|button|submit/.test(e.type))return false;
+    if(e.closest('.speed,.replay,.idrow,.namelist,header,.idpick'))return false;
+    if(e.tagName==='SELECT'&&!e.closest('form.rec'))return false;
+    if(e.id==='sDate')return false;
+    return empty(e)||e.classList.contains('bad');});
+  function pick(){
+    const out={sec:[],inp:[]};
+    const a=anchor();
+    const started=Q('ol.steps li.done, .tab.done').length>0||Q('#pctIn').some(e=>!empty(e));
+    if(!started){
+      const n=names();if(n.length){out.sec.push(box(n[0]));return out}
+      const pre=answers().filter(e=>before(e,a)&&!e.closest('.checkpt'));
+      if(pre.length){out.sec.push(box(pre[0]));return out}
+    }
+    const plan=Q('form.plan').find(vis);if(plan){out.sec.push(plan);return out}
+    const en=entries();
+    const cur=Q('ol.steps li.cur').find(vis);
+    const ww=Q('.tab').length&&Q('.tab:not(.done)').length;
+    if(en.length||cur||ww){
+      if(cur)out.sec.push(cur);
+      if(ww&&!cur){const st=document.getElementById('station');if(st)out.sec.push(box(st))}
+      out.inp=en;return out}
+    const nx=document.getElementById('nextTrial');if(vis(nx)){out.inp.push(nx);return out}
+    const n=names();if(n.length){out.sec.push(box(n[0]));return out}
+    const rest=answers();if(rest.length){out.sec.push(box(rest[0]));return out}
+    if(!saved){const b=document.getElementById('pdfBtn');if(vis(b))out.sec.push(b.closest('.submitbox')||box(b))}
+    return out;
+  }
+  function sync(cls,list){const want=new Set(list.filter(Boolean));Q('.'+cls).forEach(e=>{if(!want.has(e))e.classList.remove(cls)});want.forEach(e=>{if(!e.classList.contains(cls))e.classList.add(cls)})}
+  function run(){try{const p=pick();sync('gd-need',p.sec);sync('gd-need-in',p.inp)}catch(e){}}
+  setInterval(run,700);
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(run,200));else setTimeout(run,200);
+})();
+</script>
+
+</body></html>
