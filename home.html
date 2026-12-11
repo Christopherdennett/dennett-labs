@@ -135,7 +135,7 @@ section{margin:46px 0}
 .sample{font-size:13px;color:var(--muted);margin-top:8px}
 
 /* class cards */
-.classes{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.classes{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px}
 .cls{position:relative;overflow:hidden;border-radius:16px;min-height:230px;padding:18px;display:flex;flex-direction:column;justify-content:flex-end;text-decoration:none;
   background:linear-gradient(180deg,transparent 20%,rgba(0,0,0,.75)),var(--g);border:1px solid var(--line);transition:transform .25s,box-shadow .25s}
 .cls:hover{transform:translateY(-6px) rotate(-.4deg);box-shadow:0 18px 30px rgba(0,0,0,.45)}
@@ -213,7 +213,7 @@ footer .sign{display:inline-block;background:linear-gradient(180deg,var(--signEd
     <div>
       <span class="plaque">Rigby High School · Science with Dennett</span>
       <h1 id="greet">Welcome to the Adventure, Scientists.</h1>
-      <div class="byline">Mr. Dennett · Biology · Bio 100 · Earth &amp; Space · Environmental Science</div>
+      <div class="byline">Mr. Dennett · Intro to Biology · Biology · Bio 100 · Earth &amp; Space · Environmental Science</div>
       <div class="heroBar">
         <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span id="today">Today</span></span>
         <span class="chip" id="wx"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 18h10a4 4 0 0 0 0-8 6 6 0 0 0-11.6 1.5A3.3 3.3 0 0 0 7 18z"/></svg><span>Checking Rigby weather…</span></span>
@@ -290,7 +290,8 @@ var SHEET_CSV_URL = "";                 // Published Google Sheet CSV link goes 
 var LAT = 43.6735, LON = -111.9149;     // Rigby, ID
 
 var COURSES = {
-  bio:   {name:"Biology",            grade:"10th grade",            c:"var(--bio)",   icon:"dna",   blurb:"Cells, genetics, evolution and the chemistry of life.", href:"https://sites.google.com/view/dennettscience/8th-grade-science"},
+  intro: {name:"Intro to Biology",   grade:"9th grade",            c:"#e9a15b",      icon:"dna",   blurb:"First look at life science: cells, traits and evolution.", href:"#"},
+  bio:   {name:"Biology A & B",      grade:"10th grade",            c:"var(--bio)",   icon:"dna",   blurb:"Cells, genetics, evolution and the chemistry of life.", href:"https://sites.google.com/view/dennettscience/8th-grade-science"},
   bio100:{name:"Bio 100",            grade:"Dual enrollment",       c:"var(--bio100)",icon:"micro", blurb:"College biology: the cell, energy, inheritance and evolution.", href:"https://sites.google.com/view/dennettscience/calendar"},
   es:    {name:"Earth & Space",      grade:"9th grade",             c:"var(--es)",    icon:"mtn",   blurb:"Rocks, water, weather, climate and our place in space.", href:"https://sites.google.com/view/dennettscience/earth-science-1"},
   env:   {name:"Environmental Science",grade:"Grades 11–12",        c:"var(--env)",   icon:"leaf",  blurb:"Ecosystems, resources and how people shape the planet.", href:"#"}
@@ -299,7 +300,7 @@ var GH = "https://sites.google.com/view/dennettscience/digital-labs/";
 var LABS = [
   {t:"Greenhouse in a Bottle", k:"es", e:"🌡️", d:"Trap heat in a bottle and see how greenhouse gases warm a planet.", u:GH+"greenhouse-in-a-bottle"},
   {t:"Where's the Water?", k:"es", e:"💧", d:"Track where Earth's water hides: oceans, ice, aquifers and air.", u:GH+"wheres-the-water"},
-  {t:"Natural Selection Simulator", k:"bio", e:"🦋", d:"Watch a population change as the environment picks survivors.", u:GH+"naturalselectionsimulator"},
+  {t:"Lava Field Survivors: Natural Selection", k:"intro", e:"🦅", d:"Hunt deer mice as a hawk on sand, then on fresh black lava. Watch fur color evolve.", u:"https://christopherdennett.github.io/dennett-labs/natural-selection.html"},
   {t:"Mystery Microbe: Fermentation Lab", k:"bio", e:"🦠", d:"Identify a mystery microbe from the gas it makes.", u:GH+"mystery-microbe-fermentation-lab"},
   {t:"Mega-Plate: Evolution of Antibiotic Resistance", k:"bio100", e:"🧫", d:"Watch bacteria evolve their way across a giant antibiotic plate.", u:GH+"mega-plate-evolution-of-antibiotic-resistance"},
   {t:"Diffusion and Osmosis Lab", k:"bio100", e:"🧪", d:"Model how particles and water cross a membrane.", u:GH+"diffusion-and-osmosis-lab"},
@@ -317,6 +318,10 @@ var SAMPLE = {
     ["Wed","12/16",[["📖","Diffusion and osmosis notes"],["✏️","Osmosis practice","Thu 12/17"]]],
     ["Thu","12/17",[["🥔","Diffusion & Potato Design Lab","Fri 12/18"]]],
     ["Fri","12/18",[["🎮","Review game"],["📝","Cell transport quiz"]]]]},
+  intro: {unit:"Unit: Evolution", days:[
+    ["Mon","",[["📖","What is natural selection?"]]],
+    ["Wed","",[["🦅","Lava Field Survivors lab","Fri"]]],
+    ["Fri","",[["📝","Evolution check-in"]]]]},
   bio100:{unit:"Unit: Membranes & Transport", days:[
     ["Mon","12/14",[["📖","Lecture: membrane transport"]]],
     ["Wed","12/16",[["🧪","Diffusion and Osmosis Lab","Fri 12/18"]]],
@@ -452,7 +457,7 @@ function parseCSV(t){var rows=[],r=[],f="",q=false;for(var i=0;i<t.length;i++){v
   else if(c=='"')q=true;else if(c==","){r.push(f);f=""}else if(c=="\n"){r.push(f);rows.push(r);r=[];f=""}else if(c!="\r")f+=c}
   if(f||r.length){r.push(f);rows.push(r)}return rows}
 if(SHEET_CSV_URL){fetch(SHEET_CSV_URL).then(function(r){return r.text()}).then(function(t){
-  var rows=parseCSV(t).slice(1),map={bio:"bio",biology:"bio","bio 100":"bio100",bio100:"bio100","earth & space":"es","earth and space":"es",environmental:"env","environmental science":"env"},np={};
+  var rows=parseCSV(t).slice(1),map={intro:"intro","intro to biology":"intro","intro biology":"intro",bio:"bio",biology:"bio","biology a":"bio","biology b":"bio","biology a & b":"bio","bio 100":"bio100",bio100:"bio100","earth & space":"es","earth and space":"es",environmental:"env","environmental science":"env"},np={};
   var DN=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
   rows.forEach(function(r){var k=map[(r[0]||"").trim().toLowerCase()];if(!k||!r[2])return;
     np[k]=np[k]||{unit:"",days:[]};if(r[6])np[k].unit=r[6];
@@ -462,7 +467,7 @@ if(SHEET_CSV_URL){fetch(SHEET_CSV_URL).then(function(r){return r.text()}).then(f
   plan=np;fromSheet=true;showWeek(startTab)}).catch(function(){})}
 
 /* ===== Class cards ===== */
-var GRAD={bio:"linear-gradient(135deg,#2f5a3f,#7fb685)",bio100:"linear-gradient(135deg,#27465e,#8fb9d9)",es:"linear-gradient(135deg,#5a4126,#c9a46a)",env:"linear-gradient(135deg,#3d5223,#a3c46b)"};
+var GRAD={intro:"linear-gradient(135deg,#5a2f14,#e9a15b)",bio:"linear-gradient(135deg,#2f5a3f,#7fb685)",bio100:"linear-gradient(135deg,#27465e,#8fb9d9)",es:"linear-gradient(135deg,#5a4126,#c9a46a)",env:"linear-gradient(135deg,#3d5223,#a3c46b)"};
 var cls=document.getElementById("classes");
 Object.keys(COURSES).forEach(function(k,i){var c=COURSES[k],a=document.createElement("a");a.className="cls";a.href=c.href;a.target="_top";
   a.style.setProperty("--g",GRAD[k]);
