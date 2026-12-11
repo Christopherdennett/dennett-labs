@@ -1,0 +1,494 @@
+<!doctype html>
+<html lang="en">
+<head>
+<script src="student-save.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lava Field Survivors</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root{color-scheme:dark;--ink:#f3ede6;--muted:#bdb2a6;--bg:#0f0c0b;--ember:#ff7a2f;--ok:#7ee0a0;--bad:#ff9a7a;
+  --display:"Archivo Black",Impact,sans-serif;--body:"Atkinson Hyperlegible",Verdana,sans-serif;--mono:"JetBrains Mono",ui-monospace,monospace}
+@media (prefers-color-scheme: light){:root:not([data-theme="light"]){color-scheme:dark}}
+:root[data-theme="dark"]{color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 var(--body);overflow-x:hidden}
+main{max-width:980px;margin:0 auto;padding:0 16px 60px}
+h1,h2,h3{font-family:var(--display);font-weight:400;letter-spacing:.01em;margin:0}
+button,input,select,textarea{font:inherit}
+.small{font-size:.86rem;color:var(--muted)}
+
+/* ---------- HERO ---------- */
+.hero{position:relative;overflow:hidden;min-height:400px;isolation:isolate;border-bottom:3px solid #3a1d0e;
+  background:radial-gradient(120% 80% at 70% 120%,#4a1a08 0%,#1d0f0a 40%,#0b0908 75%)}
+.hero .sky{position:absolute;inset:0;z-index:-4;background:linear-gradient(180deg,#1b2433 0%,#3b2a2a 45%,#6b3416 70%,transparent 100%);opacity:.85}
+.hero .sun{position:absolute;right:12%;top:24%;width:120px;height:120px;border-radius:50%;z-index:-3;
+  background:radial-gradient(circle,#ffd7a0 0%,#ff8a3d 45%,rgba(255,90,20,0) 70%);filter:blur(1px);animation:sunPulse 6s ease-in-out infinite}
+@keyframes sunPulse{50%{transform:scale(1.08);opacity:.85}}
+.hero svg.flow{position:absolute;left:0;right:0;bottom:0;width:100%;height:62%;z-index:-2}
+.crack{fill:none;stroke:#ff6a1a;stroke-width:3;stroke-linecap:round;filter:drop-shadow(0 0 6px #ff5a10);stroke-dasharray:14 10;animation:lavaFlow 3s linear infinite}
+.crack.b{stroke:#ffb347;stroke-width:1.6;animation-duration:2.2s}
+@keyframes lavaFlow{to{stroke-dashoffset:-48}}
+.hawk{position:absolute;left:50%;top:40%;width:0;height:0;z-index:-1;animation:circle 14s linear infinite}
+.hawk svg{position:absolute;left:150px;top:-14px;width:70px;transform:rotate(90deg);animation:flap 1.2s ease-in-out infinite;opacity:.92}
+@keyframes circle{to{transform:rotate(360deg)}}
+@keyframes flap{50%{transform:rotate(90deg) scaleX(.82)}}
+.ash{position:absolute;width:3px;height:3px;border-radius:50%;background:#ffcf9e;opacity:0;z-index:-1;animation:ash linear infinite}
+@keyframes ash{0%{opacity:0;transform:translate(0,0)}15%{opacity:.8}100%{opacity:0;transform:translate(60px,-260px)}}
+.heroIn{max-width:980px;margin:0 auto;padding:46px 16px 70px}
+.course{font:500 .8rem/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:#ffc58a}
+.hero h1{font-size:clamp(2.4rem,7vw,4.6rem);line-height:.98;margin:14px 0 10px;color:#fff;text-shadow:0 4px 0 #3a1406,0 0 30px rgba(255,110,30,.45)}
+.hero h1 span{display:block;color:var(--ember)}
+.hero p.lede{max-width:560px;color:#eadfd4;margin:0 0 16px}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.45);border-radius:999px;padding:6px 14px;font-size:.9rem}
+.chip.kit{background:#2dd4bf;border-color:#2dd4bf;color:#062a26;font-weight:700}
+
+/* ---------- Section cards ---------- */
+.card{--c:#38bdf8;margin-top:26px;border:2px solid var(--c);border-radius:18px;padding:20px 20px 22px;
+  background:color-mix(in srgb,var(--c) 13%,#0b0908);color:var(--ink)}
+.card>h2{font-size:1.45rem;color:#fff;display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.card>h2 .n{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--c);color:#111;font-size:1rem}
+.card .line{border-top:1px solid color-mix(in srgb,var(--c) 40%,transparent);margin:14px 0}
+#secId{--c:#38bdf8}#secWarm{--c:#f59e0b}#secBg{--c:#a78bfa}#secBench{--c:#fb923c}#secData{--c:#84cc16}#secQ{--c:#2dd4bf}#secTurn{--c:#facc15}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid3{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px}
+label.f{display:block;font-weight:700;margin-bottom:4px}
+input[type=text],input[type=number],select,textarea{width:100%;border-radius:10px;border:1px solid color-mix(in srgb,var(--c) 50%,#555);background:#120f0e;color:var(--ink);padding:9px 11px}
+textarea{min-height:84px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:3px solid color-mix(in srgb,var(--c) 70%,#fff);outline-offset:1px}
+.stds{font-size:.88rem;color:#cfe8f7;margin-top:10px}
+button{cursor:pointer;border:0;border-radius:999px;padding:10px 18px;font-weight:700;background:var(--c,#fb923c);color:#130b05;
+  box-shadow:0 4px 0 rgba(0,0,0,.45);transition:transform .12s,box-shadow .12s}
+button:hover{transform:translateY(-2px);box-shadow:0 6px 0 rgba(0,0,0,.45)}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.45)}
+button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+button.ghost{background:transparent;color:var(--ink);border:1px solid #6b5f55;box-shadow:none}
+.q{padding:12px;border-radius:12px;background:rgba(0,0,0,.25);margin:10px 0}
+.q p{margin:0 0 8px;font-weight:700}
+.opts{display:grid;gap:6px}
+.opts label{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:10px;border:1px solid #4a3f37;cursor:pointer}
+.opts label:has(input:checked){border-color:var(--c);background:color-mix(in srgb,var(--c) 18%,transparent)}
+.opts input{margin-top:4px;accent-color:var(--c)}
+.fb{font-size:.9rem;margin-top:6px}.fb.good{color:var(--ok)}.fb.bad{color:var(--bad)}
+details{border:1px solid #4d3f68;border-radius:12px;padding:10px 14px;margin:8px 0;background:rgba(0,0,0,.22)}
+details summary{cursor:pointer;font-weight:700}
+.vist{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:8px}
+.vist div{border-radius:12px;padding:10px;background:rgba(0,0,0,.3);border:1px solid #4d3f68;text-align:center}
+.vist b{display:block;font-family:var(--display);font-size:1.6rem;color:#c9b8ff}
+.starter{font-size:.85rem;color:#a7f3e6;font-style:italic;margin:2px 0 6px}
+
+/* ---------- Bench ---------- */
+ol.steps{list-style:none;padding:0;margin:0 0 14px;display:grid;gap:6px;counter-reset:s}
+ol.steps li{counter-increment:s;display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:10px;color:var(--muted)}
+ol.steps li::before{content:counter(s);flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;border:2px solid #6b5f55;font-weight:700;font-size:.85rem}
+ol.steps li.cur{color:#fff;background:rgba(251,146,60,.14)}
+ol.steps li.cur::before{border-color:var(--c);color:var(--c)}
+ol.steps li.done::before{content:"✓";background:var(--ok);border-color:var(--ok);color:#06210f}
+.stage{position:relative;border-radius:14px;overflow:hidden;border:2px solid #3b2a20;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.stage canvas{display:block;width:100%;height:auto;cursor:crosshair}
+.hud{position:absolute;left:10px;right:10px;top:10px;display:flex;justify-content:space-between;gap:8px;pointer-events:none;flex-wrap:wrap}
+.hud span{background:rgba(0,0,0,.62);border-radius:999px;padding:5px 12px;font:500 .85rem var(--mono)}
+.overlay{position:absolute;inset:0;display:grid;place-items:center;background:rgba(10,7,6,.62);text-align:center;padding:16px}
+.overlay[hidden]{display:none}
+.overlay .box{max-width:440px}
+.overlay h3{font-size:1.5rem;margin-bottom:6px;color:#fff}
+.controls{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;align-items:center}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:.9rem}
+.legend i{display:inline-block;width:16px;height:16px;border-radius:50%;vertical-align:-3px;margin-right:6px;border:1px solid #8a7d72}
+.pop{display:flex;gap:2px;height:18px;border-radius:6px;overflow:hidden;margin-top:8px}
+.pop div{transition:flex-grow .8s}
+
+/* ---------- Data ---------- */
+.tblWrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:.92rem}
+th,td{border:1px solid #3e4a2a;padding:6px 8px;text-align:center}
+th{background:rgba(132,204,22,.15)}
+td input{width:78px;text-align:center;padding:5px}
+td input.good{border-color:var(--ok)}td input.bad{border-color:var(--bad)}
+.graphBox{margin-top:14px;background:#0c0a08;border:1px solid #3e4a2a;border-radius:12px;padding:8px}
+.graphBox canvas{width:100%;height:auto;display:block}
+
+/* ---------- Turn-in ---------- */
+.msg{margin-top:10px;font-weight:700}.msg.good{color:var(--ok)}.msg.bad{color:var(--bad)}
+
+/* next-to-fill guide: neon pink, used ONLY here */
+.gd-need{animation:gdPulse 2.6s ease-in-out infinite}
+@keyframes gdPulse{0%,100%{box-shadow:0 0 0 2px rgba(255,41,190,.15),0 0 0 0 rgba(255,41,190,0)}50%{box-shadow:0 0 0 3px rgba(255,41,190,.95),0 0 22px 4px rgba(255,41,190,.55)}}
+.gd-in{animation:gdIn 2.6s ease-in-out infinite}
+@keyframes gdIn{0%,100%{box-shadow:0 0 0 0 rgba(255,41,190,0)}50%{box-shadow:0 0 0 3px rgba(255,41,190,.8),0 0 12px 2px rgba(255,41,190,.5)}}
+
+@media (max-width:700px){.grid2,.grid3{grid-template-columns:1fr}.vist{grid-template-columns:repeat(2,1fr)}.hawk svg{left:90px}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="sky"></div><div class="sun"></div>
+  <svg class="flow" viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 120 L80 100 L150 130 L260 90 L340 120 L430 80 L520 115 L610 95 L700 125 L800 90 L880 110 L1000 85 V300 H0Z" fill="#1a1412"/>
+    <path d="M0 190 L120 170 L230 200 L360 160 L470 195 L590 170 L720 205 L850 175 L1000 195 V300 H0Z" fill="#0e0b0a"/>
+    <path class="crack" d="M40 240 C140 220 180 260 280 235 S460 210 560 245 S760 260 960 230"/>
+    <path class="crack b" d="M120 275 C220 262 300 285 420 268 S620 250 720 278 S880 290 990 270"/>
+    <path class="crack b" d="M300 205 C340 215 380 200 420 210"/>
+  </svg>
+  <div class="hawk" aria-hidden="true"><svg viewBox="0 0 100 40"><path fill="#120c09" d="M50 18 C40 8 22 4 0 10 C18 14 30 20 42 24 L46 34 L50 30 L54 34 L58 24 C70 20 82 14 100 10 C78 4 60 8 50 18Z"/></svg></div>
+  <div id="ash"></div>
+  <div class="heroIn">
+    <div class="course">Intro to Biology · 9th grade · Evolution digital lab</div>
+    <h1>Lava Field <span>Survivors</span></h1>
+    <p class="lede">You are a red-tailed hawk hunting deer mice on the Snake River Plain. Hunt on pale sand, then watch what happens when a fresh lava flow turns the ground black.</p>
+    <div class="chips"><span class="chip kit" id="kitChip">Kit #—</span><span class="chip">30 mice · 6 generations</span><span class="chip">Sand → Basalt</span></div>
+  </div>
+</header>
+
+<main>
+
+<!-- 1 Student info -->
+<section class="card" id="secId">
+  <h2><span class="n">1</span>Student information</h2>
+  <div class="grid3">
+    <div><label class="f" for="sName">Name</label><input type="text" id="sName" placeholder="First and last name" autocomplete="off"></div>
+    <div><label class="f" for="sPeriod">Class period</label><input type="text" id="sPeriod" placeholder="e.g. 3rd" autocomplete="off"></div>
+    <div><label class="f" for="sDate">Date</label><input type="text" id="sDate" readonly></div>
+  </div>
+  <div class="stds"><b>Idaho standards:</b> HS-LS-4.2 · HS-LS-4.3 · HS-LS-4.4 | DCI LS4.B: Natural Selection; LS4.C: Adaptation | SEP: Analyzing and Interpreting Data | CCC: Cause and Effect</div>
+</section>
+
+<!-- 2 Warm-up -->
+<section class="card" id="secWarm">
+  <h2><span class="n">2</span>Warm-up: what you already know</h2>
+  <div id="warm"></div>
+</section>
+
+<!-- 3 Background -->
+<section class="card" id="secBg">
+  <h2><span class="n">3</span>Before you start</h2>
+  <details open><summary>The real mice of the lava fields</summary>
+    <p>Deer mice live all over eastern Idaho, from pale sagebrush sand to the black basalt of Craters of the Moon. Fur color is <b>inherited</b>: mice pass their fur color genes to their babies. In any population, some mice are light, some tan and some dark. That difference is called <b>variation</b>.</p>
+    <p>Hawks hunt by sight. A mouse that stands out against the ground gets caught more often. The mice that survive are the ones that get to have babies.</p>
+  </details>
+  <details><summary>Natural selection needs four things: V.I.S.T.</summary>
+    <div class="vist">
+      <div><b>V</b>Variation<br><span class="small">Individuals are different</span></div>
+      <div><b>I</b>Inheritance<br><span class="small">Traits pass to offspring</span></div>
+      <div><b>S</b>Selection<br><span class="small">Some survive and reproduce more</span></div>
+      <div><b>T</b>Time<br><span class="small">Changes add up over generations</span></div>
+    </div>
+  </details>
+  <details><summary>How the simulation works</summary>
+    <ul>
+      <li>Each hunt lasts <b>15 seconds</b>. Tap mice to catch them. Hawks eat <b>half</b> the population (15 mice) each generation.</li>
+      <li>If time runs out, the other hawks in the area finish the hunt. They also hunt by sight.</li>
+      <li>The survivors have babies until the population is back to 30. Babies get their parent's fur color. Once in a while, a baby's fur is a little lighter or darker (a <b>mutation</b>).</li>
+      <li>Hunt hard and honestly. Grab the first mouse you see, just like a real hawk.</li>
+    </ul>
+  </details>
+  <div class="q" style="margin-top:12px"><p>Research question</p>How does the color of the ground affect which fur colors become common in a mouse population over several generations?</div>
+  <div class="q" id="predBox">
+    <p>Prediction: after 3 generations on <u>pale sand</u>, which fur color will be most common?</p>
+    <div class="opts" id="predOpts"></div>
+    <label class="f" for="predWhy" style="margin-top:10px">Why do you think so?</label>
+    <div class="starter">Starter: "I predict ___ fur will be most common because hawks…"</div>
+    <textarea id="predWhy"></textarea>
+  </div>
+</section>
+
+<!-- 4 Bench -->
+<section class="card" id="secBench">
+  <h2><span class="n">4</span>The hunt</h2>
+  <ol class="steps" id="steps">
+    <li data-s="pred">Make your prediction in section 3.</li>
+    <li data-s="sand">Hunt on pale sand for 3 generations.</li>
+    <li data-s="lava">A lava flow covers the field. Watch it happen.</li>
+    <li data-s="basalt">Hunt on black basalt for 3 more generations.</li>
+  </ol>
+  <div class="stage" id="stage">
+    <canvas id="cv" width="900" height="520" aria-label="Hunting field with mice"></canvas>
+    <div class="hud"><span id="hudGen">Generation 0</span><span id="hudTime">15.0 s</span><span id="hudCaught">Caught 0/15</span></div>
+    <div class="overlay" id="ov"><div class="box"><h3 id="ovT">Ready, hawk?</h3><p id="ovP">Make your prediction first. Then start the hunt.</p><button id="ovBtn" type="button" disabled>Start hunt</button></div></div>
+  </div>
+  <div class="controls">
+    <button class="ghost" id="autoBtn" type="button" disabled>Let the hawks hunt for me</button>
+    <span class="small">Use this only if you can't tap the screen.</span>
+  </div>
+  <div class="legend"><span><i style="background:#ece0c6"></i>Light fur</span><span><i style="background:#a5845a"></i>Tan fur</span><span><i style="background:#3b2f2a"></i>Dark fur</span></div>
+  <div class="pop" id="popBar" aria-label="Current population makeup"></div>
+</section>
+
+<!-- 5 Data -->
+<section class="card" id="secData">
+  <h2><span class="n">5</span>Data</h2>
+  <p class="small">The mouse counts fill in as you hunt. Calculate the <b>percent light</b> and <b>percent dark</b> for each generation: count ÷ 30 × 100, rounded to a whole number.</p>
+  <div class="tblWrap"><table>
+    <thead><tr><th>Gen</th><th>Ground</th><th>Light</th><th>Tan</th><th>Dark</th><th>% Light</th><th>% Dark</th></tr></thead>
+    <tbody id="tb"></tbody>
+  </table></div>
+  <div class="graphBox"><canvas id="gr" width="900" height="420" aria-label="Graph of fur color percent by generation"></canvas></div>
+  <p class="small" id="grNote">The graph appears when your percents are correct.</p>
+</section>
+
+<!-- 6 Analysis -->
+<section class="card" id="secQ">
+  <h2><span class="n">6</span>Analysis</h2>
+  <div id="qa"></div>
+  <div class="q">
+    <p>Match each part of V.I.S.T. to what happened in this lab.</p>
+    <div class="grid2" id="vistM"></div>
+  </div>
+  <div class="q">
+    <p>Claim · Evidence · Reasoning</p>
+    <p class="small" style="font-weight:400">Question: Why did the fur colors in the mouse population change after the lava flow?</p>
+    <label class="f" for="cerC">Claim</label><div class="starter">"The population changed because…"</div><textarea id="cerC"></textarea>
+    <label class="f" for="cerE">Evidence (use numbers from your data table)</label><div class="starter">"On the sand, dark mice went from __% to __%. After the lava, …"</div><textarea id="cerE"></textarea>
+    <label class="f" for="cerR">Reasoning (connect your evidence to natural selection)</label><div class="starter">"This shows natural selection because mice that blended in…"</div><textarea id="cerR"></textarea>
+  </div>
+  <div class="q">
+    <p>Extension (optional): Suppose every mouse had been light when the lava came. What would happen to the population? Explain using the word <i>variation</i>.</p>
+    <textarea id="ext"></textarea>
+  </div>
+</section>
+
+<!-- 7 Turn-in -->
+<section class="card" id="secTurn">
+  <h2><span class="n">7</span>Turn in</h2>
+  <p>Save your work as a PDF and upload it to Schoology.</p>
+  <div class="controls"><button id="pdfBtn" type="button">Save PDF</button><button class="ghost" id="resetBtn" type="button">Start over</button></div>
+  <div id="resetConfirm" hidden class="q"><p>Erase everything and get a new kit?</p><button id="resetYes" type="button">Yes, start over</button> <button class="ghost" id="resetNo" type="button">Cancel</button></div>
+  <div class="msg" id="msg"></div>
+</section>
+</main>
+
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+var KEY="ns-lava-v1";
+var POP=30, EAT=15, HUNT=15, GENS=3;
+var COLORS={L:"#ece0c6",T:"#a5845a",D:"#3b2f2a"}, NAMES={L:"Light",T:"Tan",D:"Dark"};
+
+/* ---------- state ---------- */
+function fresh(){var seed=(Math.random()*1e9)>>>0;return{seed:seed,kit:100+seed%900,meta:{sName:"",sPeriod:""},warm:{},pred:"",predWhy:"",
+  phase:"pred",gens:[],mice:null,ans:{},vist:{},cer:{c:"",e:"",r:""},ext:"",pct:{}}}
+var S=fresh();
+try{var raw=localStorage.getItem(KEY);if(raw){var o=JSON.parse(raw);if(o&&o.seed)S=Object.assign(fresh(),o)}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function rng(seed){var s=seed>>>0;return function(){s=(s+0x6D2B79F5)>>>0;var t=s;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}}
+var R=rng(S.seed+S.gens.length*7919);
+$("kitChip").textContent="Kit #"+S.kit;
+
+/* ---------- hero ash ---------- */
+for(var i=0;i<22;i++){var a=document.createElement("span");a.className="ash";a.style.left=(Math.random()*100)+"%";a.style.top=(55+Math.random()*45)+"%";
+  a.style.animationDuration=(5+Math.random()*6)+"s";a.style.animationDelay=(-Math.random()*8)+"s";$("ash").appendChild(a)}
+
+/* ---------- student info ---------- */
+var today=new Date().toLocaleDateString("en-US");$("sDate").value=today;
+["sName","sPeriod"].forEach(function(k){var el=$(k);el.value=S.meta[k]||"";el.addEventListener("input",function(){S.meta[k]=el.value;save();guide()})});
+setTimeout(function(){if(!S.meta.sName&&$("sName").value){S.meta.sName=$("sName").value;save();guide()}},800);
+
+/* ---------- warm-up ---------- */
+var WARM=[
+ {k:"w1",q:"Baby mice usually look like their parents. Why?",o:["They copy how their parents act","Traits are passed from parents to offspring","They eat the same food","Babies choose what they look like"],a:1,why:"Traits like fur color are inherited from parents."},
+ {k:"w2",q:"In a snowy field, which rabbit is most likely to survive a hungry fox?",o:["A brown rabbit","A black rabbit","A white rabbit","They all survive equally"],a:2,why:"A white rabbit blends in with snow, so it is harder to see."},
+ {k:"w3",q:"A population has genetic variation. That means…",o:["Every individual is exactly the same","Individuals have different versions of traits","The population is getting smaller","All the mice are related"],a:1,why:"Variation means individuals differ in their traits."}];
+function mcq(host,list,store,check){list.forEach(function(it){var d=document.createElement("div");d.className="q";d.id="q_"+it.k;
+  d.innerHTML="<p>"+it.q+"</p><div class='opts'>"+it.o.map(function(t,j){return"<label><input type='radio' name='"+it.k+"' value='"+j+"'"+(store[it.k]==j?" checked":"")+"><span>"+t+"</span></label>"}).join("")+"</div><div class='fb'></div>";
+  host.appendChild(d);
+  d.addEventListener("change",function(e){store[it.k]=+e.target.value;save();showFb(d,it,store,check);guide()});showFb(d,it,store,check)})}
+function showFb(d,it,store,check){var fb=d.querySelector(".fb");if(store[it.k]==null||!check){fb.textContent="";return}
+  var ok=store[it.k]===it.a;fb.className="fb "+(ok?"good":"bad");fb.textContent=ok?"✓ "+it.why:"Not quite. Think again and try another answer."}
+mcq($("warm"),WARM,S.warm,true);
+
+/* ---------- prediction ---------- */
+$("predOpts").innerHTML=["L","T","D"].map(function(c){return"<label><input type='radio' name='pred' value='"+c+"'"+(S.pred===c?" checked":"")+"><span><i style='display:inline-block;width:14px;height:14px;border-radius:50%;background:"+COLORS[c]+";border:1px solid #000;vertical-align:-2px;margin-right:6px'></i>"+NAMES[c]+" fur</span></label>"}).join("");
+$("predOpts").addEventListener("change",function(e){S.pred=e.target.value;save();updateBench();guide()});
+$("predWhy").value=S.predWhy;$("predWhy").addEventListener("input",function(){S.predWhy=this.value;save();updateBench();guide()});
+
+/* ---------- field drawing ---------- */
+var cv=$("cv"),cx=cv.getContext("2d"),W=cv.width,H=cv.height;
+var ground=null;
+function makeGround(type){var c=document.createElement("canvas");c.width=W;c.height=H;var g=c.getContext("2d"),r=rng(S.seed+(type==="basalt"?99:7));
+  if(type==="sand"){var grd=g.createLinearGradient(0,0,0,H);grd.addColorStop(0,"#e3d2ae");grd.addColorStop(1,"#d4bf95");g.fillStyle=grd;g.fillRect(0,0,W,H);
+    for(var i=0;i<5200;i++){var s=r();g.fillStyle=s<.45?"rgba(160,130,90,.35)":s<.8?"rgba(250,240,220,.55)":"rgba(120,100,70,.4)";g.fillRect(r()*W,r()*H,1+r()*2.2,1+r()*2.2)}
+    for(var j=0;j<14;j++){var x=r()*W,y=r()*H;g.strokeStyle="rgba(110,120,80,.55)";g.lineWidth=2;for(var k=0;k<9;k++){g.beginPath();g.moveTo(x,y);g.lineTo(x+(r()-.5)*40,y-10-r()*22);g.stroke()}}
+  }else{g.fillStyle="#272120";g.fillRect(0,0,W,H);
+    for(var i2=0;i2<60;i2++){g.fillStyle="rgba("+(30+r()*25|0)+","+(26+r()*18|0)+","+(24+r()*16|0)+",.9)";g.beginPath();g.ellipse(r()*W,r()*H,30+r()*90,18+r()*50,r()*3,0,7);g.fill()}
+    for(var i3=0;i3<2600;i3++){var s2=r();g.fillStyle=s2<.6?"rgba(0,0,0,.45)":"rgba(90,80,75,.45)";g.beginPath();g.arc(r()*W,r()*H,.6+r()*2.4,0,7);g.fill()}
+    g.strokeStyle="rgba(10,8,8,.8)";g.lineWidth=2;for(var j2=0;j2<18;j2++){var x2=r()*W,y2=r()*H;g.beginPath();g.moveTo(x2,y2);for(var k2=0;k2<5;k2++){x2+=(r()-.5)*70;y2+=(r()-.5)*40;g.lineTo(x2,y2)}g.stroke()}}
+  return c}
+function groundType(){return (S.phase==="basalt"||S.phase==="done")?"basalt":"sand"}
+function drawMouse(m){var x=m.x,y=m.y,a=m.a;cx.save();cx.translate(x,y);cx.rotate(a);
+  cx.strokeStyle=COLORS[m.c];cx.lineWidth=2;cx.beginPath();cx.moveTo(-15,0);cx.quadraticCurveTo(-28,8,-34,-2);cx.stroke();
+  cx.fillStyle=COLORS[m.c];cx.beginPath();cx.ellipse(0,0,15,9,0,0,7);cx.fill();
+  cx.beginPath();cx.ellipse(13,0,8,6.5,0,0,7);cx.fill();
+  cx.beginPath();cx.arc(10,-6,3.6,0,7);cx.arc(10,6,3.6,0,7);cx.fill();
+  cx.fillStyle="rgba(0,0,0,.55)";cx.beginPath();cx.arc(19,-2.5,1.3,0,7);cx.arc(19,2.5,1.3,0,7);cx.fill();
+  cx.restore()}
+function pickColor(r){var x=r();return x<.34?"L":x<.67?"T":"D"}
+function newMice(colors){var r=R;return colors.map(function(c){return{c:c,x:40+r()*(W-80),y:60+r()*(H-100),a:r()*6.28,v:12+r()*16,t:r()*3}})}
+function counts(list){var n={L:0,T:0,D:0};list.forEach(function(m){n[m.c]++});return n}
+
+/* initial population */
+if(!S.mice){var r0=rng(S.seed+3),start=[];var bias=[8+((r0()*6)|0),8+((r0()*6)|0)];var nL=bias[0],nD=bias[1],nT=POP-nL-nD;
+  for(var a1=0;a1<nL;a1++)start.push("L");for(var a2=0;a2<nT;a2++)start.push("T");for(var a3=0;a3<nD;a3++)start.push("D");
+  S.mice=start;S.gens=[{g:0,ground:"sand",n:counts(start.map(function(c){return{c:c}}))}];save()}
+var mice=newMice(S.mice);ground=makeGround(groundType());
+
+/* ---------- hunt engine ---------- */
+var hunting=false,tLeft=HUNT,caught=0,last=0,flashes=[],lavaAnim=0;
+function contrast(c){var gt=groundType();var lum={L:.88,T:.5,D:.18}[c],g=gt==="sand"?.82:.15;return Math.abs(lum-g)}
+function frame(ts){var dt=last?Math.min(.05,(ts-last)/1000):0;last=ts;
+  cx.drawImage(ground,0,0);
+  if(lavaAnim>0)lavaAnim=Math.min(1,lavaAnim+dt*.35);
+  mice.forEach(function(m){if(m.dead)return;
+    if(hunting){m.t-=dt;if(m.t<=0){m.a+=(Math.random()-.5)*2;m.t=.6+Math.random()*1.6;m.run=Math.random()<.5}
+      if(m.run){m.x+=Math.cos(m.a)*m.v*dt;m.y+=Math.sin(m.a)*m.v*dt}
+      if(m.x<30||m.x>W-30){m.a=Math.PI-m.a;m.x=Math.max(30,Math.min(W-30,m.x))}
+      if(m.y<50||m.y>H-30){m.a=-m.a;m.y=Math.max(50,Math.min(H-30,m.y))}}
+    drawMouse(m)});
+  flashes=flashes.filter(function(f){f.t-=dt;if(f.t<=0)return false;var k=1-f.t/.5;
+    cx.strokeStyle="rgba(45,212,191,"+(1-k)+")";cx.lineWidth=4;cx.beginPath();cx.arc(f.x,f.y,14+k*30,0,7);cx.stroke();
+    cx.fillStyle="rgba(0,0,0,"+(.35*(1-k))+")";cx.beginPath();cx.ellipse(f.x+20-k*40,f.y-10,60*(1-k*.4),16*(1-k*.4),-.3,0,7);cx.fill();return true});
+  if(lavaAnim>0&&lavaAnim<1)drawLava(lavaAnim);
+  if(hunting){tLeft-=dt;$("hudTime").textContent=Math.max(0,tLeft).toFixed(1)+" s";if(tLeft<=0||caught>=EAT)endHunt()}
+  requestAnimationFrame(frame)}
+function drawLava(p){var y=H*(1-p);var grd=cx.createLinearGradient(0,y-40,0,y+30);grd.addColorStop(0,"rgba(255,120,30,0)");grd.addColorStop(.5,"rgba(255,110,20,.95)");grd.addColorStop(1,"rgba(40,30,28,1)");
+  cx.fillStyle=grd;cx.beginPath();cx.moveTo(0,H);for(var x=0;x<=W;x+=30)cx.lineTo(x,y+Math.sin(x/50+p*20)*12);cx.lineTo(W,H);cx.fill();
+  cx.fillStyle="#272120";cx.fillRect(0,Math.min(H,y+24),W,H)}
+requestAnimationFrame(frame);
+
+function hit(px,py){var best=null,bd=1e9;mice.forEach(function(m){if(m.dead)return;var d=Math.hypot(m.x-px,m.y-py);if(d<30&&d<bd){bd=d;best=m}});return best}
+cv.addEventListener("pointerdown",function(e){if(!hunting)return;var r=cv.getBoundingClientRect(),px=(e.clientX-r.left)*W/r.width,py=(e.clientY-r.top)*H/r.height;
+  var m=hit(px,py);if(m)catchMouse(m)});
+function catchMouse(m){m.dead=true;caught++;flashes.push({x:m.x,y:m.y,t:.5});$("hudCaught").textContent="Caught "+caught+"/"+EAT}
+function startHunt(auto){if(hunting)return;hunting=true;tLeft=auto?0.01:HUNT;caught=0;$("ov").hidden=true;$("hudCaught").textContent="Caught 0/"+EAT;
+  mice.forEach(function(m){m.dead=false});$("autoBtn").disabled=true}
+function otherHawks(){var alive=mice.filter(function(m){return!m.dead});
+  while(caught<EAT&&alive.length){var tot=0;alive.forEach(function(m){m.w=.08+Math.pow(contrast(m.c),1.6)*3;tot+=m.w});
+    var x=R()*tot,pick=alive[0];for(var i=0;i<alive.length;i++){x-=alive[i].w;if(x<=0){pick=alive[i];break}}
+    catchMouse(pick);alive=alive.filter(function(m){return!m.dead})}}
+function endHunt(){hunting=false;var mine=caught;otherHawks();
+  var surv=mice.filter(function(m){return!m.dead}).map(function(m){return m.c});
+  var babies=surv.slice();while(babies.length<POP){var p=surv[(R()*surv.length)|0],c=p;var mu=R();
+    if(mu<.06){c=p==="L"?"T":p==="D"?"T":(R()<.5?"L":"D")}babies.push(c)}
+  var n=counts(babies.map(function(c){return{c:c}}));var g=S.gens.length;
+  S.gens.push({g:g,ground:groundType(),n:n,mine:mine});S.mice=babies;
+  if(S.phase==="sand"&&S.gens.length>GENS)S.phase="lava";
+  else if(S.phase==="basalt"&&S.gens.length>2*GENS)S.phase="done";
+  save();
+  setTimeout(function(){mice=newMice(babies);renderAll();
+    var n2=n;$("ovT").textContent="Generation "+g+" survivors had babies";
+    $("ovP").textContent="New population: "+n2.L+" light, "+n2.T+" tan, "+n2.D+" dark. You caught "+mine+" yourself.";
+    $("ov").hidden=false;updateBench();guide()},700)}
+
+/* ---------- bench state ---------- */
+function updateBench(){var ph=S.phase;if(ph==="pred"&&S.pred&&S.predWhy.trim().length>5){S.phase=ph="sand";save()}
+  if(ph!=="pred"&&!(S.pred&&S.predWhy.trim().length>5)&&S.gens.length===1){S.phase=ph="pred";save()}
+  var order=["pred","sand","lava","basalt"],idx=ph==="done"?4:order.indexOf(ph);
+  [].forEach.call($("steps").children,function(li,i){li.className=i<idx?"done":i===idx?"cur":""});
+  var gen=S.gens.length-1;$("hudGen").textContent="Generation "+gen+" · "+(groundType()==="sand"?"pale sand":"black basalt");
+  var btn=$("ovBtn"),auto=$("autoBtn");
+  if(ph==="pred"){$("ovT").textContent="Ready, hawk?";$("ovP").textContent="Make your prediction in section 3 first.";btn.disabled=true;btn.textContent="Start hunt";auto.disabled=true;$("ov").hidden=false}
+  else if(ph==="sand"||ph==="basalt"){btn.disabled=false;btn.textContent="Start hunt "+(gen+1);auto.disabled=false;btn.onclick=function(){startHunt(false)}}
+  else if(ph==="lava"){btn.disabled=false;btn.textContent="Watch the lava flow";auto.disabled=true;
+    if(!hunting){$("ovT").textContent="Rumble…";$("ovP").textContent="A fissure opens nearby. Lava is about to cover the sand.";}
+    btn.onclick=function(){$("ov").hidden=true;lavaAnim=.01;setTimeout(function(){lavaAnim=0;S.phase="basalt";save();ground=makeGround("basalt");
+      $("ovT").textContent="The ground is black basalt now";$("ovP").textContent="Same mice, new ground. Keep hunting.";$("ov").hidden=false;updateBench();renderAll();guide()},3200)}}
+  else{btn.disabled=true;btn.textContent="Hunt complete";auto.disabled=true;$("ovT").textContent="Hunt complete!";$("ovP").textContent="Finish your data table and analysis below.";$("ov").hidden=false}
+  renderPop()}
+$("autoBtn").onclick=function(){startHunt(true)};
+function renderPop(){var n=counts(mice);$("popBar").innerHTML=["L","T","D"].map(function(c){return"<div style='flex-grow:"+n[c]+";background:"+COLORS[c]+"' title='"+NAMES[c]+": "+n[c]+"'></div>"}).join("")}
+
+/* ---------- data table + graph ---------- */
+function pct(x){return Math.round(x/POP*100)}
+function renderTable(){var tb=$("tb");tb.innerHTML="";
+  S.gens.forEach(function(r,i){var tr=document.createElement("tr");
+    tr.innerHTML="<td>"+r.g+"</td><td>"+(r.ground==="sand"?"Sand":"Basalt")+"</td><td>"+r.n.L+"</td><td>"+r.n.T+"</td><td>"+r.n.D+"</td>"+
+      "<td><input type='number' inputmode='numeric' id='pL"+i+"' aria-label='Percent light gen "+r.g+"'></td><td><input type='number' inputmode='numeric' id='pD"+i+"' aria-label='Percent dark gen "+r.g+"'></td>";
+    tb.appendChild(tr);
+    ["L","D"].forEach(function(c){var el=$("p"+c+i),k=c+i;el.value=S.pct[k]!=null?S.pct[k]:"";mark(el,r.n[c]);
+      el.addEventListener("input",function(){S.pct[k]=el.value;save();mark(el,r.n[c]);drawGraph(gr,false);guide()})})})}
+function mark(el,n){if(el.value===""){el.className="";return}el.className=Math.abs(+el.value-pct(n))<=1?"good":"bad"}
+function pctsOk(){return S.gens.length>1&&S.gens.every(function(r,i){return["L","D"].every(function(c){var v=S.pct[c+i];return v!==""&&v!=null&&Math.abs(+v-pct(r.n[c]))<=1})})}
+var gr=$("gr");
+function drawGraph(c,force){var x=c.getContext("2d"),w=c.width,h=c.height,p={l:60,r:20,t:30,b:56};
+  x.fillStyle=force?"#ffffff":"#0c0a08";x.fillRect(0,0,w,h);var fg=force?"#222":"#d9d2c8";
+  var ok=pctsOk();$("grNote").textContent=ok?"Your graph: percent of each fur color by generation. Gray band = after the lava flow.":"The graph appears when your percents are correct.";
+  if(!ok&&!force)return;
+  var G=2*GENS,X=function(g){return p.l+g*(w-p.l-p.r)/G},Y=function(v){return h-p.b-v*(h-p.t-p.b)/100};
+  x.fillStyle=force?"rgba(0,0,0,.08)":"rgba(255,255,255,.06)";x.fillRect(X(GENS),p.t,X(G)-X(GENS),h-p.t-p.b);
+  x.strokeStyle=force?"#ccc":"#3a332d";x.lineWidth=1;x.fillStyle=fg;x.font="15px sans-serif";x.textAlign="right";
+  for(var v=0;v<=100;v+=20){x.beginPath();x.moveTo(p.l,Y(v));x.lineTo(w-p.r,Y(v));x.stroke();x.fillText(v+"%",p.l-8,Y(v)+5)}
+  x.textAlign="center";for(var g=0;g<=G;g++)x.fillText(g,X(g),h-p.b+22);
+  x.fillText("Generation",(p.l+w-p.r)/2,h-12);x.save();x.translate(16,(p.t+h-p.b)/2);x.rotate(-Math.PI/2);x.fillText("Percent of population",0,0);x.restore();
+  x.fillText("Lava flow →",X(GENS)+48,p.t+16);
+  [["L","#d8c39a"],["T","#b8875a"],["D",force?"#222":"#8a7a70"]].forEach(function(s){x.strokeStyle=s[1];x.fillStyle=s[1];x.lineWidth=4;x.beginPath();
+    S.gens.forEach(function(r,i){var px=X(r.g),py=Y(r.n[s[0]]/POP*100);i?x.lineTo(px,py):x.moveTo(px,py)});x.stroke();
+    S.gens.forEach(function(r){x.beginPath();x.arc(X(r.g),Y(r.n[s[0]]/POP*100),5,0,7);x.fill()})});
+  x.textAlign="left";x.font="bold 14px sans-serif";[["Light","#d8c39a"],["Tan","#b8875a"],["Dark",force?"#222":"#8a7a70"]].forEach(function(s,i){x.fillStyle=s[1];x.fillRect(p.l+10+i*90,p.t-22,14,14);x.fillStyle=fg;x.fillText(s[0],p.l+28+i*90,p.t-10)})}
+
+/* ---------- analysis ---------- */
+var QA=[
+ {k:"a1",q:"On the pale sand, which fur color became MORE common?",o:["Light","Tan","Dark","None of them changed"]},
+ {k:"a2",q:"After the lava flow, which fur color became MORE common?",o:["Light","Tan","Dark","None of them changed"]},
+ {k:"a3",q:"After the lava came, did any mouse change its own fur to match the black rock?",o:["Yes, mice turned darker so they could hide","No. Individual mice stayed the same color. The population changed because more dark mice survived and had babies.","Yes, but only the babies chose to be darker","No, because hawks stopped hunting"]},
+ {k:"a4",q:"What would happen if hawks hunted with their eyes closed (caught mice at random)?",o:["Dark mice would still take over","Fur colors would change only by chance, not because of camouflage","Light mice would disappear right away","Mice would stop having babies"]}];
+mcq($("qa"),QA,S.ans,false);
+var VIST=[["V","Variation"],["I","Inheritance"],["S","Selection"],["T","Time"]],VOPT=["Babies got the same fur color as their parent","The mice had light, tan and dark fur","Hawks caught more mice that stood out","The changes built up over 6 generations"];
+$("vistM").innerHTML=VIST.map(function(v){return"<div><label class='f' for='v"+v[0]+"'>"+v[1]+"</label><select id='v"+v[0]+"'><option value=''>Choose…</option>"+VOPT.map(function(o,j){return"<option value='"+j+"'"+(S.vist[v[0]]==j&&S.vist[v[0]]!==""?" selected":"")+">"+o+"</option>"}).join("")+"</select></div>"}).join("");
+VIST.forEach(function(v){$("v"+v[0]).addEventListener("change",function(){S.vist[v[0]]=this.value;save();guide()})});
+[["cerC","c"],["cerE","e"],["cerR","r"]].forEach(function(p){var el=$(p[0]);el.value=S.cer[p[1]]||"";el.addEventListener("input",function(){S.cer[p[1]]=el.value;save();guide()})});
+$("ext").value=S.ext;$("ext").addEventListener("input",function(){S.ext=this.value;save()});
+
+/* ---------- guide (neon pink next step) ---------- */
+function guide(){document.querySelectorAll(".gd-need,.gd-in").forEach(function(e){e.classList.remove("gd-need","gd-in")});
+  var need=function(el){if(el)el.classList.add("gd-need")},needIn=function(el){if(el)el.classList.add("gd-in")};
+  if(!(S.meta.sName||"").trim()||!(S.meta.sPeriod||"").trim()){need($("secId"));if(!(S.meta.sName||"").trim())needIn($("sName"));else needIn($("sPeriod"));return}
+  if(!WARM.every(function(w){return S.warm[w.k]===w.a})){need($("secWarm"));return}
+  if(!S.pred||S.predWhy.trim().length<=5){need($("predBox"));return}
+  if(S.phase!=="done"){need($("secBench"));return}
+  if(!pctsOk()){need($("secData"));for(var i=0;i<S.gens.length;i++){["L","D"].forEach(function(c){var el=$("p"+c+i);if(el&&el.className!=="good")needIn(el)})}return}
+  var q=QA.filter(function(a){return S.ans[a.k]==null})[0];if(q){need($("q_"+q.k));return}
+  if(!VIST.every(function(v){return S.vist[v[0]]!==undefined&&S.vist[v[0]]!==""})){need($("vistM").parentNode);return}
+  var cer=[["c","cerC"],["e","cerE"],["r","cerR"]].filter(function(p){return(S.cer[p[0]]||"").trim().length<10})[0];
+  if(cer){needIn($(cer[1]));need($(cer[1]).parentNode);return}
+  need($("secTurn"))}
+
+/* ---------- PDF ---------- */
+function answersText(){var L=[];L.push("Lava Field Survivors · Natural Selection Lab (Intro to Biology)");
+  L.push("Name: "+(S.meta.sName||"")+"   Period: "+(S.meta.sPeriod||"")+"   Date: "+today+"   Kit #"+S.kit);L.push("");
+  L.push("WARM-UP");WARM.forEach(function(w,i){L.push((i+1)+". "+w.q+"  "+(S.warm[w.k]!=null?w.o[S.warm[w.k]]:"—"))});
+  L.push("Prediction: "+(S.pred?NAMES[S.pred]+" fur":"—")+". "+(S.predWhy||""));
+  L.push("DATA");L.push("Gen  Ground   Light Tan Dark  %Light %Dark");
+  S.gens.forEach(function(r,i){L.push(String(r.g).padEnd(5)+(r.ground==="sand"?"Sand    ":"Basalt  ")+String(r.n.L).padStart(5)+String(r.n.T).padStart(4)+String(r.n.D).padStart(5)+String(S.pct["L"+i]||"").padStart(8)+String(S.pct["D"+i]||"").padStart(6))});
+  L.push("ANALYSIS");QA.forEach(function(a,i){L.push((i+1)+". "+a.q);L.push("   "+(S.ans[a.k]!=null?a.o[S.ans[a.k]]:"—"))});
+  L.push("V.I.S.T.: "+VIST.map(function(v){return v[1]+" = "+(S.vist[v[0]]!==undefined&&S.vist[v[0]]!==""?VOPT[S.vist[v[0]]]:"—")}).join("; "));
+  L.push("CER");L.push("Claim: "+(S.cer.c||""));L.push("Evidence: "+(S.cer.e||""));L.push("Reasoning: "+(S.cer.r||""));
+  if(S.ext)L.push("EXTENSION: "+S.ext);return L.join("\n")}
+$("pdfBtn").addEventListener("click",async function(){var m=$("msg");m.className="msg";m.textContent="Making your PDF…";
+  try{var doc=new window.jspdf.jsPDF({unit:"pt",format:"letter"}),mg=48,y=56,pw=612-2*mg;
+    var line=function(t,o){o=o||{};doc.setFont(o.mono?"courier":"helvetica",o.b?"bold":"normal");doc.setFontSize(o.s||10.5);
+      doc.splitTextToSize(t||" ",pw).forEach(function(s){if(y>740){doc.addPage();y=56}doc.text(s,mg,y);y+=(o.s||10.5)*1.35})};
+    var txt=answersText().split("\n"),mono=false;line(txt[0],{b:1,s:15});line(txt[1]);y+=6;
+    txt.slice(3).forEach(function(t){if(/^DATA/.test(t))mono=true;if(/^ANALYSIS/.test(t))mono=false;line(t,{b:/^(DATA|WARM|ANALYSIS|CER|EXTENSION|V\.I\.S\.T)/.test(t),mono:mono&&!/^DATA/.test(t),s:mono?9.5:10.5})});
+    if(pctsOk()){var off=document.createElement("canvas");off.width=900;off.height=420;drawGraph(off,true);if(y>520){doc.addPage();y=56}doc.addImage(off.toDataURL("image/png"),"PNG",mg,y,480,224)}
+    var name="Natural-Selection-Lab-"+((S.meta.sName||"student").replace(/[^A-Za-z0-9]+/g,"-"))+".pdf";
+    var dl=null;if(window.claude&&window.claude.use){try{dl=await window.claude.use("downloads")}catch(e){dl=null}}
+    if(dl){try{await dl.save({filename:name,data:doc.output("blob")});m.className="msg good";m.textContent="Saved. Upload the PDF to Schoology."}catch(e){m.className="msg bad";m.textContent=e&&e.code==="declined"?"Save canceled.":"Saving isn't available here. Take screenshots instead."}}
+    else{doc.save(name);m.className="msg good";m.textContent="Saved. Upload the PDF to Schoology."}}
+  catch(e){m.className="msg bad";m.textContent="Saving isn't available here. Take screenshots instead."}});
+$("resetBtn").onclick=function(){$("resetConfirm").hidden=false};
+$("resetNo").onclick=function(){$("resetConfirm").hidden=true};
+$("resetYes").onclick=function(){try{localStorage.removeItem(KEY)}catch(e){}location.reload()};
+
+function renderAll(){renderTable();drawGraph(gr,false);renderPop()}
+ground=makeGround(groundType());renderAll();updateBench();guide();
+})();
+</script>
+</body>
+</html>
