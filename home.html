@@ -1,0 +1,497 @@
+<!doctype html>
+<html lang="en" data-palette="evergreen">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Science with Dennett</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Atkinson+Hyperlegible:wght@400;700&family=Roboto+Slab:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* ---------- Palettes ---------- */
+:root{
+  color-scheme:dark;
+  --bg:#0d1612; --bg2:#13201a; --card:#17261f; --card2:#1e3128;
+  --ink:#eef3ee; --muted:#a9bcb1; --line:#2d4539;
+  --accent:#7fb685; --accent2:#c9d6cf; --warm:#e0a458; --sign:#5b3a21; --signEdge:#8a5a33;
+  --fogTint:rgba(214,228,222,.55);
+  --bio:#7fb685; --bio100:#8fb9d9; --es:#c9a46a; --env:#a3c46b;
+}
+:root[data-palette="basalt"]{
+  --bg:#100f0d; --bg2:#1a1916; --card:#1f1d19; --card2:#2a2721;
+  --ink:#f2efe8; --muted:#bdb6a8; --line:#3c3830;
+  --accent:#94b06a; --accent2:#d7cbb3; --warm:#c8673a; --sign:#3a2a1e; --signEdge:#6b4a32;
+  --fogTint:rgba(230,224,212,.5);
+}
+@media (prefers-color-scheme: light){
+  :root:not([data-theme="dark"]){ color-scheme:dark; }
+}
+:root[data-theme="dark"]{ color-scheme:dark; }
+
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",Verdana,sans-serif;overflow-x:hidden;transition:background .6s}
+a{color:inherit}
+.wrap{max-width:1080px;margin:0 auto;padding:0 16px}
+h2,h3,.sign{font-family:"Alfa Slab One",Georgia,serif;font-weight:400;letter-spacing:.02em}
+
+/* ---------- HERO ---------- */
+.hero{position:relative;min-height:560px;overflow:hidden;isolation:isolate;border-bottom:6px solid var(--sign)}
+.hero .photo{position:absolute;inset:-4%;background:
+   linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.15) 55%,var(--bg) 100%),
+   url("images/forest-banner.jpg") center 40%/cover no-repeat,
+   linear-gradient(180deg,#5d7068 0%,#8fa49b 35%,#c3cfc9 55%,#4a5f55 100%);
+   animation:kenburns 40s ease-in-out infinite alternate;z-index:-4}
+@keyframes kenburns{from{transform:scale(1) translateX(0)}to{transform:scale(1.08) translateX(-2%)}}
+.ridges{position:absolute;left:0;right:0;bottom:0;height:70%;z-index:-3;pointer-events:none}
+.ridges svg{position:absolute;bottom:0;width:200%;height:100%}
+.r1{animation:pan 120s linear infinite;opacity:.35}
+.r2{animation:pan 80s linear infinite;opacity:.55}
+.r3{animation:pan 50s linear infinite}
+@keyframes pan{to{transform:translateX(-50%)}}
+.fog{position:absolute;left:-50%;width:200%;height:220px;z-index:-2;pointer-events:none;
+  background:radial-gradient(ellipse 30% 60% at 20% 50%,var(--fogTint),transparent 70%),
+             radial-gradient(ellipse 25% 50% at 55% 45%,var(--fogTint),transparent 70%),
+             radial-gradient(ellipse 30% 55% at 85% 55%,var(--fogTint),transparent 70%);
+  filter:blur(6px)}
+.f1{bottom:25%;animation:drift 38s ease-in-out infinite alternate}
+.f2{bottom:8%;opacity:.8;animation:drift 26s ease-in-out infinite alternate-reverse}
+.f3{bottom:45%;opacity:.45;animation:drift 55s ease-in-out infinite alternate}
+@keyframes drift{from{transform:translateX(-6%)}to{transform:translateX(12%)}}
+.rays{position:absolute;inset:0;z-index:-2;pointer-events:none;mix-blend-mode:screen;
+  background:repeating-linear-gradient(105deg,transparent 0 60px,rgba(255,240,200,.07) 60px 90px,transparent 90px 170px);
+  mask-image:linear-gradient(200deg,#000 0%,transparent 60%);-webkit-mask-image:linear-gradient(200deg,#000 0%,transparent 60%);
+  animation:rays 9s ease-in-out infinite alternate}
+@keyframes rays{from{opacity:.35}to{opacity:1}}
+.motes{position:absolute;inset:0;z-index:-1;pointer-events:none}
+.mote{position:absolute;width:4px;height:4px;border-radius:50%;background:#fff6d8;box-shadow:0 0 8px 2px rgba(255,240,190,.7);opacity:0;animation:mote linear infinite}
+@keyframes mote{0%{opacity:0;transform:translate(0,0)}15%{opacity:.9}85%{opacity:.7}100%{opacity:0;transform:translate(40px,-160px)}}
+.trees{position:absolute;bottom:-4px;left:0;right:0;height:180px;z-index:-1;pointer-events:none}
+.tree{position:absolute;bottom:0;transform-origin:50% 100%;animation:sway ease-in-out infinite alternate}
+@keyframes sway{from{transform:rotate(-1.4deg)}to{transform:rotate(1.4deg)}}
+
+.heroInner{position:relative;display:grid;grid-template-columns:auto 1fr;gap:28px;align-items:center;padding:56px 16px 120px;max-width:1080px;margin:0 auto}
+.bear{width:190px;height:190px;border-radius:50%;padding:8px;background:radial-gradient(circle at 30% 30%,var(--signEdge),var(--sign));
+  box-shadow:0 12px 30px rgba(0,0,0,.5),inset 0 0 0 3px rgba(255,255,255,.12);animation:bob 5s ease-in-out infinite}
+.bear div{width:100%;height:100%;border-radius:50%;border:4px solid #e8d7b8;
+  background:url("images/bear.jpg") center 30%/cover,radial-gradient(circle at 50% 40%,#3a3a36,#111);}
+@keyframes bob{50%{transform:translateY(-8px) rotate(-1.5deg)}}
+.plaque{display:inline-block;background:linear-gradient(180deg,var(--signEdge),var(--sign));color:#f4e6cc;
+  font:700 13px/1 "Roboto Slab",serif;letter-spacing:.12em;text-transform:uppercase;padding:8px 14px;border-radius:6px;
+  box-shadow:0 3px 0 rgba(0,0,0,.4)}
+.hero h1{font-family:"Alfa Slab One",Georgia,serif;font-weight:400;font-size:clamp(34px,5.6vw,62px);line-height:1.05;margin:14px 0 10px;
+  color:#fbf7ee;text-shadow:0 3px 0 rgba(0,0,0,.35),0 10px 30px rgba(0,0,0,.55)}
+.hero h1 span{display:inline-block;opacity:0;transform:translateY(18px);animation:rise .8s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes rise{to{opacity:1;transform:none}}
+.byline{font:700 18px "Roboto Slab",serif;color:#e9efe9;text-shadow:0 2px 10px rgba(0,0,0,.6)}
+.heroBar{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px}
+.chip{display:flex;align-items:center;gap:8px;background:rgba(10,18,14,.62);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:8px 14px;font-weight:700;font-size:15px}
+.chip svg{width:20px;height:20px;flex:none}
+
+/* ---------- Fact + trail ---------- */
+.panelRow{display:grid;grid-template-columns:1.1fr 1fr;gap:18px;margin-top:-80px;position:relative;z-index:2}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 22px;box-shadow:0 14px 30px rgba(0,0,0,.35)}
+.panel h3{margin:0 0 8px;font-size:20px;display:flex;align-items:center;gap:10px}
+.fact{min-height:72px;transition:opacity .5s}
+.factNav{display:flex;gap:8px;margin-top:10px}
+.btn{font:700 15px "Atkinson Hyperlegible",Verdana,sans-serif;border:0;border-radius:10px;padding:9px 14px;cursor:pointer;
+  background:var(--accent);color:#0c140f;transition:transform .15s,box-shadow .15s;box-shadow:0 4px 0 rgba(0,0,0,.35);text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{transform:translateY(-2px);box-shadow:0 6px 0 rgba(0,0,0,.35)}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.35)}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);box-shadow:none}
+.trail{position:relative;height:84px;margin-top:6px}
+.trail svg{position:absolute;inset:0;width:100%;height:100%}
+.hiker{position:absolute;top:0;width:34px;height:34px;transform:translate(-50%,-50%);transition:left 2.2s cubic-bezier(.3,.8,.3,1),top 2.2s cubic-bezier(.3,.8,.3,1)}
+.hiker div{font-size:28px;animation:hop .6s ease-in-out infinite alternate}
+@keyframes hop{to{transform:translateY(-4px)}}
+.trailMeta{display:flex;justify-content:space-between;font-size:14px;color:var(--muted)}
+
+/* ---------- Sections ---------- */
+section{margin:46px 0}
+.secHead{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.secHead h2{margin:0;font-size:clamp(24px,3.4vw,32px)}
+.secHead .post{width:14px;height:44px;border-radius:3px;background:linear-gradient(90deg,var(--sign),var(--signEdge),var(--sign))}
+.reveal{opacity:0;transform:translateY(30px);transition:opacity .8s,transform .8s cubic-bezier(.2,.8,.2,1)}
+.reveal.in{opacity:1;transform:none}
+
+/* tabs */
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.tab{font:700 15px "Roboto Slab",serif;cursor:pointer;border:2px solid var(--line);background:var(--bg2);color:var(--ink);
+  padding:9px 16px;border-radius:10px 10px 4px 4px;transition:all .2s}
+.tab[aria-selected="true"]{background:var(--c,var(--accent));color:#0c140f;border-color:var(--c,var(--accent));transform:translateY(-3px)}
+.week{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--c,var(--accent));border-radius:14px;padding:18px}
+.weekTop{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.weekTop strong{font:700 20px "Roboto Slab",serif}
+.unitTag{font-size:13px;font-weight:700;border:1px solid var(--line);border-radius:999px;padding:4px 12px;color:var(--muted)}
+.day{display:grid;grid-template-columns:72px 1fr;gap:12px;padding:12px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;background:var(--bg2);
+  animation:slideIn .45s both}
+@keyframes slideIn{from{opacity:0;transform:translateX(-14px)}}
+.day b{font:700 17px "Roboto Slab",serif;display:block}
+.day small{color:var(--muted)}
+.item{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:2px 0}
+.item a{text-decoration:none;border-bottom:1px dashed var(--muted)}
+.due{font-size:12px;font-weight:700;background:var(--warm);color:#1b130a;border-radius:6px;padding:2px 8px}
+.sample{font-size:13px;color:var(--muted);margin-top:8px}
+
+/* class cards */
+.classes{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.cls{position:relative;overflow:hidden;border-radius:16px;min-height:230px;padding:18px;display:flex;flex-direction:column;justify-content:flex-end;text-decoration:none;
+  background:linear-gradient(180deg,transparent 20%,rgba(0,0,0,.75)),var(--g);border:1px solid var(--line);transition:transform .25s,box-shadow .25s}
+.cls:hover{transform:translateY(-6px) rotate(-.4deg);box-shadow:0 18px 30px rgba(0,0,0,.45)}
+.cls .ico{position:absolute;top:14px;right:14px;width:64px;height:64px;opacity:.9;transition:transform .5s}
+.cls:hover .ico{transform:rotate(-10deg) scale(1.12)}
+.cls .grade{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;background:rgba(0,0,0,.45);border-radius:999px;padding:3px 10px;align-self:flex-start}
+.cls h3{margin:8px 0 4px;font-size:22px;color:#fff}
+.cls p{margin:0;font-size:14px;color:#e4ece6}
+
+/* labs */
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;align-items:center}
+.fbtn{font:700 14px "Atkinson Hyperlegible",Verdana,sans-serif;cursor:pointer;border-radius:999px;padding:8px 14px;border:2px solid var(--c,var(--line));background:transparent;color:var(--ink);transition:all .2s}
+.fbtn[aria-pressed="true"]{background:var(--c,var(--accent2));color:#0c140f}
+.labs{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+.lab{position:relative;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:6px;
+  transition:transform .3s,box-shadow .3s,opacity .35s;overflow:hidden}
+.lab::before{content:"";position:absolute;inset:0 0 auto 0;height:5px;background:var(--c)}
+.lab:hover{transform:translateY(-5px);box-shadow:0 16px 26px rgba(0,0,0,.45)}
+.lab.hide{display:none}
+.lab .tag{align-self:flex-start;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#0c140f;background:var(--c);border-radius:999px;padding:3px 10px}
+.lab .emoji{font-size:34px;line-height:1;transition:transform .4s}
+.lab:hover .emoji{transform:scale(1.2) rotate(8deg)}
+.lab h3{margin:2px 0;font-size:19px;font-family:"Roboto Slab",serif;font-weight:700}
+.lab p{margin:0;color:var(--muted);font-size:14px;flex:1}
+.lab .btn{align-self:flex-start;margin-top:8px;background:var(--c)}
+.lab.flash{animation:flash 1.2s}
+@keyframes flash{30%{box-shadow:0 0 0 4px #fff,0 0 30px 6px var(--c)}}
+.empty{display:none;padding:22px;border:2px dashed var(--line);border-radius:14px;color:var(--muted);text-align:center}
+
+/* palette picker */
+.palettes{position:fixed;left:14px;bottom:14px;z-index:20;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;box-shadow:0 10px 24px rgba(0,0,0,.5);font-size:13px}
+.palettes b{display:block;margin-bottom:6px}
+.palettes button{display:flex;align-items:center;gap:8px;width:100%;cursor:pointer;background:none;border:1px solid transparent;color:var(--ink);font:inherit;padding:5px 6px;border-radius:8px}
+.palettes button[aria-pressed="true"]{border-color:var(--accent)}
+.sw{display:flex}.sw i{width:14px;height:14px;border-radius:3px;margin-right:2px}
+
+footer{text-align:center;color:var(--muted);padding:30px 16px 90px;font-size:14px}
+footer .sign{display:inline-block;background:linear-gradient(180deg,var(--signEdge),var(--sign));color:#f4e6cc;padding:10px 18px;border-radius:8px;font-size:16px;margin-bottom:10px}
+
+@media (max-width:860px){
+  .classes{grid-template-columns:repeat(2,1fr)}
+  .panelRow{grid-template-columns:1fr}
+}
+@media (max-width:600px){
+  .heroInner{grid-template-columns:1fr;text-align:center;padding:36px 16px 110px}
+  .bear{width:140px;height:140px;margin:0 auto}
+  .heroBar{justify-content:center}
+  .classes{grid-template-columns:1fr}
+  .day{grid-template-columns:1fr}
+  .palettes{left:14px;right:14px}
+}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .hero h1 span,.reveal{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+
+<!-- ================= HERO ================= -->
+<header class="hero" aria-label="Welcome">
+  <div class="photo"></div>
+  <div class="rays"></div>
+  <div class="ridges" aria-hidden="true">
+    <svg class="r1" viewBox="0 0 2400 400" preserveAspectRatio="none"><path fill="#3c5148" d="M0 260 L120 180 L230 230 L380 120 L520 210 L640 150 L800 240 L960 140 L1100 220 L1200 260 L1320 180 L1430 230 L1580 120 L1720 210 L1840 150 L2000 240 L2160 140 L2300 220 L2400 260 V400 H0Z"/></svg>
+    <svg class="r2" viewBox="0 0 2400 400" preserveAspectRatio="none"><path fill="#24362e" d="M0 320 L90 260 L200 300 L330 220 L470 290 L600 240 L760 310 L900 230 L1050 300 L1200 320 L1290 260 L1400 300 L1530 220 L1670 290 L1800 240 L1960 310 L2100 230 L2250 300 L2400 320 V400 H0Z"/></svg>
+    <svg class="r3" viewBox="0 0 2400 400" preserveAspectRatio="none"><path fill="var(--bg)" d="M0 370 L60 340 L120 360 L200 320 L280 355 L380 330 L470 362 L560 335 L660 360 L760 325 L860 358 L960 338 L1060 365 L1200 370 L1260 340 L1320 360 L1400 320 L1480 355 L1580 330 L1670 362 L1760 335 L1860 360 L1960 325 L2060 358 L2160 338 L2260 365 L2400 370 V400 H0Z"/></svg>
+  </div>
+  <div class="fog f3"></div><div class="fog f1"></div><div class="fog f2"></div>
+  <div class="motes" id="motes"></div>
+  <div class="trees" id="trees" aria-hidden="true"></div>
+
+  <div class="heroInner">
+    <div class="bear" role="img" aria-label="Black bear mascot"><div></div></div>
+    <div>
+      <span class="plaque">Rigby High School · Science with Dennett</span>
+      <h1 id="greet">Welcome to the Adventure, Scientists.</h1>
+      <div class="byline">Mr. Dennett · Biology · Bio 100 · Earth &amp; Space · Environmental Science</div>
+      <div class="heroBar">
+        <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span id="today">Today</span></span>
+        <span class="chip" id="wx"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 18h10a4 4 0 0 0 0-8 6 6 0 0 0-11.6 1.5A3.3 3.3 0 0 0 7 18z"/></svg><span>Checking Rigby weather…</span></span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- fact + trail -->
+  <div class="panelRow">
+    <div class="panel reveal">
+      <h3>🔭 Science fact of the day</h3>
+      <div class="fact" id="fact"></div>
+      <div class="factNav"><button class="btn ghost" id="factNext" type="button">Another fact →</button></div>
+    </div>
+    <div class="panel reveal">
+      <h3>🥾 Trimester 2 trail</h3>
+      <div class="trail" id="trail">
+        <svg viewBox="0 0 400 84" preserveAspectRatio="none" aria-hidden="true">
+          <path id="trailPath" d="M8 64 C60 64 70 30 120 34 S190 70 240 52 S320 14 392 22" fill="none" stroke="var(--line)" stroke-width="8" stroke-linecap="round"/>
+          <path id="trailDone" d="M8 64 C60 64 70 30 120 34 S190 70 240 52 S320 14 392 22" fill="none" stroke="var(--accent)" stroke-width="8" stroke-linecap="round"/>
+          <text x="384" y="14" font-size="16">⛰️</text>
+        </svg>
+        <div class="hiker" id="hiker"><div>🐻</div></div>
+      </div>
+      <div class="trailMeta"><span>Nov 16</span><b id="trailPct" style="color:var(--ink)">0%</b><span>Feb 25</span></div>
+    </div>
+  </div>
+
+  <!-- this week -->
+  <section class="reveal" aria-labelledby="wkH">
+    <div class="secHead"><span class="post"></span><h2 id="wkH">This week on the trail</h2></div>
+    <div class="tabs" role="tablist" id="tabs"></div>
+    <div class="week" id="week" role="tabpanel"></div>
+  </section>
+
+  <!-- classes -->
+  <section class="reveal" aria-labelledby="clsH">
+    <div class="secHead"><span class="post"></span><h2 id="clsH">Choose your trail</h2></div>
+    <div class="classes" id="classes"></div>
+  </section>
+
+  <!-- labs -->
+  <section class="reveal" aria-labelledby="labH">
+    <div class="secHead"><span class="post"></span><h2 id="labH">Digital Lab Basecamp</h2></div>
+    <div class="filters" id="filters">
+      <button class="btn" id="surprise" type="button">🎲 Surprise me!</button>
+    </div>
+    <div class="labs" id="labs"></div>
+    <div class="empty" id="empty">🌲 New labs for this class are on the way. Check back soon!</div>
+  </section>
+</main>
+
+<footer>
+  <div class="sign">Leave no question unasked</div>
+  <div>Science with Dennett · Rigby High School</div>
+</footer>
+
+<div class="palettes" id="palettes" aria-label="Color palette preview">
+  <b>Palette preview</b>
+  <button type="button" data-p="evergreen"><span class="sw"><i style="background:#13201a"></i><i style="background:#7fb685"></i><i style="background:#8a9a94"></i><i style="background:#e0a458"></i></span>Evergreen &amp; Granite</button>
+  <button type="button" data-p="basalt"><span class="sw"><i style="background:#1a1916"></i><i style="background:#94b06a"></i><i style="background:#c8673a"></i><i style="background:#d7cbb3"></i></span>Moss &amp; Basalt</button>
+</div>
+
+<script>
+(function(){
+"use strict";
+/* ===== Settings Mr. Dennett can change ===== */
+var TRI_START = new Date(2026,10,16);   // Nov 16
+var TRI_END   = new Date(2027,1,25);    // Feb 25
+var SHEET_CSV_URL = "";                 // Published Google Sheet CSV link goes here
+var LAT = 43.6735, LON = -111.9149;     // Rigby, ID
+
+var COURSES = {
+  bio:   {name:"Biology",            grade:"10th grade",            c:"var(--bio)",   icon:"dna",   blurb:"Cells, genetics, evolution and the chemistry of life.", href:"#"},
+  bio100:{name:"Bio 100",            grade:"Dual enrollment",       c:"var(--bio100)",icon:"micro", blurb:"College biology: the cell, energy, inheritance and evolution.", href:"#"},
+  es:    {name:"Earth & Space",      grade:"9th grade",             c:"var(--es)",    icon:"mtn",   blurb:"Rocks, water, weather, climate and our place in space.", href:"#"},
+  env:   {name:"Environmental Science",grade:"Grades 11–12",        c:"var(--env)",   icon:"leaf",  blurb:"Ecosystems, resources and how people shape the planet.", href:"#"}
+};
+var GH = "https://christopherdennett.github.io/dennett-labs/";
+var LABS = [
+  {t:"Greenhouse in a Bottle", k:"es", e:"🌡️", d:"Trap heat in a bottle and see how greenhouse gases warm a planet.", u:GH+"greenhouse-in-a-bottle.html"},
+  {t:"Where's the Water?", k:"es", e:"💧", d:"Track where Earth's water hides: oceans, ice, aquifers and air.", u:GH+"wheres-the-water.html"},
+  {t:"Natural Selection Simulator", k:"bio", e:"🦋", d:"Watch a population change as the environment picks survivors.", u:""},
+  {t:"Mystery Microbe: Fermentation Lab", k:"bio", e:"🦠", d:"Identify a mystery microbe from the gas it makes.", u:GH+"mystery-microbe.html"},
+  {t:"Mega-Plate: Evolution of Antibiotic Resistance", k:"bio100", e:"🧫", d:"Watch bacteria evolve their way across a giant antibiotic plate.", u:GH+"mega-plate.html"},
+  {t:"Diffusion and Osmosis Lab", k:"bio100", e:"🧪", d:"Model how particles and water cross a membrane.", u:GH+"diffusion-osmosis.html"},
+  {t:"Diffusion & Potato Design Lab", k:"bio", e:"🥔", d:"Design your own test of how potato cells respond to salt water.", u:GH+"potato-tonicity.html"},
+  {t:"Potato Osmosis Home Lab", k:"bio", e:"🏠", d:"Run a kitchen-table osmosis experiment with potatoes.", u:""},
+  {t:"Membrane Border Crossing", k:"bio", e:"🛂", d:"Guide molecules through the cell membrane checkpoint.", u:""}
+];
+/* Sample week. Replaced by the Google Sheet once SHEET_CSV_URL is set.
+   Sheet columns: Class, Date, Item, Type, Due, Link, Unit */
+var SAMPLE = {
+  bio:   {unit:"Unit: Cell Transport", days:[
+    ["Mon","12/14",[["📖","Cell membrane structure"],["✏️","Membrane model sketch","Tue 12/15"]]],
+    ["Tue","12/15",[["🧪","Membrane Border Crossing lab"]]],
+    ["Wed","12/16",[["📖","Diffusion and osmosis notes"],["✏️","Osmosis practice","Thu 12/17"]]],
+    ["Thu","12/17",[["🥔","Diffusion & Potato Design Lab","Fri 12/18"]]],
+    ["Fri","12/18",[["🎮","Review game"],["📝","Cell transport quiz"]]]]},
+  bio100:{unit:"Unit: Membranes & Transport", days:[
+    ["Mon","12/14",[["📖","Lecture: membrane transport"]]],
+    ["Wed","12/16",[["🧪","Diffusion and Osmosis Lab","Fri 12/18"]]],
+    ["Fri","12/18",[["📝","Chapter quiz"]]]]},
+  es:    {unit:"Unit: Earth's Water", days:[
+    ["Mon","12/14",[["📖","The water cycle"]]],
+    ["Tue","12/15",[["💧","Where's the Water? lab","Thu 12/17"]]],
+    ["Thu","12/17",[["🗺️","Snake River Plain aquifer map"]]],
+    ["Fri","12/18",[["📝","Water cycle quiz"]]]]},
+  env:   {unit:"Unit: Ecosystems", days:[
+    ["Mon","12/14",[["📖","Energy flow in ecosystems"]]],
+    ["Wed","12/16",[["🌲","Food web build","Thu 12/17"]]],
+    ["Fri","12/18",[["📝","Ecosystems check-in"]]]]}
+};
+var FACTS = [
+  "The Snake River Plain is the track left as North America slid over the Yellowstone hotspot over about 16 million years.",
+  "Craters of the Moon's youngest lava flows erupted only about 2,100 years ago.",
+  "A single mature Douglas fir can release hundreds of liters of water vapor into the air on a hot summer day.",
+  "Your body has more bacterial cells than you might think: roughly as many as human cells.",
+  "Black bears can smell food from more than a mile away.",
+  "The Snake River Plain aquifer holds about as much water as Lake Erie.",
+  "Mitochondria have their own DNA, inherited almost entirely from your mother.",
+  "Lodgepole pine cones are sealed with resin and open in the heat of a wildfire.",
+  "Water expands about 9% when it freezes, which is why ice can split rock.",
+  "A teaspoon of healthy forest soil can hold billions of microbes.",
+  "The Teton Range is one of the youngest mountain ranges in the Rockies, under 10 million years old.",
+  "During hibernation a black bear's heart can slow to about 8 beats per minute.",
+  "Light from the Sun takes about 8 minutes and 20 seconds to reach Earth.",
+  "Bacteria can double their numbers in as little as 20 minutes when conditions are right.",
+  "Osmosis is why a potato slice in salt water goes limp: water leaves the cells.",
+  "Only about 3% of Earth's water is fresh, and most of that is locked in ice.",
+  "Old-growth forest fungi link tree roots into networks that move water and nutrients.",
+  "Carbon dioxide makes up about 0.04% of the air, yet it helps keep Earth warm enough for life.",
+  "DNA from one human cell would stretch about 2 meters if uncoiled.",
+  "Basalt, the dark rock of eastern Idaho, cooled from lava rich in iron and magnesium.",
+  "Pine trees are wind pollinated: their pollen can turn puddles yellow in spring.",
+  "Every winter, the snowpack in Idaho's mountains acts as a giant water tower for summer farms.",
+  "Your cells make ATP using a tiny rotating motor called ATP synthase.",
+  "Some tardigrades can survive being frozen, dried out, and even exposed to space."
+];
+
+/* ===== Palette ===== */
+var root = document.documentElement;
+function setPal(p){ root.setAttribute("data-palette",p);
+  [].forEach.call(document.querySelectorAll("#palettes button"),function(b){b.setAttribute("aria-pressed",b.dataset.p===p)});
+  try{localStorage.setItem("sd-palette",p)}catch(e){} }
+var saved="evergreen"; try{saved=localStorage.getItem("sd-palette")||"evergreen"}catch(e){}
+setPal(saved);
+document.getElementById("palettes").addEventListener("click",function(e){var b=e.target.closest("button");if(b)setPal(b.dataset.p)});
+
+/* ===== Greeting: word-by-word rise ===== */
+var g=document.getElementById("greet"); var words=g.textContent.split(" ");
+g.innerHTML=words.map(function(w,i){return '<span style="animation-delay:'+(0.15+i*0.12)+'s">'+w+'</span>'}).join(" ");
+
+/* ===== Date ===== */
+var now=new Date();
+document.getElementById("today").textContent=now.toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric"});
+
+/* ===== Weather (Open-Meteo, no key) ===== */
+var WX={0:["☀️","Clear"],1:["🌤️","Mostly clear"],2:["⛅","Partly cloudy"],3:["☁️","Cloudy"],45:["🌫️","Fog"],48:["🌫️","Freezing fog"],51:["🌦️","Drizzle"],53:["🌦️","Drizzle"],55:["🌧️","Drizzle"],61:["🌧️","Rain"],63:["🌧️","Rain"],65:["🌧️","Heavy rain"],66:["🌧️","Freezing rain"],67:["🌧️","Freezing rain"],71:["🌨️","Snow"],73:["🌨️","Snow"],75:["❄️","Heavy snow"],77:["🌨️","Snow grains"],80:["🌦️","Showers"],81:["🌧️","Showers"],82:["🌧️","Heavy showers"],85:["🌨️","Snow showers"],86:["❄️","Snow showers"],95:["⛈️","Thunderstorm"],96:["⛈️","Thunderstorm"],99:["⛈️","Thunderstorm"]};
+fetch("https://api.open-meteo.com/v1/forecast?latitude="+LAT+"&longitude="+LON+"&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min&temperature_unit=fahrenheit&timezone=America%2FDenver&forecast_days=1")
+ .then(function(r){return r.json()}).then(function(d){
+   var c=d.current, w=WX[c.weather_code]||["🌡️","Weather"];
+   document.getElementById("wx").innerHTML='<span style="font-size:18px">'+w[0]+'</span><span>Rigby: '+Math.round(c.temperature_2m)+'°F · '+w[1]+' · H '+Math.round(d.daily.temperature_2m_max[0])+'° / L '+Math.round(d.daily.temperature_2m_min[0])+'°</span>';
+ }).catch(function(){document.getElementById("wx").style.display="none"});
+
+/* ===== Fact of the day ===== */
+var doy=Math.floor((now-new Date(now.getFullYear(),0,0))/864e5), fi=doy%FACTS.length;
+var factEl=document.getElementById("fact");
+function showFact(){factEl.style.opacity=0;setTimeout(function(){factEl.textContent=FACTS[fi];factEl.style.opacity=1},250)}
+showFact();
+document.getElementById("factNext").onclick=function(){fi=(fi+1)%FACTS.length;showFact()};
+
+/* ===== Trail progress ===== */
+var pct=Math.max(0,Math.min(1,(now-TRI_START)/(TRI_END-TRI_START)));
+var path=document.getElementById("trailPath"),done=document.getElementById("trailDone"),L=path.getTotalLength();
+done.style.strokeDasharray=L; done.style.strokeDashoffset=L; done.style.transition="stroke-dashoffset 2.2s cubic-bezier(.3,.8,.3,1)";
+var hiker=document.getElementById("hiker"),trail=document.getElementById("trail");
+function placeHiker(p){var pt=path.getPointAtLength(L*p),r=trail.getBoundingClientRect();
+  hiker.style.left=(pt.x/400*r.width)+"px"; hiker.style.top=(pt.y/84*r.height)+"px";}
+placeHiker(0);
+setTimeout(function(){done.style.strokeDashoffset=L*(1-pct);placeHiker(pct);
+  var n=0,t=Math.round(pct*100),iv=setInterval(function(){n=Math.min(t,n+2);document.getElementById("trailPct").textContent=n+"% of the trail";if(n>=t)clearInterval(iv)},35)},700);
+window.addEventListener("resize",function(){placeHiker(pct)});
+
+/* ===== Hero motes + trees ===== */
+var motes=document.getElementById("motes");
+for(var i=0;i<18;i++){var m=document.createElement("span");m.className="mote";
+  m.style.left=(Math.random()*100)+"%";m.style.top=(40+Math.random()*55)+"%";
+  m.style.animationDuration=(7+Math.random()*8)+"s";m.style.animationDelay=(-Math.random()*12)+"s";motes.appendChild(m)}
+var trees=document.getElementById("trees");
+var TREE='<svg viewBox="0 0 60 160" width="W" height="H"><path fill="F" d="M30 0 L38 22 L33 22 L44 46 L37 46 L50 74 L41 74 L56 106 L44 106 L60 140 L34 140 L34 160 L26 160 L26 140 L0 140 L16 106 L4 106 L19 74 L10 74 L23 46 L16 46 L27 22 L22 22Z"/></svg>';
+for(var j=0;j<14;j++){var h=90+Math.random()*90,w=h*0.38,x=(j/14)*100+(Math.random()*5-2.5);
+  if(x>22&&x<78&&Math.random()<.6)continue;
+  var d=document.createElement("div");d.className="tree";d.style.left=x+"%";
+  d.style.animationDuration=(3+Math.random()*3)+"s";d.style.animationDelay=(-Math.random()*4)+"s";
+  d.innerHTML=TREE.replace("W",w).replace("H",h).replace("F",h>150?"var(--bg)":"#1a2a22");trees.appendChild(d)}
+
+/* ===== Weekly plan ===== */
+var ICONS={dna:'<path d="M18 4c0 12 28 12 28 24S18 40 18 52M46 4c0 12-28 12-28 24s28 12 28 24M22 12h20M22 44h20M26 20h12M26 36h12"/>',
+  micro:'<path d="M22 50h28M30 50V40M24 8l12 20M20 12l8-4M36 28a10 10 0 1 1 6 16"/><circle cx="34" cy="26" r="4"/>',
+  mtn:'<path d="M4 54 24 18l10 16 8-10 18 30Z"/><path d="M19 27l5-9 5 9"/>',
+  leaf:'<path d="M12 52C12 22 32 10 54 10c0 26-14 42-42 42Z"/><path d="M12 52 38 26"/>'};
+var tabs=document.getElementById("tabs"),week=document.getElementById("week"),plan=SAMPLE,fromSheet=false;
+Object.keys(COURSES).forEach(function(k,i){var b=document.createElement("button");b.className="tab";b.type="button";b.setAttribute("role","tab");
+  b.dataset.k=k;b.style.setProperty("--c",COURSES[k].c);b.textContent=COURSES[k].name;b.onclick=function(){showWeek(k)};tabs.appendChild(b)});
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function showWeek(k){var p=plan[k]||{unit:"",days:[]};
+  [].forEach.call(tabs.children,function(b){b.setAttribute("aria-selected",b.dataset.k===k)});
+  week.style.setProperty("--c",COURSES[k].c);
+  var html='<div class="weekTop"><strong>'+esc(COURSES[k].name)+' · week of '+esc(weekLabel())+'</strong>'+(p.unit?'<span class="unitTag">'+esc(p.unit)+'</span>':'')+'</div>';
+  if(!p.days.length) html+='<p>Nothing posted yet for this week.</p>';
+  p.days.forEach(function(d,i){html+='<div class="day" style="animation-delay:'+(i*0.07)+'s"><div><b>'+esc(d[0])+'</b><small>'+esc(d[1])+'</small></div><div>'+
+    d[2].map(function(it){var t=it[3]?'<a href="'+esc(it[3])+'" target="_blank" rel="noopener">'+esc(it[1])+'</a>':esc(it[1]);
+      return '<div class="item"><span>'+esc(it[0])+'</span>'+t+(it[2]?'<span class="due">Due '+esc(it[2])+'</span>':'')+'</div>'}).join("")+'</div></div>'});
+  html+='<div class="sample">'+(fromSheet?'Everything is also in Schoology.':'Sample plan shown. Mr. Dennett\'s Google Sheet will fill this in.')+'</div>';
+  week.innerHTML=html;
+  try{localStorage.setItem("sd-tab",k)}catch(e){}}
+function weekLabel(){var m=new Date(now);m.setDate(now.getDate()-((now.getDay()+6)%7));return m.toLocaleDateString("en-US",{month:"long",day:"numeric"})}
+/* keep sample dates on the current week */
+(function(){var mon=new Date(now);mon.setDate(now.getDate()-((now.getDay()+6)%7));var idx={Mon:0,Tue:1,Wed:2,Thu:3,Fri:4};
+  function md(o){var d=new Date(mon);d.setDate(mon.getDate()+o);return (d.getMonth()+1)+"/"+d.getDate()}
+  Object.keys(SAMPLE).forEach(function(k){SAMPLE[k].days.forEach(function(d){d[1]=md(idx[d[0]]);
+    d[2].forEach(function(it){if(it[2]){var p=it[2].split(" ");it[2]=p[0]+" "+md(idx[p[0]])}})})})})();
+var startTab="bio";try{startTab=localStorage.getItem("sd-tab")||"bio"}catch(e){}
+if(!COURSES[startTab])startTab="bio";
+showWeek(startTab);
+
+/* Google Sheet loader: Class | Date (m/d) | Item | Type(icon) | Due | Link | Unit */
+function parseCSV(t){var rows=[],r=[],f="",q=false;for(var i=0;i<t.length;i++){var c=t[i];
+  if(q){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=c}
+  else if(c=='"')q=true;else if(c==","){r.push(f);f=""}else if(c=="\n"){r.push(f);rows.push(r);r=[];f=""}else if(c!="\r")f+=c}
+  if(f||r.length){r.push(f);rows.push(r)}return rows}
+if(SHEET_CSV_URL){fetch(SHEET_CSV_URL).then(function(r){return r.text()}).then(function(t){
+  var rows=parseCSV(t).slice(1),map={bio:"bio",biology:"bio","bio 100":"bio100",bio100:"bio100","earth & space":"es","earth and space":"es",environmental:"env","environmental science":"env"},np={};
+  var DN=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+  rows.forEach(function(r){var k=map[(r[0]||"").trim().toLowerCase()];if(!k||!r[2])return;
+    np[k]=np[k]||{unit:"",days:[]};if(r[6])np[k].unit=r[6];
+    var dt=new Date((r[1]||"")+"/"+now.getFullYear()),lbl=isNaN(dt)?r[1]:DN[dt.getDay()];
+    var day=np[k].days.filter(function(d){return d[1]===r[1]})[0];if(!day){day=[lbl,r[1],[]];np[k].days.push(day)}
+    day[2].push([r[3]||"•",r[2],r[4]||"",r[5]||""])});
+  plan=np;fromSheet=true;showWeek(startTab)}).catch(function(){})}
+
+/* ===== Class cards ===== */
+var GRAD={bio:"linear-gradient(135deg,#2f5a3f,#7fb685)",bio100:"linear-gradient(135deg,#27465e,#8fb9d9)",es:"linear-gradient(135deg,#5a4126,#c9a46a)",env:"linear-gradient(135deg,#3d5223,#a3c46b)"};
+var cls=document.getElementById("classes");
+Object.keys(COURSES).forEach(function(k,i){var c=COURSES[k],a=document.createElement("a");a.className="cls";a.href=c.href;a.target="_top";
+  a.style.setProperty("--g",GRAD[k]);
+  a.innerHTML='<svg class="ico" viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">'+ICONS[c.icon]+'</svg>'+
+    '<span class="grade">'+esc(c.grade)+'</span><h3>'+esc(c.name)+'</h3><p>'+esc(c.blurb)+'</p>';
+  a.addEventListener("click",function(e){if(c.href==="#"){e.preventDefault();showWeek(k);tabs.scrollIntoView({behavior:"smooth",block:"center"})}});
+  cls.appendChild(a)});
+
+/* ===== Labs ===== */
+var labsEl=document.getElementById("labs"),filters=document.getElementById("filters");
+LABS.forEach(function(l){var c=COURSES[l.k],d=document.createElement("article");d.className="lab";d.dataset.k=l.k;d.style.setProperty("--c",c.c);
+  d.innerHTML='<span class="tag">'+esc(c.name)+'</span><span class="emoji" aria-hidden="true">'+l.e+'</span><h3>'+esc(l.t)+'</h3><p>'+esc(l.d)+'</p>'+
+   (l.u?'<a class="btn" href="'+esc(l.u)+'" target="_blank" rel="noopener">▶ Open lab</a>':'<span class="btn" style="opacity:.55;cursor:default">Link coming</span>');
+  labsEl.appendChild(d)});
+var FILTERS=[["all","All labs","var(--accent2)"]].concat(Object.keys(COURSES).map(function(k){return[k,COURSES[k].name,COURSES[k].c]}));
+FILTERS.forEach(function(f){var b=document.createElement("button");b.className="fbtn";b.type="button";b.dataset.k=f[0];b.textContent=f[1];b.style.setProperty("--c",f[2]);
+  b.onclick=function(){filter(f[0])};filters.insertBefore(b,document.getElementById("surprise"))});
+function filter(k){[].forEach.call(filters.querySelectorAll(".fbtn"),function(b){b.setAttribute("aria-pressed",b.dataset.k===k)});
+  var shown=0;[].forEach.call(labsEl.children,function(c,i){var on=k==="all"||c.dataset.k===k;c.classList.toggle("hide",!on);
+    if(on){shown++;c.style.animation="none";void c.offsetWidth;c.style.animation="slideIn .4s "+(shown*0.05)+"s both"}});
+  document.getElementById("empty").style.display=shown?"none":"block"}
+filter("all");
+document.getElementById("surprise").onclick=function(){var vis=[].filter.call(labsEl.children,function(c){return!c.classList.contains("hide")});
+  if(!vis.length)return;var pick=vis[Math.floor(Math.random()*vis.length)];pick.scrollIntoView({behavior:"smooth",block:"center"});
+  pick.classList.remove("flash");void pick.offsetWidth;pick.classList.add("flash")};
+
+/* ===== Scroll reveal ===== */
+if("IntersectionObserver" in window){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}})},{threshold:.12});
+  [].forEach.call(document.querySelectorAll(".reveal"),function(el){io.observe(el)})}
+else [].forEach.call(document.querySelectorAll(".reveal"),function(el){el.classList.add("in")});
+})();
+</script>
+</body>
+</html>
