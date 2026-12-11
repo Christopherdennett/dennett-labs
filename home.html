@@ -290,22 +290,23 @@ var SHEET_CSV_URL = "";                 // Published Google Sheet CSV link goes 
 var LAT = 43.6735, LON = -111.9149;     // Rigby, ID
 
 var COURSES = {
-  bio:   {name:"Biology",            grade:"10th grade",            c:"var(--bio)",   icon:"dna",   blurb:"Cells, genetics, evolution and the chemistry of life.", href:"#"},
-  bio100:{name:"Bio 100",            grade:"Dual enrollment",       c:"var(--bio100)",icon:"micro", blurb:"College biology: the cell, energy, inheritance and evolution.", href:"#"},
-  es:    {name:"Earth & Space",      grade:"9th grade",             c:"var(--es)",    icon:"mtn",   blurb:"Rocks, water, weather, climate and our place in space.", href:"#"},
+  bio:   {name:"Biology",            grade:"10th grade",            c:"var(--bio)",   icon:"dna",   blurb:"Cells, genetics, evolution and the chemistry of life.", href:"https://sites.google.com/view/dennettscience/8th-grade-science"},
+  bio100:{name:"Bio 100",            grade:"Dual enrollment",       c:"var(--bio100)",icon:"micro", blurb:"College biology: the cell, energy, inheritance and evolution.", href:"https://sites.google.com/view/dennettscience/calendar"},
+  es:    {name:"Earth & Space",      grade:"9th grade",             c:"var(--es)",    icon:"mtn",   blurb:"Rocks, water, weather, climate and our place in space.", href:"https://sites.google.com/view/dennettscience/earth-science-1"},
   env:   {name:"Environmental Science",grade:"Grades 11–12",        c:"var(--env)",   icon:"leaf",  blurb:"Ecosystems, resources and how people shape the planet.", href:"#"}
 };
-var GH = "https://christopherdennett.github.io/dennett-labs/";
+var GH = "https://sites.google.com/view/dennettscience/digital-labs/";
 var LABS = [
-  {t:"Greenhouse in a Bottle", k:"es", e:"🌡️", d:"Trap heat in a bottle and see how greenhouse gases warm a planet.", u:GH+"greenhouse-in-a-bottle.html"},
-  {t:"Where's the Water?", k:"es", e:"💧", d:"Track where Earth's water hides: oceans, ice, aquifers and air.", u:GH+"wheres-the-water.html"},
-  {t:"Natural Selection Simulator", k:"bio", e:"🦋", d:"Watch a population change as the environment picks survivors.", u:""},
-  {t:"Mystery Microbe: Fermentation Lab", k:"bio", e:"🦠", d:"Identify a mystery microbe from the gas it makes.", u:GH+"mystery-microbe.html"},
-  {t:"Mega-Plate: Evolution of Antibiotic Resistance", k:"bio100", e:"🧫", d:"Watch bacteria evolve their way across a giant antibiotic plate.", u:GH+"mega-plate.html"},
-  {t:"Diffusion and Osmosis Lab", k:"bio100", e:"🧪", d:"Model how particles and water cross a membrane.", u:GH+"diffusion-osmosis.html"},
-  {t:"Diffusion & Potato Design Lab", k:"bio", e:"🥔", d:"Design your own test of how potato cells respond to salt water.", u:GH+"potato-tonicity.html"},
-  {t:"Potato Osmosis Home Lab", k:"bio", e:"🏠", d:"Run a kitchen-table osmosis experiment with potatoes.", u:""},
-  {t:"Membrane Border Crossing", k:"bio", e:"🛂", d:"Guide molecules through the cell membrane checkpoint.", u:""}
+  {t:"Greenhouse in a Bottle", k:"es", e:"🌡️", d:"Trap heat in a bottle and see how greenhouse gases warm a planet.", u:GH+"greenhouse-in-a-bottle"},
+  {t:"Where's the Water?", k:"es", e:"💧", d:"Track where Earth's water hides: oceans, ice, aquifers and air.", u:GH+"wheres-the-water"},
+  {t:"Natural Selection Simulator", k:"bio", e:"🦋", d:"Watch a population change as the environment picks survivors.", u:GH+"naturalselectionsimulator"},
+  {t:"Mystery Microbe: Fermentation Lab", k:"bio", e:"🦠", d:"Identify a mystery microbe from the gas it makes.", u:GH+"mystery-microbe-fermentation-lab"},
+  {t:"Mega-Plate: Evolution of Antibiotic Resistance", k:"bio100", e:"🧫", d:"Watch bacteria evolve their way across a giant antibiotic plate.", u:GH+"mega-plate-evolution-of-antibiotic-resistance"},
+  {t:"Diffusion and Osmosis Lab", k:"bio100", e:"🧪", d:"Model how particles and water cross a membrane.", u:GH+"diffusion-and-osmosis-lab"},
+  {t:"Diffusion & Potato Design Lab", k:"bio100", e:"🥔", d:"Design your own test of how potato cells respond to salt water.", u:GH+"diffusion-potato-design-lab"},
+  {t:"Potato Osmosis Home Lab", k:"bio bio100", e:"🏠", d:"Soak potato cubes in salt water, weigh them, and watch cells swell or shrink.", u:GH+"potato-osmosis-home-lab"},
+  {t:"Membrane Border Crossing", k:"bio100", e:"🛂", d:"Guide molecules through the cell membrane checkpoint.", u:GH+"membrane-border-crossing"},
+  {t:"Snail & Elodea Lab", k:"bio bio100", e:"🐌", d:"Use BTB color to see who makes CO₂ and who uses it, in light and dark.", u:"https://christopherdennett.github.io/dennett-labs/snail-elodea.html"}
 ];
 /* Sample week. Replaced by the Google Sheet once SHEET_CSV_URL is set.
    Sheet columns: Class, Date, Item, Type, Due, Link, Unit */
@@ -364,6 +365,7 @@ function setPal(p){ root.setAttribute("data-palette",p);
   try{localStorage.setItem("sd-palette",p)}catch(e){} }
 var saved="evergreen"; try{saved=localStorage.getItem("sd-palette")||"evergreen"}catch(e){}
 setPal(saved);
+if(/github\.io$/.test(location.hostname)&&!/palette/.test(location.search))document.getElementById("palettes").style.display="none";
 document.getElementById("palettes").addEventListener("click",function(e){var b=e.target.closest("button");if(b)setPal(b.dataset.p)});
 
 /* ===== Greeting: word-by-word rise ===== */
@@ -471,15 +473,15 @@ Object.keys(COURSES).forEach(function(k,i){var c=COURSES[k],a=document.createEle
 
 /* ===== Labs ===== */
 var labsEl=document.getElementById("labs"),filters=document.getElementById("filters");
-LABS.forEach(function(l){var c=COURSES[l.k],d=document.createElement("article");d.className="lab";d.dataset.k=l.k;d.style.setProperty("--c",c.c);
-  d.innerHTML='<span class="tag">'+esc(c.name)+'</span><span class="emoji" aria-hidden="true">'+l.e+'</span><h3>'+esc(l.t)+'</h3><p>'+esc(l.d)+'</p>'+
+LABS.forEach(function(l){var ks=l.k.split(" "),c=COURSES[ks[0]],d=document.createElement("article");d.className="lab";d.dataset.k=l.k;d.style.setProperty("--c",c.c);
+  d.innerHTML='<span class="tag">'+esc(ks.map(function(x){return COURSES[x].name}).join(" · "))+'</span><span class="emoji" aria-hidden="true">'+l.e+'</span><h3>'+esc(l.t)+'</h3><p>'+esc(l.d)+'</p>'+
    (l.u?'<a class="btn" href="'+esc(l.u)+'" target="_blank" rel="noopener">▶ Open lab</a>':'<span class="btn" style="opacity:.55;cursor:default">Link coming</span>');
   labsEl.appendChild(d)});
 var FILTERS=[["all","All labs","var(--accent2)"]].concat(Object.keys(COURSES).map(function(k){return[k,COURSES[k].name,COURSES[k].c]}));
 FILTERS.forEach(function(f){var b=document.createElement("button");b.className="fbtn";b.type="button";b.dataset.k=f[0];b.textContent=f[1];b.style.setProperty("--c",f[2]);
   b.onclick=function(){filter(f[0])};filters.insertBefore(b,document.getElementById("surprise"))});
 function filter(k){[].forEach.call(filters.querySelectorAll(".fbtn"),function(b){b.setAttribute("aria-pressed",b.dataset.k===k)});
-  var shown=0;[].forEach.call(labsEl.children,function(c,i){var on=k==="all"||c.dataset.k===k;c.classList.toggle("hide",!on);
+  var shown=0;[].forEach.call(labsEl.children,function(c,i){var on=k==="all"||c.dataset.k.split(" ").indexOf(k)>-1;c.classList.toggle("hide",!on);
     if(on){shown++;c.style.animation="none";void c.offsetWidth;c.style.animation="slideIn .4s "+(shown*0.05)+"s both"}});
   document.getElementById("empty").style.display=shown?"none":"block"}
 filter("all");
