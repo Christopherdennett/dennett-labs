@@ -143,7 +143,7 @@ td input.good{border-color:var(--ok)}td input.bad{border-color:var(--bad)}
     <div class="course">Intro to Biology · 9th grade · Evolution digital lab</div>
     <h1>Lava Field <span>Survivors</span></h1>
     <p class="lede">You are a red-tailed hawk hunting deer mice on the Snake River Plain. Hunt on pale sand, then watch what happens when a fresh lava flow turns the ground black.</p>
-    <div class="chips"><span class="chip kit" id="kitChip">Kit #—</span><span class="chip">30 mice · 6 generations</span><span class="chip">Sand → Basalt</span></div>
+    <div class="chips"><span class="chip kit" id="kitChip">Kit #—</span><span class="chip">30 mice · 10 generations</span><span class="chip">Sand → Basalt</span></div>
   </div>
 </header>
 
@@ -184,6 +184,7 @@ td input.good{border-color:var(--ok)}td input.bad{border-color:var(--bad)}
   <details><summary>How the simulation works</summary>
     <ul>
       <li>Each hunt lasts <b>15 seconds</b>. Tap mice to catch them. Hawks eat <b>half</b> the population (15 mice) each generation.</li>
+      <li>A few mice of every color hide deep in burrows, so at least 2 of each color always make it to the next generation.</li>
       <li>If time runs out, the other hawks in the area finish the hunt. They also hunt by sight.</li>
       <li>The survivors have babies until the population is back to 30. Babies get their parent's fur color. Once in a while, a baby's fur is a little lighter or darker (a <b>mutation</b>).</li>
       <li>Hunt hard and honestly. Grab the first mouse you see, just like a real hawk.</li>
@@ -191,7 +192,7 @@ td input.good{border-color:var(--ok)}td input.bad{border-color:var(--bad)}
   </details>
   <div class="q" style="margin-top:12px"><p>Research question</p>How does the color of the ground affect which fur colors become common in a mouse population over several generations?</div>
   <div class="q" id="predBox">
-    <p>Prediction: after 3 generations on <u>pale sand</u>, which fur color will be most common?</p>
+    <p>Prediction: after 5 generations on <u>pale sand</u>, which fur color will be most common?</p>
     <div class="opts" id="predOpts"></div>
     <label class="f" for="predWhy" style="margin-top:10px">Why do you think so?</label>
     <div class="starter">Starter: "I predict ___ fur will be most common because hawks…"</div>
@@ -204,9 +205,9 @@ td input.good{border-color:var(--ok)}td input.bad{border-color:var(--bad)}
   <h2><span class="n">4</span>The hunt</h2>
   <ol class="steps" id="steps">
     <li data-s="pred">Make your prediction in section 3.</li>
-    <li data-s="sand">Hunt on pale sand for 3 generations.</li>
+    <li data-s="sand">Hunt on pale sand for 5 generations.</li>
     <li data-s="lava">A lava flow covers the field. Watch it happen.</li>
-    <li data-s="basalt">Hunt on black basalt for 3 more generations.</li>
+    <li data-s="basalt">Hunt on black basalt for 5 more generations.</li>
   </ol>
   <div class="stage" id="stage">
     <canvas id="cv" width="900" height="520" aria-label="Hunting field with mice"></canvas>
@@ -269,7 +270,7 @@ td input.good{border-color:var(--ok)}td input.bad{border-color:var(--bad)}
 "use strict";
 var $=function(id){return document.getElementById(id)};
 var KEY="ns-lava-v1";
-var POP=30, EAT=15, HUNT=15, GENS=3;
+var POP=30, EAT=15, HUNT=15, GENS=5;
 var COLORS={L:"#ece0c6",T:"#a5845a",D:"#3b2f2a"}, NAMES={L:"Light",T:"Tan",D:"Dark"};
 
 /* ---------- state ---------- */
@@ -376,6 +377,7 @@ function endHunt(){hunting=false;var mine=caught;otherHawks();
   var surv=mice.filter(function(m){return!m.dead}).map(function(m){return m.c});
   var babies=surv.slice();while(babies.length<POP){var p=surv[(R()*surv.length)|0],c=p;var mu=R();
     if(mu<.06){c=p==="L"?"T":p==="D"?"T":(R()<.5?"L":"D")}babies.push(c)}
+  ["L","T","D"].forEach(function(k){var have=babies.filter(function(c){return c===k}).length;while(have<2){var cn=counts(babies.map(function(c){return{c:c}})),top=["L","T","D"].sort(function(u,v){return cn[v]-cn[u]})[0];babies[babies.indexOf(top)]=k;have++}});
   var n=counts(babies.map(function(c){return{c:c}}));var g=S.gens.length;
   S.gens.push({g:g,ground:groundType(),n:n,mine:mine});S.mice=babies;
   if(S.phase==="sand"&&S.gens.length>GENS)S.phase="lava";
@@ -439,7 +441,7 @@ var QA=[
  {k:"a3",q:"After the lava came, did any mouse change its own fur to match the black rock?",o:["Yes, mice turned darker so they could hide","No. Individual mice stayed the same color. The population changed because more dark mice survived and had babies.","Yes, but only the babies chose to be darker","No, because hawks stopped hunting"]},
  {k:"a4",q:"What would happen if hawks hunted with their eyes closed (caught mice at random)?",o:["Dark mice would still take over","Fur colors would change only by chance, not because of camouflage","Light mice would disappear right away","Mice would stop having babies"]}];
 mcq($("qa"),QA,S.ans,false);
-var VIST=[["V","Variation"],["I","Inheritance"],["S","Selection"],["T","Time"]],VOPT=["Babies got the same fur color as their parent","The mice had light, tan and dark fur","Hawks caught more mice that stood out","The changes built up over 6 generations"];
+var VIST=[["V","Variation"],["I","Inheritance"],["S","Selection"],["T","Time"]],VOPT=["Babies got the same fur color as their parent","The mice had light, tan and dark fur","Hawks caught more mice that stood out","The changes built up over 10 generations"];
 $("vistM").innerHTML=VIST.map(function(v){return"<div><label class='f' for='v"+v[0]+"'>"+v[1]+"</label><select id='v"+v[0]+"'><option value=''>Choose…</option>"+VOPT.map(function(o,j){return"<option value='"+j+"'"+(S.vist[v[0]]==j&&S.vist[v[0]]!==""?" selected":"")+">"+o+"</option>"}).join("")+"</select></div>"}).join("");
 VIST.forEach(function(v){$("v"+v[0]).addEventListener("change",function(){S.vist[v[0]]=this.value;save();guide()})});
 [["cerC","c"],["cerE","e"],["cerR","r"]].forEach(function(p){var el=$(p[0]);el.value=S.cer[p[1]]||"";el.addEventListener("input",function(){S.cer[p[1]]=el.value;save();guide()})});
