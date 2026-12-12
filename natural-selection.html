@@ -105,7 +105,7 @@ ol.steps li.done::before{content:"✓";background:var(--ok);border-color:var(--o
 
 /* ---------- Data ---------- */
 .tblWrap{overflow-x:auto}
-table{border-collapse:collapse;width:100%;min-width:560px;font-size:.92rem}
+table{border-collapse:collapse;width:100%;min-width:620px;font-size:.92rem}
 th,td{border:1px solid #3e4a2a;padding:6px 8px;text-align:center}
 th{background:rgba(132,204,22,.15)}
 td input{width:78px;text-align:center;padding:5px}
@@ -224,9 +224,9 @@ td input.good{border-color:var(--ok)}td input.bad{border-color:var(--bad)}
 <!-- 5 Data -->
 <section class="card" id="secData">
   <h2><span class="n">5</span>Data</h2>
-  <p class="small">The mouse counts fill in as you hunt. Calculate the <b>percent light</b> and <b>percent dark</b> for each generation: count ÷ 30 × 100, rounded to a whole number.</p>
+  <p class="small">The mouse counts fill in as you hunt. Calculate the <b>percent light</b> and <b>percent dark</b> for each generation: count ÷ total × 100, rounded to a whole number.</p>
   <div class="tblWrap"><table>
-    <thead><tr><th>Gen</th><th>Ground</th><th>Light</th><th>Tan</th><th>Dark</th><th>% Light</th><th>% Dark</th></tr></thead>
+    <thead><tr><th>Gen</th><th>Ground</th><th>Light</th><th>Tan</th><th>Dark</th><th>Total</th><th>% Light</th><th>% Dark</th></tr></thead>
     <tbody id="tb"></tbody>
   </table></div>
   <div class="graphBox"><canvas id="gr" width="900" height="420" aria-label="Graph of fur color percent by generation"></canvas></div>
@@ -408,7 +408,7 @@ function renderPop(){var n=counts(mice);$("popBar").innerHTML=["L","T","D"].map(
 function pct(x){return Math.round(x/POP*100)}
 function renderTable(){var tb=$("tb");tb.innerHTML="";
   S.gens.forEach(function(r,i){var tr=document.createElement("tr");
-    tr.innerHTML="<td>"+r.g+"</td><td>"+(r.ground==="sand"?"Sand":"Basalt")+"</td><td>"+r.n.L+"</td><td>"+r.n.T+"</td><td>"+r.n.D+"</td>"+
+    tr.innerHTML="<td>"+r.g+"</td><td>"+(r.ground==="sand"?"Sand":"Basalt")+"</td><td>"+r.n.L+"</td><td>"+r.n.T+"</td><td>"+r.n.D+"</td><td><b>"+(r.n.L+r.n.T+r.n.D)+"</b></td>"+
       "<td><input type='number' inputmode='numeric' id='pL"+i+"' aria-label='Percent light gen "+r.g+"'></td><td><input type='number' inputmode='numeric' id='pD"+i+"' aria-label='Percent dark gen "+r.g+"'></td>";
     tb.appendChild(tr);
     ["L","D"].forEach(function(c){var el=$("p"+c+i),k=c+i;el.value=S.pct[k]!=null?S.pct[k]:"";mark(el,r.n[c]);
@@ -464,8 +464,8 @@ function answersText(){var L=[];L.push("Lava Field Survivors · Natural Selectio
   L.push("Name: "+(S.meta.sName||"")+"   Period: "+(S.meta.sPeriod||"")+"   Date: "+today+"   Kit #"+S.kit);L.push("");
   L.push("WARM-UP");WARM.forEach(function(w,i){L.push((i+1)+". "+w.q+"  "+(S.warm[w.k]!=null?w.o[S.warm[w.k]]:"—"))});
   L.push("Prediction: "+(S.pred?NAMES[S.pred]+" fur":"—")+". "+(S.predWhy||""));
-  L.push("DATA");L.push("Gen  Ground   Light Tan Dark  %Light %Dark");
-  S.gens.forEach(function(r,i){L.push(String(r.g).padEnd(5)+(r.ground==="sand"?"Sand    ":"Basalt  ")+String(r.n.L).padStart(5)+String(r.n.T).padStart(4)+String(r.n.D).padStart(5)+String(S.pct["L"+i]||"").padStart(8)+String(S.pct["D"+i]||"").padStart(6))});
+  L.push("DATA");L.push("Gen  Ground   Light Tan Dark Total  %Light %Dark");
+  S.gens.forEach(function(r,i){L.push(String(r.g).padEnd(5)+(r.ground==="sand"?"Sand    ":"Basalt  ")+String(r.n.L).padStart(5)+String(r.n.T).padStart(4)+String(r.n.D).padStart(5)+String(r.n.L+r.n.T+r.n.D).padStart(6)+String(S.pct["L"+i]||"").padStart(8)+String(S.pct["D"+i]||"").padStart(6))});
   L.push("ANALYSIS");QA.forEach(function(a,i){L.push((i+1)+". "+a.q);L.push("   "+(S.ans[a.k]!=null?a.o[S.ans[a.k]]:"—"))});
   L.push("V.I.S.T.: "+VIST.map(function(v){return v[1]+" = "+(S.vist[v[0]]!==undefined&&S.vist[v[0]]!==""?VOPT[S.vist[v[0]]]:"—")}).join("; "));
   L.push("CER");L.push("Claim: "+(S.cer.c||""));L.push("Evidence: "+(S.cer.e||""));L.push("Reasoning: "+(S.cer.r||""));
