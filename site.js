@@ -19,7 +19,7 @@ var L = SD.SITE + "/digital-labs/";
 SD.LABS = [
   {t:"Greenhouse in a Bottle", k:"es", e:"🌡️", r:"II", d:"Trap heat in a bottle and see how greenhouse gases warm a planet.", u:L+"greenhouse-in-a-bottle"},
   {t:"Where's the Water?", k:"es", e:"💧", r:"II", d:"Track where Earth's water hides: oceans, ice, aquifers and air.", u:L+"wheres-the-water"},
-  {t:"Lava Field Survivors: Natural Selection", k:"intro", e:"🦅", r:"II", d:"Hunt deer mice as a hawk on sand, then on fresh black lava. Watch fur color evolve.", u:SD.GH+"natural-selection.html"},
+  {t:"Lava Field Survivors: Natural Selection", k:"intro", e:"🦅", r:"II", d:"Hunt deer mice as a hawk on sand, then on fresh black lava. Watch fur color evolve.", u:L+"naturalselectionsimulator"},
   {t:"Mystery Microbe: Fermentation Lab", k:"bio", e:"🦠", r:"III", d:"Identify a mystery microbe from the gas it makes.", u:L+"mystery-microbe-fermentation-lab"},
   {t:"Potato Osmosis Home Lab", k:"bio bio100", e:"🥔", r:"III", d:"Soak potato cubes in salt water, weigh them, and watch cells swell or shrink.", u:L+"potato-osmosis-home-lab"},
   {t:"Snail & Elodea Lab", k:"bio bio100", e:"🐌", r:"III", d:"Use BTB color to see who makes CO₂ and who uses it, in light and dark.", u:SD.GH+"snail-elodea.html"},

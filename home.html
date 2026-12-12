@@ -312,17 +312,17 @@ var SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRXI_d8aSZk
 var LAT = 43.6735, LON = -111.9149;     // Rigby, ID
 
 var COURSES = {
-  intro: {name:"Intro to Biology",   grade:"9th grade",            c:"#e9a15b",      icon:"dna",   blurb:"First look at life science: cells, traits and evolution.", href:"#"},
+  intro: {name:"Intro to Biology",   grade:"9th grade",            c:"#e9a15b",      icon:"dna",   blurb:"First look at life science: cells, traits and evolution.", href:"https://sites.google.com/view/dennettscience/intro-to-biology"},
   bio:   {name:"Biology A & B",      grade:"10th grade",            c:"var(--bio)",   icon:"dna",   blurb:"Cells, genetics, evolution and the chemistry of life.", href:"https://sites.google.com/view/dennettscience/8th-grade-science"},
   bio100:{name:"Bio 100",            grade:"Dual enrollment",       c:"var(--bio100)",icon:"micro", blurb:"College biology: the cell, energy, inheritance and evolution.", href:"https://sites.google.com/view/dennettscience/calendar"},
   es:    {name:"Earth & Space",      grade:"9th grade",             c:"var(--es)",    icon:"mtn",   blurb:"Rocks, water, weather, climate and our place in space.", href:"https://sites.google.com/view/dennettscience/earth-science-1"},
-  env:   {name:"Environmental Science",grade:"Grades 11–12",        c:"var(--env)",   icon:"leaf",  blurb:"Ecosystems, resources and how people shape the planet.", href:"#"}
+  env:   {name:"Environmental Science",grade:"Grades 11–12",        c:"var(--env)",   icon:"leaf",  blurb:"Ecosystems, resources and how people shape the planet.", href:"https://sites.google.com/view/dennettscience/environmental-science"}
 };
 var GH = "https://sites.google.com/view/dennettscience/digital-labs/";
 var LABS = [
   {t:"Greenhouse in a Bottle", k:"es", e:"🌡️", d:"Trap heat in a bottle and see how greenhouse gases warm a planet.", u:GH+"greenhouse-in-a-bottle"},
   {t:"Where's the Water?", k:"es", e:"💧", d:"Track where Earth's water hides: oceans, ice, aquifers and air.", u:GH+"wheres-the-water"},
-  {t:"Lava Field Survivors: Natural Selection", k:"intro", e:"🦅", d:"Hunt deer mice as a hawk on sand, then on fresh black lava. Watch fur color evolve.", u:"https://christopherdennett.github.io/dennett-labs/natural-selection.html"},
+  {t:"Lava Field Survivors: Natural Selection", k:"intro", e:"🦅", d:"Hunt deer mice as a hawk on sand, then on fresh black lava. Watch fur color evolve.", u:"https://sites.google.com/view/dennettscience/digital-labs/naturalselectionsimulator"},
   {t:"Mystery Microbe: Fermentation Lab", k:"bio", e:"🦠", d:"Identify a mystery microbe from the gas it makes.", u:GH+"mystery-microbe-fermentation-lab"},
   {t:"Mega-Plate: Evolution of Antibiotic Resistance", k:"bio100", e:"🧫", d:"Watch bacteria evolve their way across a giant antibiotic plate.", u:GH+"mega-plate-evolution-of-antibiotic-resistance"},
   {t:"Diffusion and Osmosis Lab", k:"bio100", e:"🧪", d:"Model how particles and water cross a membrane.", u:GH+"diffusion-and-osmosis-lab"},
@@ -505,7 +505,7 @@ Object.keys(COURSES).forEach(function(k,i){var c=COURSES[k],a=document.createEle
 var labsEl=document.getElementById("labs"),filters=document.getElementById("filters");
 LABS.forEach(function(l){var ks=l.k.split(" "),c=COURSES[ks[0]],d=document.createElement("article");d.className="lab";d.dataset.k=l.k;d.style.setProperty("--c",c.c);
   var rr=SD.LABS.filter(function(z){return z.t===l.t})[0];d.innerHTML='<span class="tag">'+esc(ks.map(function(x){return COURSES[x].name}).join(" · "))+'</span>'+(rr?'<span class="rapid" title="River rating: II easy, III medium, IV challenging">Class '+rr.r+'</span>':'')+'<span class="emoji" aria-hidden="true">'+l.e+'</span><h3>'+esc(l.t)+'</h3><p>'+esc(l.d)+'</p>'+
-   (l.u?'<a class="btn" href="'+esc(l.u)+'" target="_blank" rel="noopener">▶ Open lab</a>':'<span class="btn" style="opacity:.55;cursor:default">Link coming</span>');
+   (l.u?'<a class="btn" href="'+esc(l.u)+'" target="_top">▶ Open lab</a>':'<span class="btn" style="opacity:.55;cursor:default">Link coming</span>');
   labsEl.appendChild(d)});
 var FILTERS=[["all","All labs","var(--accent2)"]].concat(Object.keys(COURSES).map(function(k){return[k,COURSES[k].name,COURSES[k].c]}));
 FILTERS.forEach(function(f){var b=document.createElement("button");b.className="fbtn";b.type="button";b.dataset.k=f[0];b.textContent=f[1];b.style.setProperty("--c",f[2]);
