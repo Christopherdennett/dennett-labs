@@ -246,7 +246,7 @@ footer .sign{display:inline-block;background:linear-gradient(180deg,var(--signEd
   </div>
 
   <!-- this week -->
-  <section class="reveal" aria-labelledby="wkH">
+  <section class="reveal" aria-labelledby="wkH" id="weekSec">
     <div class="secHead"><span class="post"></span><h2 id="wkH">This week on the trail</h2></div>
     <div class="tabs" role="tablist" id="tabs"></div>
     <div class="week" id="week" role="tabpanel"></div>
@@ -456,6 +456,8 @@ function parseCSV(t){var rows=[],r=[],f="",q=false;for(var i=0;i<t.length;i++){v
   if(q){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=c}
   else if(c=='"')q=true;else if(c==","){r.push(f);f=""}else if(c=="\n"){r.push(f);rows.push(r);r=[];f=""}else if(c!="\r")f+=c}
   if(f||r.length){r.push(f);rows.push(r)}return rows}
+/* hide the sample plan on the live site until the Google Sheet is connected */
+if(!SHEET_CSV_URL&&/github\.io$/.test(location.hostname))document.getElementById("weekSec").style.display="none";
 if(SHEET_CSV_URL){fetch(SHEET_CSV_URL).then(function(r){return r.text()}).then(function(t){
   var rows=parseCSV(t).slice(1),map={intro:"intro","intro to biology":"intro","intro biology":"intro",bio:"bio",biology:"bio","biology a":"bio","biology b":"bio","biology a & b":"bio","bio 100":"bio100",bio100:"bio100","earth & space":"es","earth and space":"es",environmental:"env","environmental science":"env"},np={};
   var DN=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
@@ -473,7 +475,7 @@ Object.keys(COURSES).forEach(function(k,i){var c=COURSES[k],a=document.createEle
   a.style.setProperty("--g",GRAD[k]);
   a.innerHTML='<svg class="ico" viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">'+ICONS[c.icon]+'</svg>'+
     '<span class="grade">'+esc(c.grade)+'</span><h3>'+esc(c.name)+'</h3><p>'+esc(c.blurb)+'</p>';
-  a.addEventListener("click",function(e){if(c.href==="#"){e.preventDefault();showWeek(k);tabs.scrollIntoView({behavior:"smooth",block:"center"})}});
+  a.addEventListener("click",function(e){if(c.href==="#"){e.preventDefault();filter(k);document.getElementById("labs").scrollIntoView({behavior:"smooth",block:"start"})}});
   cls.appendChild(a)});
 
 /* ===== Labs ===== */
