@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Class page</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Atkinson+Hyperlegible:wght@400;700&family=Roboto+Slab:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+<style>
+.units{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+.unit{position:relative;border-radius:16px;padding:18px;border:1px solid var(--line);background:linear-gradient(160deg,color-mix(in srgb,var(--c) 30%,#0d1612),#111b16);transition:transform .25s,box-shadow .25s;overflow:hidden}
+.unit:hover{transform:translateY(-5px) rotate(-.3deg);box-shadow:0 16px 28px rgba(0,0,0,.45)}
+.unit .n{font:700 12px var(--slab);letter-spacing:.1em;text-transform:uppercase;color:var(--c)}
+.unit h3{font-size:22px;margin:6px 0;color:#fff}
+.unit .gq{font-style:italic;color:#dfe9e2;margin-bottom:8px}
+.unit .std{font-size:13px;color:var(--muted)}
+.unit .when{position:absolute;top:14px;right:14px;font-size:12px;font-weight:700;background:rgba(0,0,0,.4);border-radius:999px;padding:3px 10px}
+.can{display:flex;gap:12px;align-items:flex-start;padding:9px 6px;border-bottom:1px dashed var(--line);cursor:pointer;border-radius:8px}
+.can:hover{background:rgba(255,255,255,.03)}
+.can input{width:22px;height:22px;accent-color:var(--c);flex:none;margin-top:1px}
+.can.done span{color:var(--muted);text-decoration:line-through}
+.stds li{display:flex;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line)}
+.stds code{flex:none;font:700 12px var(--slab);background:var(--c);color:#0c140f;border-radius:6px;padding:3px 7px;height:fit-content}
+.textbook{margin-top:8px}
+.textbook ol{list-style:none;columns:2;margin:6px 0 0;padding-left:0;color:var(--muted);font-size:15px}
+@media (max-width:640px){.textbook ol{columns:1}}
+</style>
+</head>
+<body>
+<header class="banner" id="banner">
+  <div class="photo"></div><div class="fog"></div>
+  <div class="inner">
+    <span class="plaque" id="plaque">Science with Dennett</span>
+    <h1 id="title">Class</h1>
+    <p class="sub" id="sub"></p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px" id="heroBtns"></div>
+  </div>
+</header>
+<main class="wrap">
+  <section class="reveal grid2">
+    <div class="panel"><h3>📍 This week on the river</h3><div id="week"><p class="muted">Loading the plan…</p></div></div>
+    <div class="panel"><h3>🛶 <span id="triName">Trimester</span> run</h3><div id="run"></div><p class="muted" style="margin:8px 0 0;font-size:14px">Everything due is also posted in Schoology.</p></div>
+  </section>
+  <div class="river"></div>
+  <section class="reveal" aria-labelledby="hU">
+    <div class="secHead"><span class="post"></span><h2 id="hU">Units on the trail</h2></div>
+    <div class="units" id="units"></div>
+    <div class="textbook panel" id="book" hidden></div>
+  </section>
+  <section class="reveal grid2">
+    <div class="panel"><h3>🎯 I can…</h3><div id="cans"></div><p class="muted" style="margin:8px 0 0;font-size:13px">Tap a goal when you've got it. Your checks stay on this device.</p></div>
+    <div class="panel"><h3>📐 Idaho standards</h3><ul class="clean stds" id="stds"></ul></div>
+  </section>
+  <div class="river"></div>
+  <section class="reveal" aria-labelledby="hL">
+    <div class="secHead"><span class="post"></span><h2 id="hL">Labs for this class</h2></div>
+    <div class="labs" id="labs"></div>
+    <div class="empty" id="empty">🌲 Digital labs for this class are on the way.</div>
+  </section>
+</main>
+<footer><div class="sign">Leave no question unasked</div><div>Science with Dennett · Rigby High School</div></footer>
+<script src="site.js"></script>
+<script>
+(function(){
+var SCH="https://sd251.schoology.com";
+var C={
+ intro:{key:"intro",img:"images/trout.jpg",title:"Intro to Biology",sub:"9th grade. What makes something alive, how living things depend on each other, and how traits pass on and change over time.",
+  sch:SCH+"/home",
+  units:[
+   {n:"Unit 1",t:"What Is Life?",q:"What do all living things have in common?",s:"HS-LS-1.2"},
+   {n:"Unit 2",t:"Ecosystems",q:"How do living things get the energy and matter they need?",s:"HS-LS-2.2, 2.3"},
+   {n:"Unit 3",t:"Heredity",q:"Why do offspring look like their parents, but not exactly?",s:"HS-LS-3.1, 3.2"},
+   {n:"Unit 4",t:"Evolution",q:"How do populations change over many generations?",s:"HS-LS-4.2, 4.4"}],
+  cans:["I can describe the characteristics all living things share.","I can trace how energy flows through a food web.","I can explain how traits are passed from parents to offspring.","I can use V.I.S.T. to explain natural selection.","I can use data to show how a population changed over time."],
+  stds:[["HS-LS-1.2","Model how the body is organized into interacting systems."],["HS-LS-2.3","Use math to show how energy flows and matter cycles in ecosystems."],["HS-LS-3.1","Explain how DNA and chromosomes code for inherited traits."],["HS-LS-4.2","Explain the four factors that drive natural selection."],["HS-LS-4.4","Explain how natural selection leads to adaptation."]]},
+ biology:{key:"bio",img:"images/trout.jpg",title:"Biology A & B",sub:"10th grade. Biology A builds life from the cell up. Biology B follows life's code through genetics, evolution and ecosystems.",
+  sch:SCH+"/course/8485856673/materials",
+  units:[
+   {n:"Bio A · Unit 1",t:"Structure of Life",q:"How do cells and body systems work together to keep you in balance?",s:"HS-LS-1.1, 1.2, 1.3"},
+   {n:"Bio A · Unit 2",t:"Photosynthesis",q:"Where does a plant's mass come from?",s:"HS-LS-1.5, 1.6"},
+   {n:"Bio A · Unit 3",t:"Cellular Respiration",q:"How does your body turn food into usable energy?",s:"HS-LS-1.7"},
+   {n:"Bio B · Unit 4",t:"Genetics",q:"How does DNA make you, you?",s:"HS-LS-3.1, 3.2, 3.3"},
+   {n:"Bio B · Unit 5",t:"Evolution",q:"What evidence shows that species change over time?",s:"HS-LS-4.1–4.5"},
+   {n:"Bio B · Unit 6",t:"Ecology",q:"What keeps an ecosystem healthy and stable?",s:"HS-LS-2.1–2.7"}],
+  cans:["I can compare prokaryotic and eukaryotic cells.","I can describe what the main organelles do.","I can explain how things move across the cell membrane.","I can explain how feedback loops keep my body in balance.","I can trace the energy from sunlight into sugar and back out as ATP.","I can use a Punnett square to predict offspring.","I can use evidence to explain natural selection."],
+  stds:[["HS-LS-1.1","DNA structure determines the structure and function of proteins."],["HS-LS-1.2","Model the hierarchical organization of body systems."],["HS-LS-1.3","Investigate feedback mechanisms that maintain homeostasis."],["HS-LS-1.5","Photosynthesis turns light energy into chemical energy."],["HS-LS-1.7","Cellular respiration breaks and forms bonds to transfer energy."],["HS-LS-3.2","Variation comes from meiosis, replication errors and mutations."],["HS-LS-4.2","Natural selection results from four factors."]]},
+ bio100:{key:"bio100",img:"images/flyfishing.jpg",title:"Bio 100: Concepts of Biology",sub:"CSI dual enrollment. College biology with college credit: the cell, energy, inheritance, evolution and the diversity of life.",
+  sch:SCH+"/course/8485857003/materials",
+  units:[
+   {n:"Unit 1",t:"Cellular Processes",q:"How do cells take in what they need and keep out what they don't?",s:"Ch. 1, 4, 5 · HS-LS-1.1, 1.3"},
+   {n:"Unit 2",t:"Energy for Life",q:"How do photosynthesis and respiration move energy through living things?",s:"Ch. 6, 7 · HS-LS-1.5, 1.7"},
+   {n:"Unit 3",t:"Reproduction & Genetics",q:"How is genetic information copied, passed on and controlled?",s:"Ch. 8–11 · HS-LS-1.4, 3.1–3.3"},
+   {n:"Unit 4",t:"Evolution",q:"How do populations evolve and new species form?",s:"Ch. 13–15 · HS-LS-4.1–4.5"},
+   {n:"Unit 5",t:"Diversity & Structure",q:"How do the shapes of living things match what they do?",s:"Ch. 16–20, 31 · HS-LS-1.2"}],
+  book:["Tour of the Cell","The Working Cell","How Cells Harvest Energy","Photosynthesis","The Cellular Basis of Reproduction","Patterns of Inheritance","Molecular Biology of the Gene","How Genes Are Controlled","How Populations Evolve","The Origin of Species","Tracing Evolutionary History","Microbial Life","Plant and Fungal Diversity","Invertebrate Diversity","Vertebrate Diversity","Animal Structure and Function","Plant Structure and Function"],
+  cans:["I can explain how membrane structure controls what enters and leaves a cell.","I can compare diffusion, osmosis and active transport using data.","I can connect photosynthesis and cellular respiration in the carbon cycle.","I can explain how mitosis and meiosis differ and why both matter.","I can predict inheritance patterns, including non-Mendelian ones.","I can evaluate evidence for evolution and speciation."],
+  stds:[["HS-LS-1.1","DNA structure determines protein structure and function."],["HS-LS-1.4","Mitosis and differentiation build complex organisms."],["HS-LS-1.5","Photosynthesis converts light to chemical energy."],["HS-LS-1.7","Cellular respiration transfers energy."],["HS-LS-3.3","Statistics of trait distribution in populations."],["HS-LS-4.5","Environmental change drives evolution, speciation and extinction."]]},
+ earth:{key:"es",img:"images/canyon.jpg",title:"Intro to Earth & Space Science",sub:"9th grade. From the stars that made our atoms to the lava that built the Snake River Plain.",
+  sch:SCH+"/home",
+  units:[
+   {n:"Unit 1",t:"Space & Stars",q:"Where did the atoms in your body come from?",s:"HS-ESS-1.1–1.4"},
+   {n:"Unit 2",t:"Restless Earth",q:"How did hotspots and moving plates build Idaho?",s:"HS-ESS-1.5, 1.6, 2.1, 2.3"},
+   {n:"Unit 3",t:"Water & Weather",q:"Where is Earth's water, and how does it shape the land?",s:"HS-ESS-2.2, 2.4, 2.5"},
+   {n:"Unit 4",t:"People & the Planet",q:"How do we use Earth's resources without using them up?",s:"HS-ESS-3.1–3.6"}],
+  cans:["I can explain how stars make new elements.","I can use evidence to explain plate tectonics.","I can describe how the Yellowstone hotspot shaped the Snake River Plain.","I can trace where Earth's water is stored and how it moves.","I can explain how greenhouse gases change Earth's energy balance."],
+  stds:[["HS-ESS-1.3","Stellar nucleosynthesis makes the elements."],["HS-ESS-1.5","Plate tectonics explains the ages of crustal rocks."],["HS-ESS-2.1","Internal and surface processes shape land and sea floor."],["HS-ESS-2.4","Energy flow changes cause climate variation."],["HS-ESS-2.5","Water's properties drive weathering and erosion."],["HS-ESS-3.1","Resources, hazards and climate shape human activity."]]},
+ environmental:{key:"env",img:"images/forest-banner.jpg",title:"Environmental Science",sub:"Rigby Online High. How ecosystems work, what we take from them, and how we can keep them healthy.",
+  sch:SCH+"/home",
+  units:[
+   {n:"Unit 1",t:"Living Systems",q:"What keeps an ecosystem stable, and what tips it over?",s:"HS-LS-2.1, 2.2, 2.5"},
+   {n:"Unit 2",t:"Cycles & Energy",q:"How do carbon, water and energy move through the four spheres?",s:"HS-LS-2.3, 2.4 · HS-ESS-2.6"},
+   {n:"Unit 3",t:"Resources & Land Use",q:"Who gets the water, and what does it cost?",s:"HS-ESS-3.1, 3.2, 3.3"},
+   {n:"Unit 4",t:"Changing Climate",q:"What do the climate data and models tell us?",s:"HS-ESS-3.4, 3.5, 3.6"}],
+  cans:["I can use math to show how carrying capacity limits populations.","I can trace carbon through photosynthesis, respiration and the four spheres.","I can weigh the costs and benefits of a resource decision.","I can read climate data and explain a trend.","I can propose a solution that reduces a human impact."],
+  stds:[["HS-LS-2.1","Math of carrying capacity at different scales."],["HS-LS-2.6","Design solutions for biodiversity and ecosystem health."],["HS-ESS-2.6","Carbon cycling among the four spheres."],["HS-ESS-3.3","Resource management, sustainability and biodiversity."],["HS-ESS-3.5","Climate data and models."]]}
+};
+var p=(location.search.match(/c=([a-z0-9]+)/)||[])[1]||"biology",cfg=C[p]||C.biology,course=SD.COURSES[cfg.key];
+document.title=cfg.title;document.body.style.setProperty("--c",course.c);
+var ban=document.getElementById("banner");ban.style.setProperty("--img","url('"+cfg.img+"')");
+document.getElementById("plaque").textContent="Science with Dennett · "+course.grade;
+document.getElementById("title").textContent=cfg.title;document.getElementById("sub").textContent=cfg.sub;
+document.getElementById("heroBtns").innerHTML='<a class="btn" style="--c:'+course.c+'" href="'+cfg.sch+'" target="_blank" rel="noopener">Open in Schoology ↗</a><a class="btn ghost" href="'+SD.SITE+'/digital-labs" target="_top">All digital labs</a>';
+document.getElementById("units").innerHTML=cfg.units.map(function(u){return'<div class="unit" style="--c:'+course.c+'"><div class="n">'+SD.esc(u.n)+'</div><h3>'+SD.esc(u.t)+'</h3><div class="gq">'+SD.esc(u.q)+'</div><div class="std">'+SD.esc(u.s)+'</div></div>'}).join("");
+if(cfg.book){var b=document.getElementById("book");b.hidden=false;b.innerHTML='<h3>📚 Textbook: <i>Campbell Biology: Concepts &amp; Connections</i>, 8th edition</h3><ol>'+cfg.book.map(function(c){return"<li>"+SD.esc(c)+"</li>"}).join("")+'</ol>';
+  var ol=b.querySelector("ol");ol.removeAttribute("start")}
+document.getElementById("stds").innerHTML=cfg.stds.map(function(s){return'<li><code>'+s[0]+'</code><span>'+SD.esc(s[1])+'</span></li>'}).join("");
+var KEY="sd-can-"+p,saved={};try{saved=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){}
+var cans=document.getElementById("cans");
+cans.innerHTML=cfg.cans.map(function(c,i){return'<label class="can'+(saved[i]?" done":"")+'"><input type="checkbox" data-i="'+i+'"'+(saved[i]?" checked":"")+'><span>'+SD.esc(c)+'</span></label>'}).join("");
+cans.addEventListener("change",function(e){var i=e.target.dataset.i;saved[i]=e.target.checked;e.target.parentNode.classList.toggle("done",e.target.checked);try{localStorage.setItem(KEY,JSON.stringify(saved))}catch(x){}});
+document.getElementById("triName").textContent=SD.TRI.name;SD.run(document.getElementById("run"));
+SD.plan().then(function(all){var list=all[cfg.key]||[],w=SD.week(list),el=document.getElementById("week");
+  if(!w.items.length){el.innerHTML='<p class="muted">Nothing posted yet. Check Schoology for the latest.</p>';return}
+  el.innerHTML='<p class="muted" style="margin:0 0 8px;font-size:14px">'+(w.label==="This week"?"Due this week":"Nothing due this week. Coming up:")+'</p>'+SD.renderDays(w.items)}).catch(function(){document.getElementById("week").innerHTML='<p class="muted">Check Schoology for this week\'s work.</p>'});
+var lh=document.getElementById("labs");SD.labs(lh,{only:cfg.key});document.getElementById("empty").style.display=lh.children.length?"none":"block";
+SD.init();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Class info</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Atkinson+Hyperlegible:wght@400;700&family=Roboto+Slab:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+<style>
+.kit{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.kit div{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:14px;text-align:center;transition:transform .25s}
+.kit div:hover{transform:translateY(-4px) rotate(-1deg)}
+.kit b{display:block;font-size:34px;line-height:1.2}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0}
+.steps li{counter-increment:s;display:flex;gap:12px;padding:10px 0;border-bottom:1px dashed var(--line)}
+.steps li::before{content:counter(s);flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--river);color:#06202b;font-weight:700}
+.rule{border-left:4px solid var(--c,var(--accent));padding:4px 0 4px 14px;margin:12px 0}
+.rule b{font-family:var(--slab)}
+@media (max-width:640px){.kit{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header class="banner" style="--img:url('images/flyfishing.jpg')">
+  <div class="photo"></div><div class="fog"></div>
+  <div class="inner">
+    <span class="plaque">Science with Dennett · Class info</span>
+    <h1>Read the River</h1>
+    <p class="sub">How our class runs: what to bring, how work is turned in, and how to fix a grade you don't like.</p>
+  </div>
+</header>
+<main class="wrap">
+  <section class="reveal" aria-labelledby="hK">
+    <div class="secHead"><span class="post"></span><h2 id="hK">Pack your dry bag</h2></div>
+    <p class="muted">Bring these to class every day.</p>
+    <div class="kit">
+      <div><b>✏️</b>#2 pencil</div><div><b>🖊️</b>Dark ink pen</div><div><b>🖍️</b>24 colored pencils or pens</div><div><b>📓</b>Composition notebook</div>
+    </div>
+  </section>
+  <div class="river"></div>
+  <section class="reveal grid2">
+    <div class="panel">
+      <h3>📤 Turning in work</h3>
+      <div class="rule" style="--c:var(--accent)"><b>Neat and named.</b> Everything you turn in must be legible and neat, with your name and period at the top. Typing is best. Digital work goes in Schoology.</div>
+      <div class="rule" style="--c:var(--warm)"><b>Late work.</b> Late work is not accepted. Because nobody is perfect, you get <b>one late-work pass</b> each grading period. Attach it to the assignment when you turn it in.</div>
+      <div class="rule" style="--c:var(--river)"><b>Absent?</b> You have until the following <b>Monday</b>, at the start of your class period, to turn in make-up work for full credit. After that it counts as late.</div>
+    </div>
+    <div class="panel">
+      <h3>🎣 Don't like the grade you earned? Fix it!</h3>
+      <p class="muted">Corrections are due no later than <b>7 days before the last day of the grading period</b>.</p>
+      <ol class="steps">
+        <li><span>For each missed question, write two sentences: <b>what the correct answer is</b> and <b>why it's correct and yours isn't</b>.</span></li>
+        <li><span>Quizzes and tests only: <b>retake the assessment</b> after your corrections are turned in.</span></li>
+      </ol>
+    </div>
+  </section>
+  <section class="reveal grid2">
+    <div class="panel">
+      <h3>📱 Digital citizenship</h3>
+      <p class="muted" style="margin:0">Students shall do nothing that could be considered offensive, insulting, derogatory, pornographic, vile, disruptive, distracting or inappropriate with any digital device on school property or during school activities.</p>
+    </div>
+    <div class="panel">
+      <h3>📖 Need reading help?</h3>
+      <p class="muted" style="margin:0 0 8px">Stuck on a reading? Try these:</p>
+      <ul class="clean">
+        <li>Use <b>Immersive Reader</b> in Schoology or Microsoft to read text aloud and define words.</li>
+        <li>Read one section, then summarize it in one sentence before moving on.</li>
+        <li>Come to office hours on Friday mornings and we'll read it together.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+<footer><div class="sign">Leave no question unasked</div><div>Science with Dennett · Rigby High School</div></footer>
+<script src="site.js"></script>
+<script>SD.init();</script>
+</body>
+</html>

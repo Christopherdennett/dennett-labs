@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Digital Labs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Atkinson+Hyperlegible:wght@400;700&family=Roboto+Slab:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<header class="banner" style="--img:url('images/rafting.jpg')">
+  <div class="photo"></div><div class="fog"></div>
+  <div class="inner">
+    <span class="plaque">Science with Dennett · Digital Labs</span>
+    <h1>Digital Lab Basecamp</h1>
+    <p class="sub">Every lab runs in your browser, saves as you go, and gives you your own data. Pick your class, check the river rating, and paddle in.</p>
+  </div>
+</header>
+<main class="wrap">
+  <section class="reveal">
+    <div class="grid3">
+      <div class="panel"><h3>🛶 River ratings</h3><p class="muted" style="margin:0">Class II labs are a smooth float, Class III has a few rapids, and Class IV labs are college-level whitewater.</p></div>
+      <div class="panel"><h3>💾 Your work saves</h3><p class="muted" style="margin:0">Type your name when the lab opens. On a shared iPad, tap <b>Switch</b> so each student keeps their own work.</p></div>
+      <div class="panel"><h3>📄 Turning it in</h3><p class="muted" style="margin:0">Finish the lab, tap <b>Save PDF</b>, and upload the PDF to the matching assignment in Schoology.</p></div>
+    </div>
+  </section>
+  <div class="river"></div>
+  <section class="reveal" aria-labelledby="h2l">
+    <div class="secHead"><span class="post"></span><h2 id="h2l">Choose your lab</h2></div>
+    <div class="filters" id="filters"><button class="btn" id="surprise" type="button">🎲 Surprise me!</button></div>
+    <div class="labs" id="labs"></div>
+    <div class="empty" id="empty">🌲 New labs for this class are on the way. Check back soon!</div>
+  </section>
+</main>
+<footer><div class="sign">Leave no question unasked</div><div>Science with Dennett · Rigby High School</div></footer>
+<script src="site.js"></script>
+<script>
+SD.labs(document.getElementById("labs"));
+SD.labFilters(document.getElementById("filters"),document.getElementById("labs"),document.getElementById("empty"));
+document.getElementById("surprise").onclick=function(){var v=[].filter.call(document.getElementById("labs").children,function(c){return!c.classList.contains("hide")});
+  if(!v.length)return;var p=v[Math.floor(Math.random()*v.length)];p.scrollIntoView({behavior:"smooth",block:"center"});p.classList.remove("flash");void p.offsetWidth;p.classList.add("flash")};
+SD.init();
+</script>
+</body>
+</html>

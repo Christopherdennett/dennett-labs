@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>About Mr. Dennett</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Atkinson+Hyperlegible:wght@400;700&family=Roboto+Slab:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+<style>
+.creds li{display:flex;gap:12px;align-items:flex-start}
+.creds li span:first-child{font-size:22px;flex:none}
+.contact{display:grid;gap:10px}
+.contact div{display:flex;gap:12px;align-items:center;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.contact b{font-family:var(--slab)}
+.fieldnote{position:relative;padding:22px;border-radius:16px;background:linear-gradient(160deg,#1f4f63,#13201a);border:1px solid var(--river)}
+.fieldnote h3{color:var(--foam)}
+.fieldnote p{color:#d7ecf3}
+</style>
+</head>
+<body>
+<header class="banner" style="--img:url('images/rafting.jpg')">
+  <div class="photo"></div><div class="fog"></div>
+  <div class="inner">
+    <span class="plaque">Science with Dennett · About</span>
+    <h1>Mr. Christopher S. Dennett</h1>
+    <p class="sub">Science teacher at Rigby High School. Biologist, Earth scientist, and happiest on a river.</p>
+  </div>
+</header>
+<main class="wrap">
+  <section class="reveal grid2">
+    <div class="panel">
+      <h3>🎓 Education</h3>
+      <ul class="clean creds">
+        <li><span>🧬</span><span>B.S. Biology, BYU-Idaho</span></li>
+        <li><span>🌋</span><span>B.S. Earth Science, BYU-Idaho</span></li>
+        <li><span>🐠</span><span>Graduate Certificate, Zoo and Aquarium Studies, Western Illinois University</span></li>
+        <li><span>🌲</span><span>Graduate Certificate, Environmental Educator, USU / USEE</span></li>
+        <li><span>🦉</span><span>Master Naturalist, Utah State University</span></li>
+        <li><span>🪨</span><span>Graduate coursework in geochemistry (in progress)</span></li>
+      </ul>
+    </div>
+    <div class="panel">
+      <h3>📬 Find me</h3>
+      <div class="contact">
+        <div><span>🚪</span><span><b>Room</b> 2631</span></div>
+        <div><span>✉️</span><span><b>Email</b> <a href="mailto:CDennett@sd251.org">CDennett@sd251.org</a></span></div>
+        <div><span>⏰</span><span><b>Office hours</b> Fridays 8:00–9:00 am, or after school by appointment</span></div>
+        <div><span>📚</span><span><b>Assignments</b> are always posted in <a href="https://sd251.schoology.com/home" target="_blank" rel="noopener">Schoology ↗</a></span></div>
+      </div>
+    </div>
+  </section>
+  <div class="river"></div>
+  <section class="reveal">
+    <div class="fieldnote">
+      <h3>🎣 Off the clock</h3>
+      <p>When school's out you'll find me on the water: fly fishing for cutthroat on eastern Idaho's rivers or running whitewater. Rivers are the best science classroom there is. Every riffle has a food web, every canyon wall tells a geologic story, and every trout is a lesson in adaptation.</p>
+      <p style="margin:0">Ask me about a river trip. I'll probably have a story.</p>
+    </div>
+  </section>
+</main>
+<footer><div class="sign">Leave no question unasked</div><div>Science with Dennett · Rigby High School</div></footer>
+<script src="site.js"></script>
+<script>SD.init();</script>
+</body>
+</html>
