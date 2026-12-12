@@ -433,12 +433,12 @@ function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;
 function showWeek(k){var p=plan[k]||{unit:"",days:[]};
   [].forEach.call(tabs.children,function(b){b.setAttribute("aria-selected",b.dataset.k===k)});
   week.style.setProperty("--c",COURSES[k].c);
-  var html='<div class="weekTop"><strong>'+esc(COURSES[k].name)+' · week of '+esc(weekLabel())+'</strong>'+(p.unit?'<span class="unitTag">'+esc(p.unit)+'</span>':'')+'</div>';
+  var html='<div class="weekTop"><strong>'+esc(COURSES[k].name)+' · '+(p.note?'coming up':'week of '+esc(weekLabel()))+'</strong>'+(p.unit?'<span class="unitTag">'+esc(p.unit)+'</span>':'')+'</div>';
   if(!p.days.length) html+='<p>Nothing posted yet for this week.</p>';
   p.days.forEach(function(d,i){html+='<div class="day" style="animation-delay:'+(i*0.07)+'s"><div><b>'+esc(d[0])+'</b><small>'+esc(d[1])+'</small></div><div>'+
     d[2].map(function(it){var t=it[3]?'<a href="'+esc(it[3])+'" target="_blank" rel="noopener">'+esc(it[1])+'</a>':esc(it[1]);
-      return '<div class="item"><span>'+esc(it[0])+'</span>'+t+(it[2]?'<span class="due">Due '+esc(it[2])+'</span>':'')+'</div>'}).join("")+'</div></div>'});
-  html+='<div class="sample">'+(fromSheet?'Everything is also in Schoology.':'Sample plan shown. Mr. Dennett\'s Google Sheet will fill this in.')+'</div>';
+      return '<div class="item"><span>'+esc(it[0])+'</span>'+t+(it[2]?'<span class="due">Due '+esc(it[2])+'</span>':'')+(it[4]?'<span class="unitTag" style="padding:1px 8px;font-size:12px">'+esc(it[4])+'</span>':'')+'</div>'}).join("")+'</div></div>'});
+  html+='<div class="sample">'+(fromSheet?(p.note?'Nothing due this week. Here is what is coming up. ':'Dates shown are due dates. ')+'Everything is also in Schoology.':'Sample plan shown. Mr. Dennett\'s Google Sheet will fill this in.')+'</div>';
   week.innerHTML=html;
   try{localStorage.setItem("sd-tab",k)}catch(e){}}
 function weekLabel(){var m=new Date(now);m.setDate(now.getDate()-((now.getDay()+6)%7));return m.toLocaleDateString("en-US",{month:"long",day:"numeric"})}
@@ -461,12 +461,22 @@ if(!SHEET_CSV_URL&&/github\.io$/.test(location.hostname))document.getElementById
 if(SHEET_CSV_URL){fetch(SHEET_CSV_URL).then(function(r){return r.text()}).then(function(t){
   var rows=parseCSV(t).slice(1),map={intro:"intro","intro to biology":"intro","intro biology":"intro",bio:"bio",biology:"bio","biology a":"bio","biology b":"bio","biology a & b":"bio","bio 100":"bio100",bio100:"bio100","earth & space":"es","earth and space":"es",environmental:"env","environmental science":"env"},np={};
   var DN=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+  var ICON={quiz:"📝",test:"📝",assessment:"📝",lab:"🧪",assignment:"✏️",reading:"📖",notes:"📖",lesson:"📖",game:"🎮",video:"🎬"};
+  var mon=new Date(now);mon.setHours(0,0,0,0);mon.setDate(mon.getDate()-((mon.getDay()+6)%7));var sun=new Date(mon);sun.setDate(mon.getDate()+7);
+  var all={};
   rows.forEach(function(r){var k=map[(r[0]||"").trim().toLowerCase()];if(!k||!r[2])return;
-    np[k]=np[k]||{unit:"",days:[]};if(r[6])np[k].unit=r[6];
-    var dt=new Date((r[1]||"")+"/"+now.getFullYear()),lbl=isNaN(dt)?r[1]:DN[dt.getDay()];
-    var day=np[k].days.filter(function(d){return d[1]===r[1]})[0];if(!day){day=[lbl,r[1],[]];np[k].days.push(day)}
-    day[2].push([r[3]||"•",r[2],r[4]||"",r[5]||""])});
-  plan=np;fromSheet=true;showWeek(startTab)}).catch(function(){})}
+    var dt=new Date(r[1]);if(isNaN(dt))return;dt.setHours(0,0,0,0);(all[k]=all[k]||[]).push({dt:dt,item:r[2],type:(r[3]||"").trim(),link:r[5]||"",unit:r[6]||""})});
+  Object.keys(all).forEach(function(k){var list=all[k].sort(function(a,b){return a.dt-b.dt});
+    var wk=list.filter(function(x){return x.dt>=mon&&x.dt<sun}),label="";
+    if(!wk.length){wk=list.filter(function(x){return x.dt>=sun}).slice(0,3);label="Coming up"}
+    var p={unit:"",days:[],note:label};
+    wk.forEach(function(x){if(x.unit)p.unit=x.unit;var md=(x.dt.getMonth()+1)+"/"+x.dt.getDate();
+      var day=p.days.filter(function(d){return d[1]===md})[0];if(!day){day=[DN[x.dt.getDay()],md,[]];p.days.push(day)}
+      day[2].push([ICON[x.type.toLowerCase()]||"•",x.item,"",x.link,x.type])});
+    np[k]=p});
+  plan=np;fromSheet=true;[].forEach.call(tabs.children,function(b){b.style.display=np[b.dataset.k]?"":"none"});
+  if(!np[startTab])startTab=Object.keys(COURSES).filter(function(k){return np[k]})[0]||startTab;
+  document.getElementById("weekSec").style.display="";showWeek(startTab)}).catch(function(){})}
 
 /* ===== Class cards ===== */
 var GRAD={intro:"linear-gradient(135deg,#5a2f14,#e9a15b)",bio:"linear-gradient(135deg,#2f5a3f,#7fb685)",bio100:"linear-gradient(135deg,#27465e,#8fb9d9)",es:"linear-gradient(135deg,#5a4126,#c9a46a)",env:"linear-gradient(135deg,#3d5223,#a3c46b)"};
