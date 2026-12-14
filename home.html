@@ -182,7 +182,7 @@ footer .sign{display:inline-block;background:linear-gradient(180deg,var(--signEd
 .river .w2{animation:flow 6s linear infinite;opacity:.7}
 .river .w3{animation:flow 4.5s linear infinite;opacity:.55}
 @keyframes flow{to{transform:translateX(-50%)}}
-.river .fly{position:absolute;top:6px;left:-60px;font-size:22px;animation:castFly 14s ease-in-out infinite}
+.river svg.fly{width:44px;height:30px;position:absolute;top:0;left:-60px;overflow:visible;filter:drop-shadow(0 1px 1px rgba(0,0,0,.4));animation:castFly 14s ease-in-out infinite}
 @keyframes castFly{0%{transform:translateX(0) rotate(0)}50%{transform:translateX(55vw) rotate(10deg)}100%{transform:translateX(110vw) rotate(0)}}
 
 /* jumping trout */

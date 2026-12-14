@@ -36,7 +36,7 @@ SD.rivers = function(){
   var wave = function(cls,col,y,amp){var d="M0 "+y;for(var x=0;x<=2400;x+=60)d+=" Q"+(x+30)+" "+(y+(x/60%2?amp:-amp))+" "+(x+60)+" "+y;
     return '<svg class="'+cls+'" viewBox="0 0 2400 54" preserveAspectRatio="none"><path d="'+d+' V54 H0Z" fill="'+col+'"/></svg>'};
   [].forEach.call(document.querySelectorAll(".river"),function(r){
-    r.innerHTML=wave("w1","#1f4f63",18,6)+wave("w2","#3d8fb0",28,5)+wave("w3","rgba(232,246,251,.35)",38,3)+'<span class="fly" aria-hidden="true">🪰</span>';
+    r.innerHTML=wave("w1","#1f4f63",18,6)+wave("w2","#3d8fb0",28,5)+wave("w3","rgba(232,246,251,.35)",38,3)+'<svg class="fly" aria-hidden="true" viewBox="0 0 48 32" width="44" height="30"><path d="M9 18 C5 15 3 11 1 7 M9 18 C5 16 2 14 0 13 M9 18 C5 17.5 2 18 0 19" fill="none" stroke="#c99a4b" stroke-width=".7" stroke-linecap="round"/><path d="M36 19.5 L38 25 M34 20.5 L34.5 26 M32 21 L30.5 26" stroke="#7a5a2c" stroke-width=".7" stroke-linecap="round"/><path d="M32.5 21 C26 22.5 17 22 9 18" fill="none" stroke="#c99a4b" stroke-width="2.8" stroke-linecap="round"/><ellipse cx="35" cy="20" rx="3.6" ry="2.4" fill="#a87a3a"/><circle cx="39.6" cy="19.4" r="2" fill="#7a5a2c"/><path d="M32 19.5 C26 18 23 15 21 13 C24 13 29 15 33 19Z" fill="rgba(225,238,243,.75)" stroke="#9fb7bf" stroke-width=".5"/><path d="M36.5 18.5 C36.5 12 33 5 27 1 C25.5 6 29 13 33.5 19Z" fill="rgba(235,244,248,.9)" stroke="#9fb7bf" stroke-width=".6"/></svg>';
     r.setAttribute("aria-hidden","true")})};
 
 /* ---------- jumping trout every so often ---------- */
