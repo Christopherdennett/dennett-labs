@@ -218,6 +218,8 @@ footer .sign{display:inline-block;background:linear-gradient(180deg,var(--signEd
   *,*::before,*::after{animation:none!important;transition:none!important}
   .hero h1 span,.reveal{opacity:1;transform:none}
 }
+
+.upc{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}.upc li{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid var(--line,rgba(255,255,255,.12))}.upc li>span{font-size:20px}.upc b{display:block;font-size:15px;line-height:1.25}.upc small{color:var(--muted,#9fb3a8);font-size:13px}.upc li.k-off{border-left:4px solid #e0a458}.upc li.k-early{border-left:4px solid #3d8fb0}.upc li.k-tri{border-left:4px solid #c8673a}.upc li.k-five{border-left:4px solid #7fb685}.upc li.k-start{border-left:4px solid #7fb685}
 </style>
 </head>
 <body>
@@ -259,8 +261,10 @@ footer .sign{display:inline-block;background:linear-gradient(180deg,var(--signEd
       <div class="factNav"><button class="btn ghost" id="factNext" type="button">Another fact →</button></div>
     </div>
     <div class="panel reveal">
-      <h3>🛶 Trimester 2 river run</h3>
+      <h3>🛶 <span id="triName">Trimester</span> river run</h3>
       <div id="run"></div>
+      <h3 style="margin-top:18px">📅 Coming up at school</h3>
+      <div id="upc"></div>
     </div>
   </div>
 
@@ -306,8 +310,7 @@ footer .sign{display:inline-block;background:linear-gradient(180deg,var(--signEd
 (function(){
 "use strict";
 /* ===== Settings Mr. Dennett can change ===== */
-var TRI_START = new Date(2026,10,16);   // Nov 16
-var TRI_END   = new Date(2027,1,25);    // Feb 25
+/* Trimester dates and school calendar now live in site.js (SD.CALENDARS) */
 var SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRXI_d8aSZkrhgkoWWrp7zNDDAuFdlsIfQ38jkZH9UXKC4KJAMnlcjjs4Uu75K2jnPjuzDWi6EHTGPW/pub?output=csv";                 // Published Google Sheet CSV link goes here
 var LAT = 43.6735, LON = -111.9149;     // Rigby, ID
 
@@ -419,7 +422,7 @@ showFact();
 document.getElementById("factNext").onclick=function(){fi=(fi+1)%FACTS.length;showFact()};
 
 /* ===== River-run progress (shared) ===== */
-SD.run(document.getElementById("run"));
+document.getElementById("triName").textContent=SD.TRI.name;SD.run(document.getElementById("run"));SD.renderUpcoming(document.getElementById("upc"),4);
 
 /* ===== Hero motes + trees ===== */
 var motes=document.getElementById("motes");

@@ -5,7 +5,64 @@ var SD = window.SD = {};
 SD.SITE = "https://sites.google.com/view/dennettscience";
 SD.GH = "https://christopherdennett.github.io/dennett-labs/";
 SD.SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRXI_d8aSZkrhgkoWWrp7zNDDAuFdlsIfQ38jkZH9UXKC4KJAMnlcjjs4Uu75K2jnPjuzDWi6EHTGPW/pub?output=csv";
-SD.TRI = {start:new Date(2026,10,16), end:new Date(2027,1,25), name:"Trimester 2"};
+/* ---------- Jefferson SD 251 school calendars (from the district PDFs in /calendar) ----------
+   Normal weeks are 4 days (Mon–Thu); Fridays are no school except the marked 5-day weeks.
+   Add a new school year by copying a block below. Dates are "YYYY-MM-DD"; "to" = last day of a range. */
+SD.CALENDARS = [
+ {year:"2026–27", pdf:"calendar/2026-2027-Calendar.pdf",
+  tri:[["Trimester 1","2026-08-24","2026-11-12"],["Trimester 2","2026-11-16","2027-02-25"],["Trimester 3","2027-03-01","2027-05-27"]],
+  ev:[
+   ["2026-08-17","Teacher prep days (no school)","staff","2026-08-20"],
+   ["2026-08-20","Back to School Night","event"],
+   ["2026-08-24","First day of school (5-day week)","start","2026-08-28"],
+   ["2026-09-07","Labor Day, no school","off"],
+   ["2026-10-14","Parent-teacher conferences 4–7 pm, 1-hour early release","early","2026-10-15"],
+   ["2026-11-12","End of Trimester 1","tri"],
+   ["2026-11-16","Trimester 2 begins","tri"],
+   ["2026-11-23","Thanksgiving break, no school","off","2026-11-27"],
+   ["2026-11-30","5-day week (school Friday Dec 4)","five","2026-12-04"],
+   ["2026-12-21","Christmas break, no school","off","2027-01-01"],
+   ["2027-01-27","Parent-teacher conferences, 1-hour early release","early","2027-01-28"],
+   ["2027-02-25","End of Trimester 2","tri"],
+   ["2027-03-01","Trimester 3 begins","tri"],
+   ["2027-03-29","Spring break, no school","off","2027-04-02"],
+   ["2027-05-27","Last day of school","start"]]},
+ {year:"2027–28", pdf:"calendar/2027-2028-Calendar.pdf",
+  tri:[["Trimester 1","2027-08-23","2027-11-11"],["Trimester 2","2027-11-15","2028-02-24"],["Trimester 3","2028-02-28","2028-05-25"]],
+  ev:[
+   ["2027-08-16","Teacher prep days (no school)","staff","2027-08-19"],
+   ["2027-08-19","Back to School Night","event"],
+   ["2027-08-23","First day of school (5-day week)","start","2027-08-27"],
+   ["2027-09-06","Labor Day, no school","off"],
+   ["2027-10-13","Parent-teacher conferences 4–7 pm, early release","early","2027-10-14"],
+   ["2027-10-15","PTC comp day, no school","off"],
+   ["2027-11-11","End of Trimester 1","tri"],
+   ["2027-11-12","PLC / prep day, no school","off"],
+   ["2027-11-15","Trimester 2 begins","tri"],
+   ["2027-11-22","Thanksgiving break, no school","off","2027-11-26"],
+   ["2027-11-29","5-day week (school Friday Dec 3)","five","2027-12-03"],
+   ["2027-12-20","Christmas break, no school","off","2027-12-31"],
+   ["2028-01-19","Parent-teacher conferences, early release","early","2028-01-20"],
+   ["2028-02-24","End of Trimester 2","tri"],
+   ["2028-02-28","Trimester 3 begins","tri"],
+   ["2028-04-03","Spring break, no school","off","2028-04-07"],
+   ["2028-05-25","Last day of school","start"]]}
+];
+SD.day = function(s){var p=s.split("-");return new Date(+p[0],p[1]-1,+p[2])};
+SD.fmtDay = function(d){return ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][d.getDay()]+" "+["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][d.getMonth()]+" "+d.getDate()};
+/* current trimester, or the next one to start (between trimesters and over summer) */
+SD.TRI = (function(){var now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate()),all=[];
+  SD.CALENDARS.forEach(function(c){c.tri.forEach(function(t){all.push({name:t[0],start:SD.day(t[1]),end:SD.day(t[2]),year:c.year})})});
+  for(var i=0;i<all.length;i++){if(today<=all[i].end)return all[i]}
+  return all[all.length-1]})();
+/* next n calendar events (student-facing; teacher-only days left out) */
+SD.upcoming = function(n){var now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate()),out=[];
+  SD.CALENDARS.forEach(function(c){c.ev.forEach(function(e){if(e[2]==="staff")return;var a=SD.day(e[0]),b=e[3]?SD.day(e[3]):a;if(b>=today)out.push({a:a,b:b,t:e[1],k:e[2]})})});
+  out.sort(function(x,y){return x.a-y.a});return out.slice(0,n||5)};
+SD.evIcon = {off:"🏕️",early:"⏰",tri:"🚩",five:"📅",start:"🎒",event:"🌲",staff:"🧑‍🏫"};
+SD.evWhen = function(e){return SD.fmtDay(e.a)+(e.b>e.a?" – "+SD.fmtDay(e.b):"")};
+SD.renderUpcoming = function(host,n){var l=SD.upcoming(n);
+  host.innerHTML=l.length?'<ul class="upc">'+l.map(function(e){return'<li class="k-'+e.k+'"><span>'+SD.evIcon[e.k]+'</span><div><b>'+SD.esc(e.t)+'</b><small>'+SD.evWhen(e)+'</small></div></li>'}).join("")+'</ul>':'<p class="muted">No dates posted yet.</p>'};
 
 SD.COURSES = {
   intro: {name:"Intro to Biology", grade:"9th grade", c:"var(--intro)", page:"intro"},

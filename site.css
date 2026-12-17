@@ -111,3 +111,6 @@ footer .sign{display:inline-block;background:linear-gradient(180deg,var(--signEd
 @media (max-width:860px){.grid3{grid-template-columns:1fr 1fr}}
 @media (max-width:640px){.grid2,.grid3{grid-template-columns:1fr}.day{grid-template-columns:1fr}.banner{min-height:300px}}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+
+/* school calendar: upcoming dates */
+.upc{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}.upc li{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid var(--line,rgba(255,255,255,.12))}.upc li>span{font-size:20px}.upc b{display:block;font-size:15px;line-height:1.25}.upc small{color:var(--muted,#9fb3a8);font-size:13px}.upc li.k-off{border-left:4px solid #e0a458}.upc li.k-early{border-left:4px solid #3d8fb0}.upc li.k-tri{border-left:4px solid #c8673a}.upc li.k-five{border-left:4px solid #7fb685}.upc li.k-start{border-left:4px solid #7fb685}

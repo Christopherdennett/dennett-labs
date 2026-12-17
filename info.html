@@ -162,9 +162,24 @@
       </ul>
     </div>
   </section>
+  <div class="river"></div>
+  <section class="reveal" aria-labelledby="hC">
+    <div class="secHead"><span class="post"></span><h2 id="hC">School calendar</h2></div>
+    <p class="muted">Rigby High runs <b>4-day weeks, Monday–Thursday</b>. Fridays are no school except the marked 5-day weeks. Work posted in Schoology is still due on its due date, even on a Friday off.</p>
+    <div class="grid2" id="calYears"></div>
+  </section>
 </main>
 <footer><div class="sign">Leave no question unasked</div><div>Science with Dennett · Rigby High School</div></footer>
 <script src="site.js"></script>
-<script>SD.init();</script>
+<script>
+(function(){var host=document.getElementById("calYears");
+ host.innerHTML=SD.CALENDARS.map(function(c){
+  var tri=c.tri.map(function(t){return'<li><b>'+t[0]+':</b> '+SD.fmtDay(SD.day(t[1]))+' – '+SD.fmtDay(SD.day(t[2]))+'</li>'}).join("");
+  var ev=c.ev.filter(function(e){return e[2]!=="staff"&&e[2]!=="tri"}).map(function(e){return{a:SD.day(e[0]),b:e[3]?SD.day(e[3]):SD.day(e[0]),t:e[1],k:e[2]}});
+  return'<div class="panel"><h3>📅 '+c.year+'</h3><ul class="clean">'+tri+'</ul>'+
+   '<ul class="upc">'+ev.map(function(e){return'<li class="k-'+e.k+'"><span>'+SD.evIcon[e.k]+'</span><div><b>'+SD.esc(e.t)+'</b><small>'+SD.evWhen(e)+'</small></div></li>'}).join("")+'</ul>'+
+   '<p style="margin-top:12px"><a class="btn ghost" href="'+c.pdf+'" target="_blank" rel="noopener">District calendar (PDF)</a></p></div>'}).join("");
+})();
+SD.init();</script>
 </body>
 </html>
